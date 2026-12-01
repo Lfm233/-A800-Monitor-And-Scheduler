@@ -1,0 +1,13 @@
+.venv/
+.profile/
+.profile-*/
+.pytest_cache/
+probe_out/
+state/
+logs/
+ops/
+__pycache__/
+*.pyc
+*.tmp
+config.yaml
+改进意见.md

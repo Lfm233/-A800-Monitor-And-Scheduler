@@ -1,0 +1,27 @@
+# 通用实验显存监控示例配置（下一次其他实验直接换这一份即可）
+task: generic-exp
+notify: true
+
+platform:
+  url: "https://10.130.71.2:32206/index.html"
+  mode: web
+  browser: msedge
+  headless: false
+  poll_s: 30
+  submit_enabled: false
+
+window:
+  mode: daily
+  start: "23:00"
+  end: "08:00"
+  tz: "Asia/Taipei"
+
+profile:
+  kind: generic
+  min_free_gib: 40.0         # 最低空闲 GiB（内部按 1 GiB = 1024 MiB 折算整数比较）
+  require_no_procs: true     # 是否要求物理卡无其他计算进程
+
+apply:
+  enabled: false
+  card_types: ["A800"]
+  on_bad_card: stay

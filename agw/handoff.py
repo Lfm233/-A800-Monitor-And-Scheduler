@@ -1,0 +1,315 @@
+"""分片 A（MOGB）连续交接时间线管理、三类根因诊断与报告输出。
+
+每条交接记录（episode）覆盖同一条完整时间线：
+- 上场退出（prev_exit_at / prev_run_id）
+- 退出前后实测空闲（free_before_exit_mib / free_after_exit_mib）
+- 护航持有峰值、释放量及释放后 nvidia-smi 实测复核（shield_peak_mib / shield_released_mib / post_release_free_mib）
+- 首次达到准入门槛（如 44,342 MiB）时间（first_reached_need_at）
+- 下场进程启动（next_spawn_at / next_run_id / next_pid）
+- 首次出现 GPU 占用（next_first_gpu_at / next_first_gpu_mib）
+- 是否发生 OOM（oom_detected / oom_detail）
+
+据此将每次交接明确区分为：
+1. insufficient_after_exit（释放后本来就不够）
+2. sufficient_then_missed_dispatch（曾经够但派发慢了）
+3. crowded_after_spawn（启动后才被挤占）
+4. smooth_handoff（顺畅接续）
+5. observing（观测中）
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+DIAGNOSIS_LABELS = {
+    "insufficient_after_exit": "释放后本来就不够",
+    "sufficient_then_missed_dispatch": "曾经够但派发慢了",
+    "crowded_after_spawn": "启动后才被挤占",
+    "smooth_handoff": "顺畅接续",
+    "observing": "观测中",
+}
+
+
+def _iso(ts: Optional[float]) -> Optional[str]:
+    if not isinstance(ts, (int, float)) or ts <= 0:
+        return None
+    return datetime.fromtimestamp(float(ts), timezone.utc).isoformat(timespec="milliseconds")
+
+
+def _fmt_hms(ts: Optional[float]) -> str:
+    if not isinstance(ts, (int, float)) or ts <= 0:
+        return "—"
+    return datetime.fromtimestamp(float(ts)).strftime("%H:%M:%S")
+
+
+def classify_episode(ep: dict) -> dict:
+    """根据同一条时间线的客观事件，计算三类根因标记与主诊断结论。"""
+    out = dict(ep)
+    need = int(out.get("need_mib") or 44342)
+    f_after = out.get("free_after_exit_mib")
+    first_need = out.get("first_reached_need_at")
+    dropped_before = out.get("dropped_below_need_before_spawn_at")
+    next_spawn = out.get("next_spawn_at")
+    next_gpu = out.get("next_first_gpu_at")
+    oom = bool(out.get("oom_detected"))
+    min_cold = out.get("min_free_during_cold_start_mib")
+    free_spawn = out.get("free_at_next_spawn_mib")
+    ext_jump = int(out.get("cold_start_ext_jump_mib") or 0)
+    next_failed_early = bool(out.get("next_failed_early"))
+
+    # 1) 释放后本来就不够：上场刚退出时实测空闲 < 本场准入门槛
+    flag_insufficient = (f_after is not None and int(f_after) < need)
+
+    # 2) 曾经够但派发慢了：在 next_spawn 之前曾达到 >= need（退出即达标或护航释放复核达标），但下场尚未启动前显存又跌破 need
+    flag_missed = bool(
+        first_need is not None
+        and dropped_before is not None
+        and (next_spawn is None or float(dropped_before) < float(next_spawn))
+    )
+
+    # 3) 启动后才被挤占：下场进程已启动后发生 OOM，或冷启动空窗内外部显存突增导致空闲跌破所需/早退
+    crowded_cold = bool(
+        next_spawn is not None
+        and (
+            oom
+            or (
+                next_failed_early
+                and free_spawn is not None
+                and min_cold is not None
+                and int(free_spawn) - int(min_cold) >= 2048
+            )
+            or (
+                ext_jump >= 4096
+                and min_cold is not None
+                and int(min_cold) < max(4096, need - 4096)
+                and next_gpu is None
+            )
+        )
+    )
+    flag_crowded = crowded_cold
+
+    # 计算耗时指标
+    prev_exit = out.get("prev_exit_at")
+    if isinstance(prev_exit, (int, float)) and isinstance(next_spawn, (int, float)):
+        out["exit_to_spawn_s"] = round(max(0.0, float(next_spawn) - float(prev_exit)), 2)
+    if isinstance(next_spawn, (int, float)) and isinstance(next_gpu, (int, float)):
+        out["cold_start_s"] = round(max(0.0, float(next_gpu) - float(next_spawn)), 2)
+    if isinstance(prev_exit, (int, float)) and isinstance(first_need, (int, float)):
+        out["exit_to_need_s"] = round(max(0.0, float(first_need) - float(prev_exit)), 2)
+    if isinstance(first_need, (int, float)) and isinstance(next_spawn, (int, float)):
+        out["need_to_spawn_s"] = round(float(next_spawn) - float(first_need), 2)
+
+    # 主诊断优先级：启动后才被挤占 > 曾经够但派发慢了 > 释放后本来就不够 > 顺畅接续 > 观测中
+    if flag_crowded:
+        diag = "crowded_after_spawn"
+    elif flag_missed:
+        diag = "sufficient_then_missed_dispatch"
+    elif flag_insufficient:
+        diag = "insufficient_after_exit"
+    elif next_spawn is not None and next_gpu is not None and not oom:
+        diag = "smooth_handoff"
+    else:
+        diag = "observing"
+
+    out["flags"] = {
+        "insufficient_after_exit": flag_insufficient,
+        "sufficient_then_missed_dispatch": flag_missed,
+        "crowded_after_spawn": flag_crowded,
+    }
+    out["diagnosis"] = diag
+    out["diagnosis_zh"] = DIAGNOSIS_LABELS[diag]
+    if not out.get("prev_exit_iso") and prev_exit:
+        out["prev_exit_iso"] = _iso(prev_exit)
+    if not out.get("first_reached_need_iso") and first_need:
+        out["first_reached_need_iso"] = _iso(first_need)
+    if not out.get("next_spawn_iso") and next_spawn:
+        out["next_spawn_iso"] = _iso(next_spawn)
+    if not out.get("next_first_gpu_iso") and next_gpu:
+        out["next_first_gpu_iso"] = _iso(next_gpu)
+    return out
+
+
+def merge_episodes(existing: list[dict], incoming: list[dict], max_keep: int = 50) -> list[dict]:
+    """按 episode_id 合并时间线（保留最完整字段与去重事件序列），按 prev_exit_at 升序排列。"""
+    by_id: dict[str, dict] = {}
+    for src in (existing or [], incoming or []):
+        for raw in src:
+            if not isinstance(raw, dict) or not raw.get("episode_id"):
+                continue
+            eid = str(raw["episode_id"])
+            cur = by_id.get(eid)
+            if cur is None:
+                by_id[eid] = dict(raw)
+                continue
+            merged = dict(cur)
+            for k, v in raw.items():
+                if k == "events":
+                    ev_cur = list(merged.get("events") or [])
+                    seen = {(round(float(e.get("ts") or 0), 2), e.get("type"), e.get("run_id")) for e in ev_cur if isinstance(e, dict)}
+                    for e in (v or []):
+                        if not isinstance(e, dict):
+                            continue
+                        sig = (round(float(e.get("ts") or 0), 2), e.get("type"), e.get("run_id"))
+                        if sig not in seen:
+                            seen.add(sig)
+                            ev_cur.append(e)
+                    ev_cur.sort(key=lambda x: float(x.get("ts") or 0))
+                    merged["events"] = ev_cur[-80:]
+                elif k == "shield_cycles":
+                    c_cur = list(merged.get("shield_cycles") or [])
+                    if isinstance(v, list) and len(v) >= len(c_cur):
+                        merged[k] = list(v)
+                elif k in ("shield_peak_mib", "shield_released_mib", "cold_start_ext_jump_mib"):
+                    merged[k] = max(int(merged.get(k) or 0), int(v or 0))
+                elif k in ("oom_detected", "next_failed_early"):
+                    merged[k] = bool(merged.get(k)) or bool(v)
+                elif k in ("first_reached_need_at", "dropped_below_need_before_spawn_at", "next_spawn_at", "next_first_gpu_at"):
+                    if v is not None:
+                        old_v = merged.get(k)
+                        merged[k] = min(float(old_v), float(v)) if isinstance(old_v, (int, float)) else float(v)
+                elif k == "min_free_during_cold_start_mib":
+                    if v is not None:
+                        old_v = merged.get(k)
+                        merged[k] = min(int(old_v), int(v)) if old_v is not None else int(v)
+                elif v is not None:
+                    merged[k] = v
+            by_id[eid] = merged
+
+    result = [classify_episode(ep) for ep in by_id.values()]
+    result.sort(key=lambda x: (float(x.get("prev_exit_at") or 0.0), str(x.get("episode_id") or "")))
+    return result[-max_keep:]
+
+
+def summarize_timeline(episodes: list[dict]) -> dict:
+    """汇总连续交接记录并给出是否值得改训练端的客观统计结论。"""
+    classified = [classify_episode(e) for e in (episodes or [])]
+    counts = {k: 0 for k in DIAGNOSIS_LABELS}
+    flag_counts = {
+        "insufficient_after_exit": 0,
+        "sufficient_then_missed_dispatch": 0,
+        "crowded_after_spawn": 0,
+        "oom_detected": 0,
+    }
+    exit_to_spawn = []
+    cold_starts = []
+    for ep in classified:
+        counts[ep["diagnosis"]] = counts.get(ep["diagnosis"], 0) + 1
+        fl = ep.get("flags") or {}
+        for fk in ("insufficient_after_exit", "sufficient_then_missed_dispatch", "crowded_after_spawn"):
+            if fl.get(fk):
+                flag_counts[fk] += 1
+        if ep.get("oom_detected"):
+            flag_counts["oom_detected"] += 1
+        if isinstance(ep.get("exit_to_spawn_s"), (int, float)):
+            exit_to_spawn.append(float(ep["exit_to_spawn_s"]))
+        if isinstance(ep.get("cold_start_s"), (int, float)):
+            cold_starts.append(float(ep["cold_start_s"]))
+
+    total = len(classified)
+    if total == 0:
+        conclusion = "尚无已捕获的交接记录（等待分片 A 上一场训练退出后自动记录）。"
+    elif counts["crowded_after_spawn"] > 0:
+        conclusion = (
+            f"已捕获 {total} 次交接：出现 {counts['crowded_after_spawn']} 次「启动后才被挤占」"
+            f"（OOM {flag_counts['oom_detected']} 次），说明冷启动空窗期间被外部抢占是主要风险，值得考虑在训练端引入显存接力棒。"
+        )
+    elif counts["sufficient_then_missed_dispatch"] > 0:
+        conclusion = (
+            f"已捕获 {total} 次交接：出现 {counts['sufficient_then_missed_dispatch']} 次「曾经够但派发慢了」，"
+            "说明释放后曾达标但 worker 派发窗口被抢占，建议优先缩短派发延迟或由训练端持棒衔接。"
+        )
+    elif counts["insufficient_after_exit"] > 0 and counts["smooth_handoff"] == 0:
+        conclusion = (
+            f"已捕获 {total} 次交接：均为「释放后本来就不够」（{counts['insufficient_after_exit']} 次），"
+            "说明上场退出后卡上总空闲仍低于 44,342 MiB，改训练端接力也无法直接跨过门槛，继续依赖分片 A 护航等外部腾出更有效。"
+        )
+    elif counts["smooth_handoff"] == total:
+        conclusion = (
+            f"已捕获 {total} 次交接：全部「顺畅接续」（0 次 OOM），当前无需改动训练端代码。"
+        )
+    else:
+        conclusion = (
+            f"已捕获 {total} 次交接：顺畅 {counts['smooth_handoff']} / 不够 {counts['insufficient_after_exit']} / "
+            f"派发慢 {counts['sufficient_then_missed_dispatch']} / 启动后被挤占 {counts['crowded_after_spawn']} / 观测中 {counts['observing']}。"
+        )
+
+    return {
+        "total_episodes": total,
+        "counts": counts,
+        "flag_counts": flag_counts,
+        "avg_exit_to_spawn_s": round(sum(exit_to_spawn) / len(exit_to_spawn), 2) if exit_to_spawn else None,
+        "avg_cold_start_s": round(sum(cold_starts) / len(cold_starts), 2) if cold_starts else None,
+        "conclusion": conclusion,
+        "latest_episode": classified[-1] if classified else None,
+    }
+
+
+def format_timeline_markdown(episodes: list[dict]) -> str:
+    """将连续交接记录格式化为可直接汇报的 Markdown 表格与结论。"""
+    summary = summarize_timeline(episodes)
+    classified = [classify_episode(e) for e in (episodes or [])]
+    lines = [
+        "### 分片 A（MOGB）连续交接时间线记录",
+        "",
+        f"- **汇总结论**：{summary['conclusion']}",
+        f"- **统计**：共 {summary['total_episodes']} 次 | 释放后本来就不够 {summary['counts']['insufficient_after_exit']} | "
+        f"曾经够但派发慢了 {summary['counts']['sufficient_then_missed_dispatch']} | "
+        f"启动后才被挤占 {summary['counts']['crowded_after_spawn']} | 顺畅接续 {summary['counts']['smooth_handoff']} | 观测中 {summary['counts']['observing']}",
+        "",
+        "| # | 上场退出 → 下场启动 | 退出前/后实测空闲 (MiB) | 护航峰值 / 释放 / 复核 (MiB) | 首次达标 | 启动耗时 / 冷启动 | 首次 GPU 占用 | OOM | 结论 |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for i, ep in enumerate(classified, 1):
+        prev_s = f"{ep.get('prev_run_id') or '?'} @{_fmt_hms(ep.get('prev_exit_at'))}"
+        next_s = f"{ep.get('next_run_id') or '未启动'} @{_fmt_hms(ep.get('next_spawn_at'))}"
+        fb = ep.get("free_before_exit_mib")
+        fa = ep.get("free_after_exit_mib")
+        free_s = f"{fb if fb is not None else '?'} → {fa if fa is not None else '?'} (需 {ep.get('need_mib') or 44342})"
+        sh_s = f"{ep.get('shield_peak_mib') or 0} / {ep.get('shield_released_mib') or 0} / {ep.get('post_release_free_mib') if ep.get('post_release_free_mib') is not None else '—'}"
+        reach_s = _fmt_hms(ep.get("first_reached_need_at"))
+        dur_s = f"{ep.get('exit_to_spawn_s') if ep.get('exit_to_spawn_s') is not None else '—'}s / {ep.get('cold_start_s') if ep.get('cold_start_s') is not None else '—'}s"
+        gpu_s = f"{ep.get('next_first_gpu_mib')} MiB @{_fmt_hms(ep.get('next_first_gpu_at'))}" if ep.get("next_first_gpu_at") else "—"
+        oom_s = f"是({ep.get('oom_detail') or 'OOM'})" if ep.get("oom_detected") else "否"
+        lines.append(f"| {i} | {prev_s} → {next_s} | {free_s} | {sh_s} | {reach_s} | {dur_s} | {gpu_s} | {oom_s} | {ep['diagnosis_zh']} |")
+    return "\n".join(lines)
+
+
+def load_handoff_timeline(path: str | Path) -> list[dict]:
+    p = Path(path)
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("episodes"), list):
+            return [classify_episode(e) for e in data["episodes"] if isinstance(e, dict)]
+        if isinstance(data, list):
+            return [classify_episode(e) for e in data if isinstance(e, dict)]
+    except Exception:
+        return []
+    return []
+
+
+def write_handoff_timeline(path: str | Path, episodes: list[dict]) -> Path:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    classified = [classify_episode(e) for e in (episodes or [])]
+    payload = {
+        "schema_version": 1,
+        "summary": summarize_timeline(classified),
+        "episodes": classified,
+    }
+    tmp = p.with_name(f".{p.name}.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, p)
+    return p
+
+
+if __name__ == "__main__":
+    import sys
+
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else (Path(__file__).resolve().parents[1] / "ops" / "handoff_timeline.json")
+    eps = load_handoff_timeline(target)
+    print(format_timeline_markdown(eps))

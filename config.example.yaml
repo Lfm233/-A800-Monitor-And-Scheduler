@@ -1,0 +1,147 @@
+# AIStation A800 显存监控与定时申请示例配置（NDOS-OSR E5 专用档）
+# 使用前请复制为 config.yaml 并按需修改；config.yaml 已加入 .gitignore，不会外泄。
+
+task: ndos-e5
+notify: true
+
+platform:
+  url: "https://10.130.71.2:32206/index.html"
+  mode: web                  # web: 真实平台只读监控/页面操作；sim: 模拟模式
+  browser: msedge            # 默认使用本机 Microsoft Edge（可选 msedge / chrome / chromium）
+  headless: false            # 保持 false 以便首次打开窗口手动登录，登录后最小化该窗口即可
+  poll_s: 30                 # 平台页面轮询间隔（秒，不低于 min_poll_s=15）
+  min_poll_s: 15
+  max_backoff_s: 600
+  submit_enabled: false      # 【安全总开关】默认关闭真实提交/撤回/释放；确认联调后再改为 true
+  name_prefix: agw
+
+template:
+  kind: dev                  # dev: 开发环境（复用平台克隆与 JupyterLab -> Terminal 路径）
+  clone_from: null           # 可指定你的常驻环境名称作为克隆模板；留空则自动取同镜像的现有/最近历史开发环境模板
+  image: "torch2.7.1_cuda12.6-t3055:v7"
+  mount: "/stu26-1085"
+  workers: 1
+  gpus: 1
+  cpus: 1                    # 本账号个人 CPU 配额上限为 2 核，单实例建议填 1 核（自定义）
+  resource_group: null       # 按当前账号可用 80GB 资源组名称填写（留空则沿用表单默认）
+  network: null
+
+window:
+  # 模式可选：
+  #   now   — 从启动时刻立即开始（可配 deadline_minutes）
+  #   range — 指定单次起止时刻（如今晚 22:30 到明早 08:00）
+  #   daily — 每天同一时段等待（支持跨零点）
+  mode: range
+  start: "2026-11-29 22:30"
+  end: "2026-11-30 08:00"
+  tz: "Asia/Taipei"          # UTC+8
+
+profile:
+  kind: ndos_e5              # ndos_e5 或 generic
+  when_peaks_unknown: assume_pilot   # 结果目录暂不可读时：assume_pilot 按首场共享卡 26 GiB 门槛保守判断 / block 显示待复核
+  accept_any_pending: true
+
+peaks:
+  source: container          # container: 经已分配实例终端读共享盘与容器工作区；local: 读本机目录；none: 不读
+  root: "/stu26-1085/ndos-p3-fast-resume/wave1-109"
+  local_work_dir: "/tmp/ndos-p2-newcard"
+  precompleted_non_e5: true
+  globs:
+    - "results/*/result.json"
+    - "managed-jobs/*/results/*/result.json"
+  manifest: "state/wave1_manifest.json"
+  refresh_s: 300
+
+apply:
+  enabled: false             # agw watch 强制为 false；agw apply 强制为 true
+  max_active_slots: 2        # 允许工具最多同时使用 2 个机动槽（优胜驻守 Anchor + 机动侦察 Scout 蛙跳破同卡）
+  card_types:
+    - "A800"                 # 默认只允许 A800；仅勾选已验证兼容卡型时才追加
+  reuse_instances: []        # 留空 []：常驻实例自动只读监控/护航；若无常驻实例则自动启用双槽蛙跳
+  on_bad_card: swap          # stay: 分到忙卡留卡死等；swap: 分到忙卡（或与另一实例同 UUID）时限次删掉重申，直到显存足够
+  max_swaps_per_window: 20   # 每个时间窗口最多换卡重试次数（0 表示不换卡）
+  max_swaps_per_hour: 3      # 每小时最多换卡 3 次
+  max_swaps_per_day: 20      # 每天最多换卡 20 次
+  no_fit_wait_s: 1800        # 连续 30 分钟所有卡均无法放下任何待跑任务时，才申请或换卡
+  idle_release_s: 2700       # 连续 45 分钟无运行中任务且无可放下任务时释放归还平台（训练中绝不自动释放）
+  swap_cooldown_s: 300       # 基础换卡间隔秒数（避免频繁创建触发平台风控）
+  swap_grace_s: 30           # 撞上同 UUID 卡时确认多少秒后释放
+  avoid_duplicate_uuid: true # 若新建实例与另一运行实例分到了同一张物理卡 UUID，视为无效卡参与换卡
+  sticky_backoff: true       # 连续多次抽到同一张忙卡时自动退避（3m->6m->12m->20m），集群共享槽位变化时立即提前换卡
+  max_sticky_cooldown_s: 1200
+  hold_distinct_bad_card: true  # 抽到不同物理卡时持卡双监控，到下次换卡时刻再删旧建新
+  stop_when_any_training: true  # 任一实例已启动正式训练进程时自动停止机动换卡并释放多余槽位
+  on_expire: withdraw_queued # 窗口截止时撤回本工具可确认仍在排队的请求；已分配达标实例与你的常驻实例一律保留
+  finish_at: runnable        # 新申请的卡达到“可运行”即停止换卡并发送本地通知
+
+shield:
+  enabled: false             # 【柔性显存护航开关】共享卡集群上开启后，在准空卡上柔性护住已释放显存
+  trigger_free_mib: 16384    # 触发水位（MiB，如 16 GiB）
+  max_ext_procs: 20          # 外部计算进程上限
+  headroom_mib: 4096         # 预留给同卡其他任务的空闲缓冲（MiB，默认 4 GiB）
+  min_headroom_mib: 3072     # 低于该缓冲（3 GiB）时 2 秒内主动退让显存块
+  chunk_mib: 2048
+  max_hold_mib: 65536
+  max_hold_s: 1800           # 默认单次最长护航 30 分钟（1800 秒，超时释放并冷却）
+  lease_ttl_s: 180           # 控制器心跳租约秒数（断连 3 分钟自动退出防僵尸占卡）
+  cooldown_s: 900
+  abort_below_mib: 12288
+  handoff_observer: false    # 开启后常驻 0 显存观察进程（训练期不占显存），记录连续交接时间线
+  watch_interval_s: 0.5
+  worker_priority_grace_s: 10.0
+  shard_overrides:           # 可按分片 ID（如 "A"）、物理卡 UUID 或实例名单独覆写护航策略
+    A:
+      enabled: true
+      max_hold_s: 18000      # 如 MOGB 分片 A 专属 5 小时护航（达标即释放复核）
+      cooldown_s: 60
+      headroom_mib: 2048
+      min_headroom_mib: 1536
+      chunk_mib: 1024
+      abort_below_mib: 8192
+      handoff_observer: true
+      watch_interval_s: 0.5
+      worker_priority_grace_s: 10.0
+
+sync:
+  enabled: false             # 若本机有实验代码仓库，改为 true 并填 repo_dir 即可开启直连热同步与容器哈希漂移检测
+  repo_dir: null
+  queue_relpath: "scripts/wave1_queue.py"
+  train_relpath: "scripts/wave1_train.py"
+  contract_relpath: "monitor_contract.json"
+  check_interval_s: 60
+  auto_export_manifest: true
+  use_live_engine: true
+  check_container_drift: true
+
+sampler:
+  mode: jupyter              # 通过开发环境 -> JupyterLab -> Terminal WebSocket 执行 nvidia-smi
+  interval_s: 5              # 已分配卡每 5 秒采样一次
+  timeout_s: 20
+  hidden_usage_tolerance_mib: 1024
+
+resume:
+  enabled: false             # 【自动续跑独立开关】关闭时仅通知并给启动命令；无人值守时设为 true 并配合 handoff_idle_queue
+  entry: "/stu26-1085/ndos-p3-fast-resume/wave1-109/run-training-adaptive.sh"
+  resume_dir: "/stu26-1085/ndos-p3-fast-resume/wave1-109"
+  backup_marker: "READY"     # 恢复目录备份标记文件 $b/READY
+  forbid_existing_path: "/tmp/ndos-p2-newcard"
+  handoff_idle_queue: false  # 设为 true 时，若常驻实例仅处于空等队列（无训练子进程），新卡达标后自动平滑交接
+  expected_image: "torch2.7.1_cuda12.6-t3055:v7"
+  lock_name: ".agw-resume.lock"
+  queue_pattern: "wave1_queue.py"
+
+pool:
+  enabled: false             # 启用双卡共享任务池模式（由 Codex 提供 manifest.json）
+  root: "/stu26-1085/ndos-queue"
+  heartbeat_interval_s: 30
+  heartbeat_fresh_s: 60
+  claim_stale_s: 600
+  max_retries: 2
+
+ops:
+  status_path: "ops/status.json"
+  status_interval_s: 300     # 每 5 分钟更新一次状态单一来源 ops/status.json
+  push_enabled: false        # 开启后每 30 分钟将 ops/status.json 与 ops/handoff_timeline.json 推送到独立分支 ops-status（严禁推送到 main）
+  push_interval_s: 1800
+  branch: "ops-status"
+  git_remote: "https://github.com/Lfm233/-A800-Monitor-And-Scheduler.git"
