@@ -2,17 +2,19 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "sharded",
-  "updated_at": "2026-12-01T16:23:48+00:00",
-  "receipt_read_at": "2026-12-01T16:23:48+00:00",
-  "dispatch_halted": false,
+  "updated_at": "2026-12-01T16:53:51+00:00",
+  "receipt_read_at": "2026-12-01T16:53:51+00:00",
+  "dispatch_halted": true,
   "monitor_apply": {
     "enabled": true,
-    "dispatch_halted": false,
-    "phase": "配额受限",
+    "dispatch_halted": true,
+    "phase": "严重告警已停止派发，暂停新申请",
     "new_apply_restricted": true,
     "new_apply_status": "新申请受限（个人CPU配额已满（2/2），等待配额变化或手动处理）",
     "new_apply_reason": "个人CPU配额已满（2/2），等待配额变化或手动处理",
-    "critical_alerts": []
+    "critical_alerts": [
+      "contract_drift"
+    ]
   },
   "cards": {
     "A": {
@@ -22,13 +24,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 527,
-      "free_mib": 527,
+      "raw_free_mib": 4035,
+      "free_mib": 4035,
       "shield_mib": 0,
-      "projected_free_mib": 527,
+      "projected_free_mib": 4035,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 527,
+      "budget_mib": 4035,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": 44342,
@@ -38,8 +40,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "实测空闲 527 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 527 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
-      "wait_reason": "实测空闲 527 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 527 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
+      "verdict_reason": "实测空闲 4,035 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 4035 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
+      "wait_reason": "实测空闲 4,035 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 4035 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
       "last_completed_run": {
         "id": "P3w1-banking-25-40-MOGB",
         "method": "MOGB",
@@ -62,28 +64,26 @@
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
-      "held_run_ids": [
-        "P3w1-oos-50-43-DA-ADB"
-      ],
-      "worker_kind": "shard",
-      "worker_id": "A",
-      "worker_alive": true,
+      "held_run_ids": [],
+      "worker_kind": "",
+      "worker_id": null,
+      "worker_alive": false,
       "train_active": false,
       "train_pids": [],
-      "dispatch_paused": false,
+      "dispatch_paused": true,
       "dispatch_pause_reason": null,
-      "new_worker_alive": true,
+      "new_worker_alive": false,
       "handoff_waiting": false,
-      "expected_worker_script": "wave1_shard_a.py",
-      "worker_log": "/tmp/ndos-shard-a-handoff.log",
-      "container_state": "队列存活，当前无训练，等显存",
-      "queue_dispatching": true,
+      "expected_worker_script": null,
+      "worker_log": null,
+      "container_state": "无队列",
+      "queue_dispatching": false,
       "queue_halt_reason": null,
-      "launcher_configured": true,
-      "sampled_at": "2026-12-01T16:23:47+00:00",
-      "vram_sampled_at": "2026-12-01T16:23:47+00:00",
-      "proc_sampled_at": "2026-12-01T16:23:47+00:00",
-      "receipt_read_at": "2026-12-01T16:23:48+00:00"
+      "launcher_configured": false,
+      "sampled_at": "2026-12-01T16:53:49+00:00",
+      "vram_sampled_at": "2026-12-01T16:53:49+00:00",
+      "proc_sampled_at": "2026-12-01T16:53:49+00:00",
+      "receipt_read_at": "2026-12-01T16:53:51+00:00"
     },
     "B": {
       "present": true,
@@ -92,13 +92,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 4558,
-      "free_mib": 4558,
-      "shield_mib": 12702,
-      "projected_free_mib": 17260,
+      "raw_free_mib": 5912,
+      "free_mib": 5912,
+      "shield_mib": 0,
+      "projected_free_mib": 5912,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 17260,
+      "budget_mib": 5912,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": null,
@@ -140,36 +140,36 @@
       "container_state": "无队列",
       "queue_dispatching": false,
       "queue_halt_reason": null,
-      "launcher_configured": true,
-      "sampled_at": "2026-12-01T16:23:47+00:00",
-      "vram_sampled_at": "2026-12-01T16:23:47+00:00",
-      "proc_sampled_at": "2026-12-01T16:23:47+00:00",
-      "receipt_read_at": "2026-12-01T16:23:48+00:00"
+      "launcher_configured": false,
+      "sampled_at": "2026-12-01T16:53:49+00:00",
+      "vram_sampled_at": "2026-12-01T16:53:49+00:00",
+      "proc_sampled_at": "2026-12-01T16:53:49+00:00",
+      "receipt_read_at": "2026-12-01T16:53:51+00:00"
     }
   },
   "instances": {
     "20261130002351": {
       "shard": "A",
       "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-      "worker_kind": "shard",
-      "worker_id": "A",
-      "worker_alive": true,
+      "worker_kind": "",
+      "worker_id": null,
+      "worker_alive": false,
       "train_active": false,
-      "dispatch_paused": false,
+      "dispatch_paused": true,
       "dispatch_pause_reason": null,
-      "new_worker_alive": true,
+      "new_worker_alive": false,
       "handoff_waiting": false,
-      "worker_log": "/tmp/ndos-shard-a-handoff.log",
+      "worker_log": null,
       "train_pids": [],
       "running_methods": [],
       "in_flight_jobs": [],
-      "container_state": "队列存活，当前无训练，等显存",
-      "queue_dispatching": true,
+      "container_state": "无队列",
+      "queue_dispatching": false,
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-01T16:23:47+00:00",
-      "proc_sampled_at": "2026-12-01T16:23:47+00:00"
+      "vram_sampled_at": "2026-12-01T16:53:49+00:00",
+      "proc_sampled_at": "2026-12-01T16:53:49+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -191,8 +191,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-01T16:23:47+00:00",
-      "proc_sampled_at": "2026-12-01T16:23:47+00:00"
+      "vram_sampled_at": "2026-12-01T16:53:49+00:00",
+      "proc_sampled_at": "2026-12-01T16:53:49+00:00"
     }
   },
   "resume": {
@@ -431,7 +431,7 @@
   ],
   "remaining_total": 44,
   "scanned_receipts_total": 396,
-  "duplicate_receipt_count": 501,
+  "duplicate_receipt_count": 496,
   "receipt_conflicts": [],
   "e5_summary": {
     "ADB": 45,
@@ -501,7 +501,7 @@
       "total": 199,
       "completed": 155,
       "remaining": 44,
-      "launcher_configured": true
+      "launcher_configured": false
     },
     "B": {
       "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
@@ -511,7 +511,7 @@
       "total": 45,
       "completed": 45,
       "remaining": 0,
-      "launcher_configured": true
+      "launcher_configured": false
     }
   },
   "effective_concurrency_6h": 0.0,
@@ -519,19 +519,23 @@
   "swaps_1h": 0,
   "swaps_24h": 0,
   "contract": {
-    "contract_schema_version": 2,
+    "contract_schema_version": 3,
     "supported_contract_schema": 2,
-    "contract_sha": "65a6f793e4ac139bcd6956b927f8ea436fbfb67981f8994865c10e682b1886a3",
-    "shard_manifest": "queue_shards.json",
-    "full_queue_start_blocked_when_sharded": true,
-    "shard_launchers": [
-      "A",
-      "B"
-    ],
+    "contract_sha": "d190977d4385bb2dd8d9f419e617ed6544ae60600e14679cfa47c0f0bf0f5d2f",
+    "shard_manifest": null,
+    "full_queue_start_blocked_when_sharded": false,
+    "shard_launchers": [],
     "local_hashes": {
       "wave1_queue.py": "4de4c395c8fcac61de8e75cb28817b01a83f7a40768c91f453b4361da10f529d",
       "wave1_train.py": "d0db3c959faf85ddfb80d738722115f9529af8fc59de08e5ab9fbac694541c00"
     }
   },
-  "alerts": []
+  "alerts": [
+    {
+      "severity": "critical",
+      "code": "contract_drift",
+      "message": "不支持的契约版本 v3（当前支持 v1..v2）",
+      "at": "2026-12-01T16:53:51+00:00"
+    }
+  ]
 }
