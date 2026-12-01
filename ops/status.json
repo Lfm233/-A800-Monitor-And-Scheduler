@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "sharded",
-  "updated_at": "2026-12-01T11:20:54+00:00",
-  "receipt_read_at": "2026-12-01T11:20:54+00:00",
+  "updated_at": "2026-12-01T11:51:00+00:00",
+  "receipt_read_at": "2026-12-01T11:51:00+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,13 +22,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 6186,
-      "free_mib": 6186,
+      "raw_free_mib": 308,
+      "free_mib": 308,
       "shield_mib": 0,
-      "projected_free_mib": 6186,
+      "projected_free_mib": 308,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 6186,
+      "budget_mib": 308,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": 44342,
@@ -38,8 +38,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "实测空闲 6,186 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 6186 MiB < 26624 MiB；可共卡，有 9 个计算进程）",
-      "wait_reason": "实测空闲 6,186 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 6186 MiB < 26624 MiB；可共卡，有 9 个计算进程）",
+      "verdict_reason": "实测空闲 308 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 308 MiB < 26624 MiB；可共卡，有 9 个计算进程）",
+      "wait_reason": "实测空闲 308 MiB，本场需 44,342 MiB，另需满足预算 ≥26,624 MiB（预算 B = 308 MiB < 26624 MiB；可共卡，有 9 个计算进程）",
       "last_completed_run": {
         "id": "P3w1-banking-25-40-MOGB",
         "method": "MOGB",
@@ -80,10 +80,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-01T11:20:55+00:00",
-      "vram_sampled_at": "2026-12-01T11:20:55+00:00",
-      "proc_sampled_at": "2026-12-01T11:20:55+00:00",
-      "receipt_read_at": "2026-12-01T11:20:54+00:00"
+      "sampled_at": "2026-12-01T11:50:59+00:00",
+      "vram_sampled_at": "2026-12-01T11:50:59+00:00",
+      "proc_sampled_at": "2026-12-01T11:50:59+00:00",
+      "receipt_read_at": "2026-12-01T11:51:00+00:00"
     },
     "B": {
       "present": true,
@@ -92,13 +92,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 159,
-      "free_mib": 159,
-      "shield_mib": 0,
-      "projected_free_mib": 159,
+      "raw_free_mib": 4710,
+      "free_mib": 4710,
+      "shield_mib": 18846,
+      "projected_free_mib": 23556,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 159,
+      "budget_mib": 23556,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": 6058,
@@ -108,8 +108,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "实测空闲 159 MiB，本场需 6,058 MiB，另需满足预算 ≥26,624 MiB（预算 B = 159 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
-      "wait_reason": "实测空闲 159 MiB，本场需 6,058 MiB，另需满足预算 ≥26,624 MiB（预算 B = 159 MiB < 26624 MiB；可共卡，有 8 个计算进程）",
+      "verdict_reason": "实测空闲 4,710 MiB，本场需 6,058 MiB，另需满足预算 ≥26,624 MiB（预算 B = 23556 MiB < 26624 MiB（实测空闲 4710 MiB + 护航 18846 MiB → 预计 23556 MiB）；可共卡，有 8 个计算进程）",
+      "wait_reason": "实测空闲 4,710 MiB，本场需 6,058 MiB，另需满足预算 ≥26,624 MiB（预算 B = 23556 MiB < 26624 MiB（实测空闲 4710 MiB + 护航 18846 MiB → 预计 23556 MiB）；可共卡，有 8 个计算进程）",
       "last_completed_run": {
         "id": "P3w1-oos-75-40-ADB",
         "method": "ADB",
@@ -148,10 +148,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-01T11:20:54+00:00",
-      "vram_sampled_at": "2026-12-01T11:20:54+00:00",
-      "proc_sampled_at": "2026-12-01T11:20:54+00:00",
-      "receipt_read_at": "2026-12-01T11:20:54+00:00"
+      "sampled_at": "2026-12-01T11:50:58+00:00",
+      "vram_sampled_at": "2026-12-01T11:50:58+00:00",
+      "proc_sampled_at": "2026-12-01T11:50:58+00:00",
+      "receipt_read_at": "2026-12-01T11:51:00+00:00"
     }
   },
   "instances": {
@@ -175,8 +175,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-01T11:20:55+00:00",
-      "proc_sampled_at": "2026-12-01T11:20:55+00:00"
+      "vram_sampled_at": "2026-12-01T11:50:59+00:00",
+      "proc_sampled_at": "2026-12-01T11:50:59+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -198,8 +198,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-01T11:20:54+00:00",
-      "proc_sampled_at": "2026-12-01T11:20:54+00:00"
+      "vram_sampled_at": "2026-12-01T11:50:58+00:00",
+      "proc_sampled_at": "2026-12-01T11:50:58+00:00"
     }
   },
   "resume": {
