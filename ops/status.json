@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T12:32:29+00:00",
-  "receipt_read_at": "2026-12-02T12:32:29+00:00",
+  "updated_at": "2026-12-02T13:02:31+00:00",
+  "receipt_read_at": "2026-12-02T13:02:31+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,13 +22,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 11326,
-      "free_mib": 11326,
+      "raw_free_mib": 13852,
+      "free_mib": 13852,
       "shield_mib": 0,
-      "projected_free_mib": 11326,
+      "projected_free_mib": 13852,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 11326,
+      "budget_mib": 13852,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 31485,
@@ -38,8 +38,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 11,326 MiB，本场需 31,485 MiB（worker 预算 B = 11,326 MiB，worker 报空闲 11,326 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 11,326 MiB，本场需 31,485 MiB（worker 预算 B = 11,326 MiB，worker 报空闲 11,326 MiB，已测设置（无 26 GiB 预算下限））",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 13,852 MiB，本场需 31,485 MiB（worker 预算 B = 13,852 MiB，worker 报空闲 13,852 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 13,852 MiB，本场需 31,485 MiB（worker 预算 B = 13,852 MiB，worker 报空闲 13,852 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-banking-25-42-MOGB",
         "method": "MOGB",
@@ -81,10 +81,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T12:32:24+00:00",
-      "vram_sampled_at": "2026-12-02T12:32:24+00:00",
-      "proc_sampled_at": "2026-12-02T12:32:24+00:00",
-      "receipt_read_at": "2026-12-02T12:32:29+00:00",
+      "sampled_at": "2026-12-02T13:02:32+00:00",
+      "vram_sampled_at": "2026-12-02T13:02:32+00:00",
+      "proc_sampled_at": "2026-12-02T13:02:32+00:00",
+      "receipt_read_at": "2026-12-02T13:02:31+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -93,14 +93,14 @@
         "worker_run_id": "P3w1-banking-50-40-MOGB",
         "worker_pid": 11048,
         "worker_host": "7joik9d6d7b2d-0",
-        "worker_updated_at": "2026-12-02T12:43:55.813921+00:00",
+        "worker_updated_at": "2026-12-02T13:14:07.593771+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -686.6,
+        "worker_stale_age_s": -695.6,
         "worker_estimate_bytes": 28718818919,
         "worker_estimate_mib": 27389,
         "worker_need_mib": 31485,
-        "worker_free_mib": 11326,
-        "worker_budget_mib": 11326,
+        "worker_free_mib": 13852,
+        "worker_budget_mib": 13852,
         "setting_key": [
           "banking",
           50
@@ -253,13 +253,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 6675,
-      "free_mib": 6675,
+      "raw_free_mib": 8560,
+      "free_mib": 8560,
       "shield_mib": 0,
-      "projected_free_mib": 6675,
+      "projected_free_mib": 8560,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 6675,
+      "budget_mib": 8560,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 31485,
@@ -269,8 +269,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 6,675 MiB，本场需 31,485 MiB（worker 预算 B = 6,675 MiB，worker 报空闲 6,675 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 6,675 MiB，本场需 31,485 MiB（worker 预算 B = 6,675 MiB，worker 报空闲 6,675 MiB，已测设置（无 26 GiB 预算下限））",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 8,560 MiB，本场需 31,485 MiB（worker 预算 B = 8,560 MiB，worker 报空闲 8,560 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 8,560 MiB，本场需 31,485 MiB（worker 预算 B = 8,560 MiB，worker 报空闲 8,560 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-banking-25-44-MOGB",
         "method": "MOGB",
@@ -310,10 +310,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T12:32:24+00:00",
-      "vram_sampled_at": "2026-12-02T12:32:24+00:00",
-      "proc_sampled_at": "2026-12-02T12:32:24+00:00",
-      "receipt_read_at": "2026-12-02T12:32:29+00:00",
+      "sampled_at": "2026-12-02T13:02:31+00:00",
+      "vram_sampled_at": "2026-12-02T13:02:31+00:00",
+      "proc_sampled_at": "2026-12-02T13:02:31+00:00",
+      "receipt_read_at": "2026-12-02T13:02:31+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -322,14 +322,14 @@
         "worker_run_id": "P3w1-banking-50-40-MOGB",
         "worker_pid": 49299,
         "worker_host": "2ltd2kq5slvji-0",
-        "worker_updated_at": "2026-12-02T12:43:55.207594+00:00",
+        "worker_updated_at": "2026-12-02T13:14:07.568627+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -686.0,
+        "worker_stale_age_s": -695.6,
         "worker_estimate_bytes": 28718818919,
         "worker_estimate_mib": 27389,
         "worker_need_mib": 31485,
-        "worker_free_mib": 6675,
-        "worker_budget_mib": 6675,
+        "worker_free_mib": 8560,
+        "worker_budget_mib": 8560,
         "setting_key": [
           "banking",
           50
@@ -497,8 +497,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T12:32:24+00:00",
-      "proc_sampled_at": "2026-12-02T12:32:24+00:00"
+      "vram_sampled_at": "2026-12-02T13:02:32+00:00",
+      "proc_sampled_at": "2026-12-02T13:02:32+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -520,8 +520,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T12:32:24+00:00",
-      "proc_sampled_at": "2026-12-02T12:32:24+00:00"
+      "vram_sampled_at": "2026-12-02T13:02:31+00:00",
+      "proc_sampled_at": "2026-12-02T13:02:31+00:00"
     }
   },
   "resume": {
@@ -537,7 +537,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T12:32:21+00:00",
+    "read_at": "2026-12-02T13:02:31+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -557,14 +557,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T12:43:55.813921+00:00",
+        "updated_at": "2026-12-02T13:14:07.593771+00:00",
         "state": "waiting_for_vram",
         "run_id": "P3w1-banking-50-40-MOGB",
         "completed": 18,
-        "free_mib": 11326,
-        "budget_bytes": 11876171776,
+        "free_mib": 13852,
+        "budget_bytes": 14524874752,
         "estimate_bytes": 28718818919,
-        "_mtime": 1796215435.8939915
+        "_mtime": 1796217247.6176255
       },
       "B": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -583,14 +583,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T12:43:55.207594+00:00",
+        "updated_at": "2026-12-02T13:14:07.568627+00:00",
         "state": "waiting_for_vram",
         "run_id": "P3w1-banking-50-40-MOGB",
         "completed": 18,
-        "free_mib": 6675,
-        "budget_bytes": 6999244800,
+        "free_mib": 8560,
+        "budget_bytes": 8975810560,
         "estimate_bytes": 28718818919,
-        "_mtime": 1796215435.2939935
+        "_mtime": 1796217247.5736256
       }
     },
     "claims": {
@@ -1141,8 +1141,8 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-02T12:43:20.150882+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,11974,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 12040, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 18256, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 103426, \"\"used_mib\"\": 32704, \"\"ours\"\": false, \"\"group\"\":",
-      "B": "2026-12-02T12:43:28.193267+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,6501,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nul"
+      "A": "2026-12-02T13:13:32.196480+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,6402,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 19136, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 18976, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 103426, \"\"used_mib\"\": 32704, \"\"ours\"\": false, \"\"group\"\": ",
+      "B": "2026-12-02T13:13:32.247326+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,12224,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nu"
     },
     "error": null
   },
@@ -1162,7 +1162,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796214711.5218897,
+      "at": 1796216493.982347,
       "preview": false
     }
   },
