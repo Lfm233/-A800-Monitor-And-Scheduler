@@ -88,6 +88,10 @@ class Controller:
         self.race_snap: Optional[race_mod.MogbRaceSnapshot] = None
         self.next_race_poll: float = 0.0
         self.mogb_receiver = race_mod.MogbLocalReceiver(cfg.sync.repo_dir, interval_s=60.0, logger=self.log)
+        self.large_card_env: dict[str, dict] = {}            # 候选整卡实例名 -> 只读环境核验结果
+        self.large_card_report: Optional[dict] = None        # 最近一次大设置候选卡核验上报（交 Codex 登记部署）
+        self.large_card_hunt_state: dict = {}                # 低峰整卡申请状态（去重/配额/低峰/核验）
+        self.last_large_submit_ts: float = 0.0
         self.instance_resume: dict[str, dict] = {}
         self.next_peaks = 0.0
         self.next_progress = 0.0
@@ -360,6 +364,7 @@ class Controller:
         self._evaluate(now)
         if "login" not in self.blockers:
             self._handle_targets(now, wid)
+            self._evaluate_large_card_candidates(now)
             self._handle_expiry(now, wid)
             self._maybe_submit(now, wid)
             self._resume_progress(now)
@@ -867,6 +872,8 @@ class Controller:
                     admission_cfg=ad_cfg,
                     samp=row.sample,
                     now=now,
+                    peaks=self.peaks,
+                    repo_dir=self.cfg.sync.repo_dir,
                 )
                 row.race_meta = r_meta
             else:
@@ -1536,8 +1543,10 @@ class Controller:
     # ------------------------------------------------------------------ 窗口到期
     def _handle_expiry(self, now, wid):
         for t in self.st.active_requests():
+            if t.window_id in ("reuse", "mogb_large"):
+                continue
             expired = (not self.in_window) or (t.window_id != wid)
-            if not expired or t.window_id == "reuse":
+            if not expired:
                 continue
             if t.state in QUEUED_STATES:
                 if now - self.st.last_ok.get("platform", 0) > 10:
@@ -1585,7 +1594,10 @@ class Controller:
             self.phase = "本窗口已拿到可运行的卡，停止新申请"
             return
         if self._legacy_actions_disabled():
-            self.phase = "MOGB 竞跑只读监控（已禁用旧启动/新申请/换卡/自动释放）"
+            if self._mogb_race_active() and not self.repo_sync.state.is_unknown_schema_version():
+                self._maybe_hunt_large_card(now, wid)
+            else:
+                self.phase = "MOGB 竞跑只读监控（已禁用旧启动/新申请/换卡/自动释放）"
             return
         if self.st.dispatch_halted:
             self.phase = "严重告警已停止派发，暂停新申请"
@@ -1687,6 +1699,229 @@ class Controller:
         self.next_platform = now + 3
         self.phase = f"已提交 {name}"
 
+    # ------------------------------------------------------------------ MOGB 修订 3：低峰大设置整卡申请与核验上报
+    def _in_low_peak_window(self, now: float) -> bool:
+        lc = self.cfg.mogb_large_hunt
+        dt = self.now_dt(now)
+        cur_m = dt.hour * 60 + dt.minute
+        try:
+            sh, sm = (int(x) for x in str(lc.low_peak_start).split(":", 1))
+            eh, em = (int(x) for x in str(lc.low_peak_end).split(":", 1))
+        except Exception:  # noqa: BLE001
+            return False
+        s_m = sh * 60 + sm
+        e_m = eh * 60 + em
+        if s_m == e_m:
+            return True
+        if s_m < e_m:
+            return s_m <= cur_m < e_m
+        return cur_m >= s_m or cur_m < e_m
+
+    def _active_large_card_requests(self) -> list[TrackedRequest]:
+        pref = self.cfg.mogb_large_hunt.name_prefix
+        return [
+            t for t in self.st.active_requests()
+            if t.window_id == "mogb_large" or t.name.startswith(pref)
+        ]
+
+    def _evaluate_large_card_candidates(self, now: float):
+        """对已分配的 MOGB 大设置候选整卡做只读核验（UUID/空闲/预算/环境/最新估值+4GiB），交训练端登记及部署。"""
+        if not self._mogb_race_active():
+            return
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        lc = self.cfg.mogb_large_hunt
+        cands = self._active_large_card_requests()
+        if not cands:
+            return
+        for t in cands:
+            p = self._platform_req(t.name)
+            if p is None or p.state != ReqState.ALLOCATED:
+                continue
+            s = self.samples.get(p.name)
+            if not (s and s.ok and s.gpus):
+                continue
+            r = s.gpus[0]
+            if p.name not in self.large_card_env:
+                try:
+                    cmd = race_mod.env_verify_command(
+                        self.cfg.resume.resume_dir,
+                        self.cfg.resume.backup_marker or "READY",
+                    )
+                    rc, out = self.sampler.run(p, rs.tagged(cmd, "mogb_env"), 20)
+                    env_info = race_mod.parse_env_verify(out) if rc == 0 else {"ok": False, "error": f"exit {rc}"}
+                except Exception as e:  # noqa: BLE001
+                    env_info = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+                self.large_card_env[p.name] = env_info
+            rep = race_mod.verify_large_card_candidate(
+                instance_name=p.name,
+                instance_id=p.instance_id or t.instance_id,
+                r=r,
+                env_info=self.large_card_env.get(p.name),
+                peaks=self.peaks,
+                race_cfg=race_cfg,
+                race_snap=self.race_snap,
+                repo_dir=self.cfg.sync.repo_dir,
+                margin_gib=lc.margin_gib,
+                planning_range_gib=(lc.planning_min_gib, lc.planning_max_gib),
+                verified_at=now,
+            )
+            prev_ready = bool(self.large_card_report and self.large_card_report.get("ready_for_codex_registration"))
+            self.large_card_report = rep
+            if rep["ready_for_codex_registration"] and not prev_ready:
+                self.log(
+                    f"[MOGB大设置整卡就绪] 实例 {p.name} (UUID={rep['gpu_uuid']}，空闲 {rep['free_mib']} MiB，"
+                    f"预算 {rep['budget_mib']} MiB，可放 {rep['fits_large_count']}/{rep['large_remaining_total']} 场大设置，"
+                    f"核验时间 {rep['verified_at']})，已上报待训练端登记及部署"
+                )
+                self.notify(
+                    f"mogb-large-ready:{p.name}:{rep['gpu_uuid']}",
+                    "MOGB 大设置候选整卡已核验",
+                    f"实例 {p.name} / UUID {rep['gpu_uuid']} / 空闲 {rep['free_mib']} MiB / {rep['handoff_status']}",
+                )
+                self.next_ops_status = min(self.next_ops_status, now)
+
+    def _maybe_hunt_large_card(self, now: float, wid: Optional[str]):
+        """修订 3：在平台使用低峰时段，按现有授权/配额/频率为 OOS 50%、OOS 75%、StackOverflow 75% 申请 1 张近乎空闲的 A800 80GB。
+        严禁中断已有训练、严禁重复申请、严禁误释放 A/B、严禁私自清锁；配额不足时清晰展示原因并等待。
+        """
+        lc = self.cfg.mogb_large_hunt
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        large_rem = race_mod.remaining_large_runs(self.peaks, race_cfg)
+        state_base = {
+            "enabled": bool(lc.enabled and self.cfg.apply.enabled),
+            "low_peak_window": f"{lc.low_peak_start}-{lc.low_peak_end}",
+            "in_low_peak": self._in_low_peak_window(now),
+            "planning_range_gib": [lc.planning_min_gib, lc.planning_max_gib],
+            "margin_gib": lc.margin_gib,
+            "large_remaining_total": len(large_rem),
+            "active_candidates": [t.name for t in self._active_large_card_requests()],
+            "status": "idle",
+            "reason": "",
+        }
+        if not lc.enabled:
+            state_base.update(status="disabled", reason="大设置低峰整卡申请未开启（mogb_large_hunt.enabled=false）")
+            self.large_card_hunt_state = state_base
+            self.phase = "MOGB 竞跑只读监控（已禁用旧启动/换卡/自动释放）"
+            return
+        if self.st.dispatch_halted:
+            state_base.update(status="halted", reason="存在严重告警，暂停大设置整卡申请")
+            self.large_card_hunt_state = state_base
+            self.phase = "严重告警已停止派发，暂停新申请"
+            return
+        if not large_rem:
+            state_base.update(status="completed", reason="OOS 50%/75% 与 StackOverflow 75% 全部 15 场已完成，无需申请新整卡")
+            self.large_card_hunt_state = state_base
+            self.unblock("large_hunt_quota")
+            self.phase = "MOGB 大设置 15 场已全部完成"
+            return
+
+        # 整卡申请去重：已有任一未关闭的大设置候选申请/实例 -> 绝不重复提交！
+        active_cands = self._active_large_card_requests()
+        if len(active_cands) >= max(1, int(lc.max_candidates)):
+            t0 = active_cands[0]
+            rep_note = (
+                f"；{self.large_card_report['handoff_status']}"
+                if (self.large_card_report and self.large_card_report.get("instance_name") == t0.name)
+                else ""
+            )
+            reason = f"已有大设置候选实例/申请 {t0.name}（{t0.state}{rep_note}），去重不重复申请"
+            state_base.update(status="dedup_active", reason=reason)
+            self.large_card_hunt_state = state_base
+            self.unblock("large_hunt_quota")
+            self.phase = reason
+            return
+
+        # 若已核验出满足全部剩余大设置的候选卡，也绝不重复申请
+        if self.large_card_report and self.large_card_report.get("ready_for_codex_registration"):
+            reason = f"候选卡 {self.large_card_report.get('instance_name')} 已核验待训练端登记，不重复申请"
+            state_base.update(status="verified_waiting_codex", reason=reason)
+            self.large_card_hunt_state = state_base
+            self.phase = reason
+            return
+
+        # 低峰时段校验
+        if not state_base["in_low_peak"]:
+            reason = f"非低峰时段（低峰窗 {lc.low_peak_start}–{lc.low_peak_end}），暂不申请大设置整卡（剩余 {len(large_rem)} 场）"
+            state_base.update(status="outside_low_peak", reason=reason)
+            self.large_card_hunt_state = state_base
+            self.unblock("large_hunt_quota")
+            self.phase = reason
+            return
+
+        # 平台可用性与配额校验（配额不足时清晰展示原因并等待，绝不中断/释放 A/B！）
+        if "login" in self.blockers or "platform" in self.blockers or self.pre is None:
+            reason = "平台不可用或尚未完成首次预检，暂不申请大设置整卡"
+            state_base.update(status="platform_unavailable", reason=reason)
+            self.large_card_hunt_state = state_base
+            return
+        q = self._quota_block()
+        if q:
+            reason = f"配额不足，保持现有 A/B 不中断并等待：{q}"
+            state_base.update(status="quota_blocked", reason=reason)
+            self.large_card_hunt_state = state_base
+            self.block("large_hunt_quota", reason)
+            self.phase = reason
+            return
+        self.unblock("large_hunt_quota")
+
+        # 冷却频率控制
+        if self.last_large_submit_ts and (now - self.last_large_submit_ts) < max(30, int(lc.submit_cooldown_s)):
+            rem_cd = int(max(30, int(lc.submit_cooldown_s)) - (now - self.last_large_submit_ts))
+            reason = f"大设置整卡申请频率冷却中（{rem_cd}s 后再试）"
+            state_base.update(status="cooldown", reason=reason)
+            self.large_card_hunt_state = state_base
+            return
+
+        # 授权校验
+        if not self.real_submit_allowed() or not self.platform.caps.submit_supported:
+            reason = "低峰大设置整卡需手动申请（真实提交未授权或平台提交入口未启用），保持 A/B 不变"
+            state_base.update(status="manual_required", reason=reason)
+            self.large_card_hunt_state = state_base
+            self.block("manual", reason)
+            self.phase = reason
+            return
+        self.unblock("manual")
+
+        # 提交 1 张近乎空闲的 A800 80GB 申请（绝不自动启动训练，分配后核验并上报交 Codex 登记及部署）
+        card_type = self.cfg.apply.card_types[0] if self.cfg.apply.card_types else "A800 80GB"
+        self.st.seq += 1
+        tag_ts = self.now_dt(now).strftime("%m%d%H%M")
+        name = f"{lc.name_prefix}_{tag_ts}_{self.st.seq}"[:32]
+        t = TrackedRequest(name, "mogb_large", submitted_at=now, state=ReqState.SUBMITTING.value)
+        self.st.requests.append(t)
+        self.last_large_submit_ts = now
+        self.save()  # 先持久化防止崩溃后重复提交
+        self.log(
+            f"[MOGB低峰整卡] 为大设置（OOS 50%/75%、SO 75%，余 {len(large_rem)} 场，规划区间 {lc.planning_min_gib}–{lc.planning_max_gib} GiB）"
+            f"提交申请 {name}（{card_type}）；分配后仅核验并上报交训练端登记，绝不中断现有 A/B"
+        )
+        try:
+            rid = self.platform.submit(name, self.cfg.template, card_type, None)
+            t.request_id = rid
+            t.state = ReqState.ACCEPTED.value
+            state_base.update(status="submitted", active_candidates=[name], reason=f"已提交大设置整卡申请 {name}，等待分配并核验")
+            self.log(f"[MOGB低峰整卡] 平台已接单：{name}")
+        except SubmitUncertain as e:
+            t.state = ReqState.UNCERTAIN.value
+            t.uncertain_since = now
+            state_base.update(status="uncertain", active_candidates=[name], reason=f"{name} 提交响应丢失（{e}），按名称对账不重复提交")
+            self.log(f"[MOGB低峰整卡] {name} 提交响应丢失（{e}），按名称对账，不重提")
+        except PlatformError as e:
+            t.closed, t.state, t.close_reason = True, ReqState.FAILED.value, str(e)
+            state_base.update(status="submit_error", reason=f"提交失败：{e}")
+            self.block("submit", f"提交失败：{e}")
+        self.large_card_hunt_state = state_base
+        self.next_platform = now + 3
+        self.phase = state_base["reason"]
+
+    def _large_card_summary(self) -> Optional[dict]:
+        if not self._mogb_race_active():
+            return None
+        return {
+            "hunt": dict(self.large_card_hunt_state) if self.large_card_hunt_state else None,
+            "candidate_report": dict(self.large_card_report) if self.large_card_report else None,
+        }
+
     # ------------------------------------------------------------------ 三方状态单一来源 ops/status.json 与分支推送
     def _handoff_timeline_path(self) -> Path:
         base = Path(self.cfg.state_dir).parent
@@ -1780,6 +2015,7 @@ class Controller:
                         race_snap=self.race_snap,
                         mogb_race_cfg=self.repo_sync.state.mogb_race_cfg(),
                         mogb_publication=self._publication_state(),
+                        mogb_large_card=self._large_card_summary(),
                     )
                 ops_mod.write_ops_status(status_path, payload)
                 self.last_ops_status_ts = now
@@ -1810,6 +2046,7 @@ class Controller:
             "mogb_race_cfg": self.repo_sync.state.mogb_race_cfg(),
             "race_snap": self.race_snap,
             "mogb_publication": self._publication_state(),
+            "mogb_large_card": self._large_card_summary(),
             "unknown_schema_readonly": self.repo_sync.state.is_unknown_schema_version(),
             "apply": self.cfg.apply.enabled, "window": self.window, "in_window": self.in_window,
             "pre": self.pre, "cards": self.cards, "requests": self.st.active_requests(),

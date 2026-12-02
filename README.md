@@ -28,7 +28,8 @@
 
 ### 2. 双卡分片与 MOGB 双卡竞跑适配（契约 v1–v5，`agw/mogb_race.py`、`agw/shards.py`、`agw/sync.py`、`agw/peaks.py`）
 - **`monitor_contract.json` 为唯一接口来源**：现支持 **v1–v5**（含 `runtime.mogb_race` revision-3/4、按设置估算显存、双卡并行不同 run、`backoff/` 与 `fallback/`）；遇到未知 `schema_version`（v6+）自动切入**只读显示并告警**，且**不停止本机取件**。
-- **完全以 worker 状态为准（无重复准入计算）**：MOGB 竞跑期间监控端不再自行计算准入、无任何写死门槛数值，直接展示 `status-{A,B}.json` 上报的状态、本场需求与原因；`claimed_rechecking_vram` 绝不显示为“训练运行中”；状态过期时展示上次更新时间并提示核实 PID/子进程，**严禁自动清锁**。
+- **完全以 worker 状态与 `ops/mogb/resource_rules.py` 同源公式为准（无写死门槛）**：MOGB 竞跑期间优先消费 `status-{A,B}.json`（`estimate_bytes`、`budget_bytes`、`free_mib`、`state`）与共享回执，使用 `ops/mogb/resource_rules.py` 同源公式展示准入；**26 GiB 预算下限仅约束尚无同设置实测值的首场**（已测的 BANKING 25% 不受 26 GiB 下限阻挡，未测的 SO 25% 绝不当作已测）；`claimed_rechecking_vram` 绝不显示为“训练运行中”；状态过期时展示上次更新时间并提示核实 PID/子进程，**严禁自动清锁**。
+- **低峰期大设置整卡申请与核验上报（修订 3）**：在平台低峰时段（默认 `00:00–08:00` Asia/Taipei，支持 `mogb_large_hunt` 配置），按现有授权/配额/频率为 OOS 50%、OOS 75%、StackOverflow 75%（共 15 场，容量规划区间 `47–67 GiB`）申请 1 张近乎空闲的 A800 80GB（严格单实例去重）；配额不足时清晰展示原因并等待，**绝不中断已有训练或释放现有 A/B**；分配后只读核验实际 UUID、空闲、预算、环境及各待跑 run 最新估值 `+ 4 GiB` 余量，写入 `ops/status.json["mogb_large_card"]` 交训练端登记及部署。
 - **竞跑期间双卡禁护航与旧入口封禁**：`mogb_race.enabled=true` 时 A/B 两卡均禁用显存护航并立即释放残留护航；`legacy_launchers_enabled=false` 时自动禁用旧启动器、自动释放实例（B 跑完 ADB 绝不释放）、换卡与新申请，识别并保留两卡 `race.py A/B`。
 - **串行本机安全收件与三态交付展示**：通过 `agw/mogb_race.py` 在 `sampler` 所属线程串行调用 `ops.mogb.receive_local.receive`（每 60 秒轮询，单卡断线自动切另一卡重试；提供 `python -m agw mogb-receive --preview -c config.yaml` 手工预览拉取验证）；容器绝不接触 GitHub 凭据，预览包与不足 45 场绝不触发上传；UI 与 `ops/status.json` 分开呈现 **训练完成 / 已取回 / 远端已确认**，兼容手工下载到同一 `inbox` 目录。
 - **去重完成回执与实际执行卡追踪**：递归去重 `managed-jobs/*/results/*/result.json`（按 `run_id` 唯一计数，MOGB 45 场 / 本波 244 场），记录实际执行 `gpu_uuid`，并保留分片 A 的 `held_run_ids`（`P3w1-oos-50-43-DA-ADB`）隔离。
@@ -36,14 +37,14 @@
 ### 3. 准入判定、四栏展示与状态导出（`agw/rules.py`、`agw/ops_sync.py`、`agw/ui.py`）
 - **完全保留训练端双准入规则**：预算 `B = min(total, free + 本队列实占, NDOS_GPU_BUDGET_FILE) ≥ 26 GiB (26,624 MiB)`，同时满足 `活动估值之和 + 新任务估值 ≤ B - 4 GiB` 与 `实时空闲 ≥ 新任务估值 + 4 GiB`。
 - **每卡四栏同屏**：同时展示「最近完成的 run（基于共享盘去重回执）」「当前训练 run 与 PID」「下一候选 run」「等待原因」。
-- **等待原因四项齐显**：同时给出预算下限（`≥26,624 MiB`）、本场所需空闲（如 MOGB `44,342 MiB` / ADB `6,058 MiB`）、实测空闲与当前预算 B。
+- **等待原因四项齐显**：旧版分片/单队列兼容路径同时给出预算下限（`≥26,624 MiB`）、本场所需空闲（由测峰峰值动态计算，无全局写死常量）、实测空闲与当前预算 B；MOGB 竞跑模式按修订 3 同源公式区分已测/未测设置下限。
 - **状态解耦呈现**：分别展示 `worker_alive`、`train_active`、`dispatch_paused`；worker 存活无训练且等显存时明确显示 **`队列存活，当前无训练，等显存`**；平台 CPU 配额满（如 `2/2`）单列为 **`新申请受限`**。
 - **三类显存与护航释放复核门控**：分列实测空闲（`raw_free_mib`）、护航实占（`shield_mib`）、释放后预计可用（`projected_free_mib`）；护航未释放并重采 `nvidia-smi` 前绝不显示 **`可启动`**（显示 `待释放护航并复核`）。
 
 ### 4. 限时柔性显存护航 v3 + 0 显存交接观察与时间线诊断（`agw/shield.py`、`agw/handoff.py`）
 - **观察与占位解耦（v3）**：
   - 观察进程 `/tmp/agw_shield_daemon.py` 仅使用 Python 标准库（**不加载 CUDA/torch，训练期间保证 0 MiB 显存占用**），在分片 A 以 **0.5 秒**频率巡检。
-  - 检测到上一场退出后立即读取实测空闲：若已满足准入（如 `≥ 44,342 MiB`），护航**不抢占**，让现有 worker 优先派发；若尚未满足，则按需拉起独立 CUDA 占位子进程 `/tmp/agw_shield_holder.py`（`libcudart.so` 分块锁定，分片 A 支持 `shard_overrides` 专属 5 小时护航、2 GiB 缓冲、1 GiB 细粒度伸缩，与 B 卡生命周期彻底隔离）。
+  - 检测到上一场退出后立即读取实测空闲：若已满足准入，护航**不抢占**，让现有 worker 优先派发；若尚未满足（仅限非 MOGB 竞跑模式），则按需拉起独立 CUDA 占位子进程 `/tmp/agw_shield_holder.py`。
   - 达到门槛释放时仅终止占位子进程（彻底释放 CUDA 上下文，0 MiB 残留，保留 0 显存观察进程），并立即重读 `nvidia-smi` 按真实空闲判断。
 - **连续交接时间线与三类根因自动判定**：
   - 记录上场退出、退出前后实测空闲、护航峰值/释放/复核、首次达标、下场进程启动（run & PID）、首次 GPU 占用及 OOM，自动归类为：
@@ -91,7 +92,7 @@
 │   ├── test_acceptance.py        # 16 项核心准入、窗口、双槽蛙跳、护航复核与同步测试
 │   ├── test_dual_shard_v2.py     # 10 项双卡分片 v2、契约、交接与四项监控显示验收测试
 │   ├── test_handoff_timeline.py  # 3 项方案 B 0 显存观察与三类根因诊断测试
-│   ├── test_mogb_race_v4.py      # 7 项 MOGB 双卡竞跑 v4/v5、禁护航、未知版本取件与三态交付验收测试
+│   ├── test_mogb_race_v4.py      # 10 项 MOGB 双卡竞跑修订 3/4、resource_rules 同源公式、600s 退避、低峰整卡去重与三态交付验收测试
 │   └── test_v2_pool_and_ops.py   # 8 项双卡任务池、限频治理与 ops-status 分支推送测试
 ├── tools/export_manifest.py      # 从 wave1_queue.py 导出 244 场清单
 ├── config.example.yaml           # NDOS E5 示例配置（复制为本地 config.yaml 使用）

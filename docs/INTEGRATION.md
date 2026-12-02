@@ -11,7 +11,9 @@ AGW 不会修改训练仓库任何代码或配置，仅以**只读方式**消费
 ### 1. `monitor_contract.json`（位于训练仓库根目录，当前支持 `schema_version: 1..5`）
 - **唯一接口来源与版本保护**：AGW 原生支持 v1–v5（含 v3/v4/v5 的 `runtime.mogb_race`、`revision-3/4`、`concurrent_distinct_runs`、`backoff/`、`fallback/`）。若训练端升至未知版本（如 `v6+`），AGW 自动触发 `contract_drift` 告警并进入**只读显示**（禁用护航、旧发射、换卡、释放、新申请），但**不停止本机取件**。
 - **MOGB 双卡竞跑约定（`runtime.mogb_race.enabled == true`）**：
-  - 监控端**不再自行计算准入**，直接只读展示 `status-{A,B}.json`、`claims/<run_id>/owner.json`、`backoff/`、`fallback/` 与 `HALTED.json` 中的状态、本场需求与原因；
+  - 优先消费 `status-{A,B}.json`（`estimate_bytes`、`budget_bytes`、`free_mib`、`state`）与共享回执，按 `ops/mogb/resource_rules.py` 同源公式展示准入；**26 GiB 下限仅约束尚无同设置实测值的首场**（已测 BANKING 25% 无 26 GiB 下限，未测 SO 25% 不当作已测），无全局写死门槛；
+  - 保留共享盘 600 秒外部 OOM 退避（`backoff/<run_id>.json`）、`fallback/<dataset>-<ratio>.json`、`HALTED.json` 与 stale owner 人工核查语义（严禁自动清锁）；
+  - 低峰时段（`mogb_large_hunt`，默认 `00:00–08:00`）按授权/配额/频率为 OOS 50%/75%、StackOverflow 75% 去重申请 1 张近乎空闲的 A800 80GB（规划区间 47–67 GiB，核验按各 run 最新估值 `+ 4 GiB` 余量），并将实例、UUID、空闲、预算、环境与核验时间写入 `ops/status.json["mogb_large_card"]` 交训练端登记及部署；配额不足时展示原因并等待，绝不中断已有训练或误释放 A/B；
   - `claimed_rechecking_vram` 显示「已认领，二次显存复核中」（绝不显示为“训练运行中”）；状态过期时显示上次更新时间并提示核实 PID/子进程，**严禁自动清锁**；
   - 竞跑期间 **A/B 两卡均禁用显存护航**；`legacy_launchers_enabled: false` 时禁用旧入口、自动释放（B 跑完 ADB 绝不释放）、换卡与新申请；
   - 串行本机取件每 60 秒在任一在线卡调用 `ops.mogb.receive_local.receive(sampler, req, preview=False)`（单卡断线自动切另一卡重试），手工预览拉取使用 `python -m agw mogb-receive --preview -c config.yaml`；容器绝不接触 GitHub 凭据，预览包与不足 45 场绝不触发上传。
@@ -84,6 +86,7 @@ Claude 直接读取以下两个文件即可掌握全部实况：
 - `status_schema_version`（状态文件格式版本）与 `contract.contract_schema_version`（训练端契约版本），两者独立区分；
 - `mode`: `"mogb_race"`、`"sharded"` 或 `"single_queue"`；
 - `mogb_race`: 竞跑模式共享盘只读快照（`resource_revision`、`concurrent_distinct_runs`、`statuses`、`claims`、`backoffs`、`fallbacks`、`halted`、`failed_runs`、`monitor_csv`）；
+- `mogb_large_card`: 低峰大设置整卡申请状态（`hunt`：低峰窗/去重/配额原因）与候选卡核验上报（`candidate_report`：`instance_name`、`instance_id`、`gpu_uuid`、`free_mib`、`budget_mib`、`env_check`、`verified_at`、`fits_large_runs`、`ready_for_codex_registration`、`handoff_status`）；
 - `mogb_publication`: 分开呈现 MOGB 交付三态：
   - **训练完成**：`trained_completed` / `trained_total` / `trained_status`
   - **已取回**：`received_full`、`received_preview`、`manual_zips`、`received_full_ready`、`received_status`、`inbox_dir`

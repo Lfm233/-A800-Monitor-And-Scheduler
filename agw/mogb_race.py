@@ -20,12 +20,335 @@ import zipfile
 import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import importlib.util
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .models import GIB_MIB, MIB, GpuReading, Verdict, ceil_div, gib_str
+from .models import GIB, GIB_MIB, MIB, GpuReading, Verdict, ceil_div, gib_str
 
 RACE_MARKER = "__AGW_MOGB_RACE__"
+ENV_VERIFY_MARKER = "__AGW_MOGB_ENV__"
+
+_RESOURCE_RULES_CACHE: dict[tuple[str, float], Any] = {}
+
+
+def parse_mogb_setting(run_id: Optional[str]) -> Optional[tuple[str, int]]:
+    """从 P3w1-<dataset>-<ratio>-<seed>-MOGB 提取 (dataset, ratio)。"""
+    if not run_id:
+        return None
+    m = re.match(r"^P3w1-([^-]+)-(\d+)-(\d+)-MOGB$", str(run_id).strip())
+    if not m:
+        return None
+    return (m.group(1), int(m.group(2)))
+
+
+def load_resource_rules(repo_dir: Optional[str | Path], module_relpath: str = "ops/mogb/resource_rules.py") -> Any:
+    """只读热加载上游 ops/mogb/resource_rules.py，以同源公式展示 MOGB 准入与估算。"""
+    if not repo_dir:
+        return None
+    mod_path = Path(repo_dir) / (module_relpath or "ops/mogb/resource_rules.py")
+    if not mod_path.is_file():
+        return None
+    try:
+        key = (str(mod_path.resolve()), mod_path.stat().st_mtime)
+        if key in _RESOURCE_RULES_CACHE:
+            return _RESOURCE_RULES_CACHE[key]
+        spec = importlib.util.spec_from_file_location("_agw_upstream_mogb_resource_rules", str(mod_path))
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _RESOURCE_RULES_CACHE.clear()
+        _RESOURCE_RULES_CACHE[key] = mod
+        return mod
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def same_source_fits(
+    estimate_bytes: int,
+    measured: bool,
+    free_bytes: int,
+    budget_bytes: int,
+    unknown_floor_gib: int = 26,
+    margin_gib: int = 4,
+    rules_mod: Any = None,
+) -> bool:
+    """与 ops/mogb/resource_rules.py 同源的准入公式：
+    26 GiB 预算下限仅约束没有同设置实测值的首场；已测设置与未测设置均须保留 4 GiB 余量且同时校验 free 与 budget。
+    """
+    if rules_mod is not None and unknown_floor_gib == 26 and margin_gib == 4 and hasattr(rules_mod, "fits"):
+        return bool(rules_mod.fits(int(estimate_bytes), bool(measured), int(free_bytes), int(budget_bytes)))
+    return (bool(measured) or int(budget_bytes) >= int(unknown_floor_gib) * GIB) and (
+        int(estimate_bytes) + int(margin_gib) * GIB <= min(int(free_bytes), int(budget_bytes))
+    )
+
+
+def measured_settings_from_peaks(peaks: Any) -> dict[tuple[str, int], int]:
+    """从共享盘去重完成回执提取已有实测峰值的 MOGB (dataset, ratio) -> max_peak_bytes。
+    严禁把尚无同设置完成回执的设置（如未测的 SO 25%）当作已测！
+    """
+    measured: dict[tuple[str, int], int] = {}
+    if peaks is None or not getattr(peaks, "readable", False):
+        return measured
+    recs = getattr(peaks, "completed_records", None) or {}
+    for rid, rec in recs.items():
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("method") != "MOGB":
+            continue
+        setting = parse_mogb_setting(rid)
+        if setting is None:
+            ds, rat = rec.get("dataset"), rec.get("ratio")
+            if ds and rat is not None:
+                setting = (str(ds), int(rat))
+        if setting is None:
+            continue
+        pk = int(rec.get("peak") or 0)
+        if pk > 0:
+            measured[setting] = max(pk, measured.get(setting, 0))
+    return measured
+
+
+def compute_setting_estimates_bytes(
+    peaks: Any,
+    race_cfg: dict,
+    race_snap: Optional["MogbRaceSnapshot"] = None,
+    repo_dir: Optional[str | Path] = None,
+) -> dict[str, tuple[int, bool]]:
+    """尽量使用上游 ops/mogb/resource_rules.py 同源公式计算所有待跑 MOGB run 的 (estimate_bytes, measured)。
+    无法读取训练数据表时，按已测设置 1.15x 实测峰值 + 未知设置回退至 BANKING 75% 实测峰值保守初值（绝不使用写死的全局固定值）。
+    """
+    rules_mod = load_resource_rules(repo_dir, str(race_cfg.get("estimate_module") or "ops/mogb/resource_rules.py"))
+    pending_mogb = [j for j in (getattr(peaks, "pending", None) or []) if getattr(j, "method", None) == "MOGB"]
+    measured = measured_settings_from_peaks(peaks)
+    conservative: set[tuple[str, int]] = set()
+    if race_snap and race_snap.readable:
+        for k, fb in (race_snap.fallbacks or {}).items():
+            if isinstance(fb, dict) and fb.get("dataset") and fb.get("ratio") is not None:
+                conservative.add((str(fb["dataset"]), int(fb["ratio"])))
+            elif "-" in str(k):
+                ds_p, rat_p = str(k).rsplit("-", 1)
+                if rat_p.isdigit():
+                    conservative.add((ds_p, int(rat_p)))
+
+    # 优先尝试直接调用上游 ops/mogb/resource_rules.py 的 counts + estimates（完全同源）
+    if rules_mod is not None and repo_dir and pending_mogb and hasattr(rules_mod, "counts") and hasattr(rules_mod, "estimates"):
+        try:
+            from types import SimpleNamespace
+
+            done_recs = getattr(peaks, "completed_records", None) or {}
+            done_for_rr: dict[str, dict] = {}
+            for rid, rec in done_recs.items():
+                if not isinstance(rec, dict) or rec.get("method") != "MOGB":
+                    continue
+                s_key = parse_mogb_setting(rid)
+                ds = rec.get("dataset") or (s_key[0] if s_key else None)
+                rat = rec.get("ratio") if rec.get("ratio") is not None else (s_key[1] if s_key else None)
+                pk = int(rec.get("peak") or 0)
+                if ds and rat is not None and pk > 0:
+                    done_for_rr[rid] = {"dataset": str(ds), "ratio": int(rat), "gpu": {"peak_reserved_bytes": pk}}
+            anchors_ok = all(k in done_for_rr for k in ("P3w1-banking-25-40-MOGB", "P3w1-banking-75-40-MOGB"))
+            if anchors_ok:
+                all_ids = set(done_for_rr.keys()) | {j.id for j in pending_mogb}
+                ns_jobs = []
+                for rid in sorted(all_ids):
+                    m = re.match(r"^P3w1-([^-]+)-(\d+)-(\d+)-MOGB$", rid)
+                    if m:
+                        ns_jobs.append(SimpleNamespace(id=rid, dataset=m.group(1), ratio=int(m.group(2)), seed=int(m.group(3))))
+                sizes = rules_mod.counts(Path(repo_dir), ns_jobs, lambda p: json.loads(Path(p).read_bytes()))
+                return dict(rules_mod.estimates(ns_jobs, sizes, done_for_rr, conservative))
+        except Exception:  # noqa: BLE001
+            pass
+
+    # 回退：仍严格遵循修订 3（已测设置 1.15x 实测峰值；未测设置取 BANKING 75% 实测峰值或已知峰值最大值的保守初值）
+    out: dict[str, tuple[int, bool]] = {}
+    b75_peak = measured.get(("banking", 75), 0)
+    fallback_unmeasured = b75_peak or (max(measured.values()) if measured else 0)
+    # 若 worker status 已给出该 run 的 estimate_bytes，直接优先采用 worker 上报字节数
+    worker_est_by_id: dict[str, int] = {}
+    if race_snap and race_snap.readable:
+        for st in (race_snap.statuses or {}).values():
+            if isinstance(st, dict) and st.get("run_id") and isinstance(st.get("estimate_bytes"), (int, float)) and st["estimate_bytes"] > 0:
+                worker_est_by_id[str(st["run_id"])] = int(st["estimate_bytes"])
+    for j in pending_mogb:
+        s_key = parse_mogb_setting(j.id)
+        if s_key and s_key in measured:
+            est_b = (115 * measured[s_key] + 99) // 100
+            out[j.id] = (est_b, True)
+        elif j.id in worker_est_by_id:
+            out[j.id] = (worker_est_by_id[j.id], False)
+        elif fallback_unmeasured > 0:
+            out[j.id] = (fallback_unmeasured, False)
+    return out
+
+
+def env_verify_command(resume_dir: str = "/stu26-1085/ndos-p3-fast-resume/wave1-109", marker: str = "READY") -> str:
+    """只读核验新申请候选卡的环境（PyTorch/CUDA 版本与共享盘 READY 标记），绝不传递凭据、不启动训练。"""
+    import shlex
+
+    rdir = shlex.quote(resume_dir)
+    mk = shlex.quote(marker)
+    py = (
+        "import json,os,platform,socket,sys;"
+        "rdir,mk=sys.argv[1],sys.argv[2];"
+        "info={'host':socket.gethostname(),'python':platform.python_version(),'shared_dir':os.path.isdir(rdir),"
+        "'ready_marker':os.path.isfile(os.path.join(rdir,mk))};"
+        "\ntry:\n import torch\n info['torch']=getattr(torch,'__version__',None)\n info['cuda']=getattr(torch.version,'cuda',None)\n info['cuda_available']=bool(torch.cuda.is_available())\nexcept Exception as e:\n info['torch_error']=str(e)[:80]\n"
+        "print('__AGW_MOGB_ENV__'+json.dumps(info,ensure_ascii=False))"
+    )
+    z = base64.b64encode(zlib.compress(py.encode("utf-8"), 9)).decode("ascii")
+    loader = f"import base64,zlib;exec(zlib.decompress(base64.b64decode('{z}')))"
+    return f'_e="{loader}"; (command -v python3 >/dev/null 2>&1 && python3 -c "$_e" {rdir} {mk} || python -c "$_e" {rdir} {mk}) 2>&1'
+
+
+def parse_env_verify(output: str) -> dict:
+    for ln in (output or "").splitlines():
+        if ENV_VERIFY_MARKER in ln:
+            raw = ln.split(ENV_VERIFY_MARKER, 1)[1].strip()
+            try:
+                doc = json.loads(raw)
+                if isinstance(doc, dict):
+                    return doc
+            except Exception:  # noqa: BLE001
+                pass
+    return {"ok": False, "error": "环境核验无输出"}
+
+
+def large_settings_from_cfg(race_cfg: dict) -> list[tuple[str, int]]:
+    raw = race_cfg.get("large_settings")
+    if isinstance(raw, list) and raw:
+        out = []
+        for item in raw:
+            if isinstance(item, (list, tuple)) and len(item) == 2:
+                out.append((str(item[0]), int(item[1])))
+        if out:
+            return out
+    return [("oos", 50), ("oos", 75), ("stackoverflow", 75)]
+
+
+def remaining_large_runs(peaks: Any, race_cfg: dict) -> list[Any]:
+    large_set = set(large_settings_from_cfg(race_cfg))
+    out = []
+    for j in (getattr(peaks, "pending", None) or []):
+        if getattr(j, "method", None) != "MOGB":
+            continue
+        sk = parse_mogb_setting(getattr(j, "id", ""))
+        if sk in large_set:
+            out.append(j)
+    return out
+
+
+def verify_large_card_candidate(
+    instance_name: str,
+    instance_id: Optional[str],
+    r: GpuReading,
+    env_info: Optional[dict],
+    peaks: Any,
+    race_cfg: dict,
+    race_snap: Optional["MogbRaceSnapshot"] = None,
+    repo_dir: Optional[str | Path] = None,
+    margin_gib: int = 4,
+    planning_range_gib: tuple[int, int] = (47, 67),
+    verified_at: Optional[float] = None,
+) -> dict:
+    """按实际 UUID、实测空闲、预算、环境及各待跑大设置 run 最新估值（含 4 GiB 余量）核验新申请整卡，
+    生成上报给训练端（Codex）登记及部署的结构化报告。
+    """
+    t = time.time() if verified_at is None else verified_at
+    large_runs = remaining_large_runs(peaks, race_cfg)
+    by_setting_rem: dict[str, int] = {}
+    for j in large_runs:
+        sk = parse_mogb_setting(j.id)
+        if sk:
+            lbl = f"{sk[0]}-{sk[1]}"
+            by_setting_rem[lbl] = by_setting_rem.get(lbl, 0) + 1
+
+    rules_mod = load_resource_rules(repo_dir, str(race_cfg.get("estimate_module") or "ops/mogb/resource_rules.py"))
+    ests = compute_setting_estimates_bytes(peaks, race_cfg, race_snap=race_snap, repo_dir=repo_dir)
+    unknown_floor_gib = int(race_cfg.get("unknown_setting_floor_gib") or 26)
+    free_mib = r.free_mib
+    ours_mib = int(getattr(r, "ours_used_mib", 0) or 0)
+    budget_mib = (free_mib + ours_mib) if free_mib is not None else None
+    if budget_mib is not None and r.total_mib is not None:
+        budget_mib = min(r.total_mib, budget_mib)
+    if budget_mib is not None and r.budget_limit_gib is not None and r.budget_limit_gib >= 0:
+        budget_mib = min(budget_mib, int(r.budget_limit_gib * GIB_MIB))
+
+    fits_runs: list[dict] = []
+    unfit_runs: list[dict] = []
+    for j in large_runs:
+        est_pair = ests.get(j.id)
+        if est_pair is None:
+            continue
+        est_b, is_meas = est_pair
+        need_mib = ceil_div(est_b, MIB) + margin_gib * GIB_MIB
+        ok = False
+        if free_mib is not None and budget_mib is not None:
+            ok = same_source_fits(
+                est_b,
+                is_meas,
+                free_mib * MIB,
+                budget_mib * MIB,
+                unknown_floor_gib=unknown_floor_gib,
+                margin_gib=margin_gib,
+                rules_mod=rules_mod,
+            )
+        rec = {
+            "run_id": j.id,
+            "estimate_bytes": est_b,
+            "estimate_mib": ceil_div(est_b, MIB),
+            "need_with_margin_mib": need_mib,
+            "measured_setting": is_meas,
+            "fits": ok,
+        }
+        if ok:
+            fits_runs.append(rec)
+        else:
+            unfit_runs.append(rec)
+
+    env_ok = bool(
+        isinstance(env_info, dict)
+        and env_info.get("shared_dir")
+        and env_info.get("ready_marker")
+        and env_info.get("cuda_available", True)
+    )
+    ready_for_codex = bool(
+        r.uuid
+        and free_mib is not None
+        and budget_mib is not None
+        and env_ok
+        and len(fits_runs) > 0
+    )
+    if ready_for_codex:
+        handoff_status = f"已核验（可放 {len(fits_runs)}/{len(large_runs)} 场大设置，待训练端登记及部署）"
+    elif not env_ok:
+        handoff_status = "待环境核验（共享盘或 CUDA 环境未确认）"
+    else:
+        handoff_status = f"显存暂未满足大设置估值+4GiB余量（实测空闲 {free_mib} MiB，预算 {budget_mib} MiB）"
+
+    return {
+        "instance_name": instance_name,
+        "instance_id": instance_id,
+        "gpu_uuid": r.uuid,
+        "model": r.model,
+        "total_mib": r.total_mib,
+        "free_mib": free_mib,
+        "budget_mib": budget_mib,
+        "external_procs": r.procs,
+        "env_check": dict(env_info) if isinstance(env_info, dict) else None,
+        "env_ok": env_ok,
+        "verified_at": datetime.fromtimestamp(t, tz=timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "planning_range_gib": [int(planning_range_gib[0]), int(planning_range_gib[1])],
+        "margin_gib": int(margin_gib),
+        "large_remaining_total": len(large_runs),
+        "large_remaining_by_setting": by_setting_rem,
+        "fits_large_count": len(fits_runs),
+        "fits_large_runs": fits_runs[:15],
+        "unfit_large_count": len(unfit_runs),
+        "ready_for_codex_registration": ready_for_codex,
+        "handoff_status": handoff_status,
+    }
 
 _RACE_READ_PY = r"""
 import glob, json, os, sys
@@ -250,16 +573,24 @@ def build_race_verdict(
     samp: Any = None,
     now: Optional[float] = None,
     stale_s: float = 90.0,
+    peaks: Any = None,
+    repo_dir: Optional[str | Path] = None,
 ) -> tuple[Verdict, dict]:
-    """直接按共享盘 status-{ROLE}.json + claims + HALTED.json 构建只读展示 Verdict，不自行重复计算准入。"""
+    """优先消费共享盘 status-{ROLE}.json + claims + backoff + HALTED.json，并按 ops/mogb/resource_rules.py 同源公式展示准入。
+    26 GiB 预算下限仅适用于没有同设置实测值的首场；已测设置（如 BANKING 25%）不设 26 GiB 下限。
+    """
     t = time.time() if now is None else now
     ad = admission_cfg or {}
-    floor_gib = int(ad.get("min_budget_gib", 26) or 26)
+    unknown_floor_gib = int(race_cfg.get("unknown_setting_floor_gib") or ad.get("min_budget_gib", 26) or 26)
+    measured_floor_gib = race_cfg.get("measured_setting_floor_gib")
     margin_gib = int(ad.get("margin_gib", 4) or 4)
-    floor_mib = floor_gib * GIB_MIB
+    unknown_floor_mib = unknown_floor_gib * GIB_MIB
     margin_mib = margin_gib * GIB_MIB
     raw_free = r.free_mib
     raw_free_s = f"{raw_free:,}" if raw_free is not None else "未知"
+    rules_mod = load_resource_rules(repo_dir, str(race_cfg.get("estimate_module") or "ops/mogb/resource_rules.py"))
+    measured_map = measured_settings_from_peaks(peaks)
+    large_set = set(large_settings_from_cfg(race_cfg))
 
     meta: dict[str, Any] = {
         "mode": "mogb_race",
@@ -272,12 +603,20 @@ def build_race_verdict(
         "worker_updated_at": None,
         "worker_stale": False,
         "worker_stale_age_s": None,
+        "worker_estimate_bytes": None,
         "worker_estimate_mib": None,
         "worker_need_mib": None,
         "worker_free_mib": None,
         "worker_budget_mib": None,
+        "setting_key": None,
+        "measured_setting": None,
+        "is_large_setting": False,
+        "budget_floor_mib": unknown_floor_mib,
+        "same_source_fits": None,
+        "resource_rules_loaded": rules_mod is not None,
         "claims": {},
         "active_backoffs": {},
+        "fallbacks": {},
         "halted": None,
         "recovery_cmd": (
             f"bash {race_cfg.get('root', '')}/{race_cfg.get('launcher', 'run-mogb-race.sh')} {role}"
@@ -294,7 +633,7 @@ def build_race_verdict(
             "MOGB",
             budget_mib=None,
             raw_free_mib=raw_free,
-            budget_floor_mib=floor_mib,
+            budget_floor_mib=unknown_floor_mib,
             shard_id=role,
             review_required=True,
         )
@@ -313,9 +652,16 @@ def build_race_verdict(
     }
     act_bo = race_snap.active_backoffs(t)
     meta["active_backoffs"] = {
-        rid: {"retry_after": bo.get("retry_after"), "reason": bo.get("reason")}
+        rid: {
+            "retry_after": bo.get("retry_after"),
+            "remaining_s": int(max(0, float(bo.get("retry_after", 0)) - t)),
+            "external_evidence": bool(bo.get("external_evidence")),
+            "counted_retry": bo.get("counted_retry"),
+            "reason": bo.get("reason"),
+        }
         for rid, bo in sorted(act_bo.items())
     }
+    meta["fallbacks"] = dict(race_snap.fallbacks or {})
     meta["halted"] = race_snap.halted
 
     st = race_snap.statuses.get(role) if role else None
@@ -328,7 +674,7 @@ def build_race_verdict(
             "MOGB 竞跑",
             "MOGB",
             raw_free_mib=raw_free,
-            budget_floor_mib=floor_mib,
+            budget_floor_mib=unknown_floor_mib,
             shard_id=role,
             review_required=True,
         )
@@ -345,8 +691,24 @@ def build_race_verdict(
     age_s = (t - w_updated_ts) if w_updated_ts is not None else None
     is_stale = bool(age_s is not None and age_s > stale_s and w_state != "complete")
 
+    setting_key = parse_mogb_setting(w_run_id)
+    if isinstance(st.get("measured_setting"), bool):
+        is_measured = bool(st["measured_setting"])
+    elif setting_key is not None:
+        is_measured = setting_key in measured_map
+    else:
+        is_measured = False
+    is_large = bool(setting_key and setting_key in large_set)
+
+    # 26 GiB 预算下限仅约束没有同设置实测值的首场；已测设置默认无 26 GiB 下限（measured_setting_floor_gib=null）
+    if is_measured:
+        floor_mib = int(measured_floor_gib) * GIB_MIB if isinstance(measured_floor_gib, (int, float)) else None
+    else:
+        floor_mib = unknown_floor_mib
+
     est_bytes = st.get("estimate_bytes")
-    est_mib = ceil_div(int(est_bytes), MIB) if isinstance(est_bytes, (int, float)) and est_bytes > 0 else None
+    est_bytes_i = int(est_bytes) if isinstance(est_bytes, (int, float)) and est_bytes > 0 else None
+    est_mib = ceil_div(est_bytes_i, MIB) if est_bytes_i is not None else None
     # 若未来 worker 直接在 status-{ROLE}.json 给出 need_mib / required_free_mib / need_bytes，优先直接透传！
     w_explicit_need = st.get("need_mib") or st.get("required_free_mib")
     w_explicit_need_b = st.get("need_bytes") or st.get("required_free_bytes")
@@ -364,6 +726,25 @@ def build_race_verdict(
     w_budget_mib = int(w_budget_b) // MIB if isinstance(w_budget_b, (int, float)) and w_budget_b >= 0 else None
     w_reason_extra = str(st.get("reason") or "").strip()
 
+    eff_budget_mib = w_budget_mib if w_budget_mib is not None else (
+        (raw_free + int(r.ours_used_mib or 0)) if raw_free is not None else None
+    )
+    eff_free_bytes = (w_free_mib * MIB) if w_free_mib is not None else ((raw_free * MIB) if raw_free is not None else None)
+    eff_budget_bytes = int(w_budget_b) if isinstance(w_budget_b, (int, float)) and w_budget_b >= 0 else (
+        (eff_budget_mib * MIB) if eff_budget_mib is not None else None
+    )
+    rr_fits: Optional[bool] = None
+    if est_bytes_i is not None and eff_free_bytes is not None and eff_budget_bytes is not None:
+        rr_fits = same_source_fits(
+            est_bytes_i,
+            is_measured,
+            eff_free_bytes,
+            eff_budget_bytes,
+            unknown_floor_gib=unknown_floor_gib,
+            margin_gib=margin_gib,
+            rules_mod=rules_mod,
+        )
+
     meta.update({
         "worker_state": w_state,
         "worker_state_zh": WORKER_STATE_ZH.get(w_state, f"worker:{w_state}"),
@@ -373,26 +754,35 @@ def build_race_verdict(
         "worker_updated_at": w_updated_raw,
         "worker_stale": is_stale,
         "worker_stale_age_s": round(age_s, 1) if age_s is not None else None,
+        "worker_estimate_bytes": est_bytes_i,
         "worker_estimate_mib": est_mib,
         "worker_need_mib": job_need_mib,
         "worker_free_mib": w_free_mib,
         "worker_budget_mib": w_budget_mib,
+        "setting_key": list(setting_key) if setting_key else None,
+        "measured_setting": is_measured if setting_key is not None or isinstance(st.get("measured_setting"), bool) else None,
+        "is_large_setting": is_large,
+        "budget_floor_mib": floor_mib,
+        "same_source_fits": rr_fits,
     })
 
-    # 候选门槛描述完全取自 worker 上报的 run_id 与 estimate_bytes
+    # 候选门槛描述完全取自 worker 上报的 run_id 与 estimate_bytes，并标注已测/未测语义
+    meas_tag = "已测设置·无26GiB下限" if is_measured else f"未测设置首场·需预算≥{unknown_floor_gib}GiB"
     if w_run_id and est_mib is not None:
-        gate = f"MOGB（worker 候选 {w_run_id}）：估值 {est_mib:,} MiB ({gib_str(est_mib)}) + {margin_gib} GiB 余量"
+        gate = f"MOGB（{w_run_id}｜{meas_tag}）：估值 {est_mib:,} MiB ({gib_str(est_mib)}) + {margin_gib} GiB 余量"
     elif w_run_id:
-        gate = f"MOGB（worker 候选 {w_run_id}）"
+        gate = f"MOGB（{w_run_id}｜{meas_tag}）"
     else:
         gate = "MOGB 双卡竞跑"
 
-    eff_budget_mib = w_budget_mib if w_budget_mib is not None else (
-        (raw_free + int(r.ours_used_mib or 0)) if raw_free is not None else None
-    )
     need_part = f"本场需 {job_need_mib:,} MiB" if job_need_mib is not None else "本场需求待 worker 报告"
     bud_part = f"worker 预算 B = {eff_budget_mib:,} MiB" if eff_budget_mib is not None else "预算未知"
     w_free_part = f"worker 报空闲 {w_free_mib:,} MiB" if w_free_mib is not None else ""
+    floor_part = (
+        f"已测设置（无 {unknown_floor_gib} GiB 预算下限）"
+        if floor_mib is None
+        else f"未测设置首场须预算 ≥{floor_mib:,} MiB"
+    )
 
     # 1) 共享队列 HALTED.json
     if race_snap.halted is not None or w_state == "halted":
@@ -513,13 +903,13 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 6) 等待显存（直接展示 worker 上报的本场需求、实测空闲与预算）
+    # 6) 等待显存（直接展示 worker 上报的本场需求、实测空闲与预算；26 GiB 下限仅约束未测设置首场）
     if w_state == "waiting_for_vram":
         extra_s = f"；{w_reason_extra}" if w_reason_extra else ""
         wf_s = f"，{w_free_part}" if w_free_part else ""
         v = Verdict(
             False,
-            f"等待显存（worker 报告）：实测空闲 {raw_free_s} MiB，{need_part}（{bud_part}{wf_s}，预算下限参考 ≥{floor_mib:,} MiB{extra_s}）",
+            f"等待显存（worker 报告）：实测空闲 {raw_free_s} MiB，{need_part}（{bud_part}{wf_s}，{floor_part}{extra_s}）",
             gate,
             "MOGB",
             need_mib=job_need_mib,

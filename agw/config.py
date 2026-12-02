@@ -201,6 +201,20 @@ class SyncCfg:
 
 
 @dataclass
+class MogbLargeHuntCfg:
+    """MOGB 修订 3 大设置（OOS 50%、OOS 75%、StackOverflow 75%）低峰期整卡申请与核验上报配置。"""
+    enabled: bool = True                    # 仅在 apply.enabled=True 且 mogb_race.enabled=True 时生效
+    low_peak_start: str = "00:00"           # 平台使用低峰起始时间（按 window.tz，默认 Asia/Taipei）
+    low_peak_end: str = "08:00"             # 平台使用低峰结束时间
+    planning_min_gib: int = 47              # 容量规划区间下限（仅规划参考，真实准入按各 run 最新估值 + 4 GiB 核验）
+    planning_max_gib: int = 67              # 容量规划区间上限
+    margin_gib: int = 4                     # 高峰任务保留余量（GiB）
+    submit_cooldown_s: int = 300            # 两次尝试申请之间的最小冷却间隔（秒）
+    max_candidates: int = 1                 # 整卡申请去重上限：同一时间至多 1 个大设置候选实例/排队请求
+    name_prefix: str = "agw_mogb_large"
+
+
+@dataclass
 class Config:
     task: str = "ndos-e5"
     platform: PlatformCfg = field(default_factory=PlatformCfg)
@@ -215,6 +229,7 @@ class Config:
     pool: PoolCfg = field(default_factory=PoolCfg)
     ops: OpsCfg = field(default_factory=OpsCfg)
     resume: ResumeCfg = field(default_factory=ResumeCfg)
+    mogb_large_hunt: MogbLargeHuntCfg = field(default_factory=MogbLargeHuntCfg)
     state_dir: str = str(TOOL_ROOT / "state")
     log_dir: str = str(TOOL_ROOT / "logs")
     notify: bool = True

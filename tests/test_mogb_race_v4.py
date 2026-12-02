@@ -714,3 +714,348 @@ def test_local_receiver_serial_failover_preview_and_three_stage_publication(tmp_
     assert "已取回完整包" in ui_txt
     assert f"远端已确认 ({commit_sha[:12]})" in ui_txt
     ctrl.shutdown()
+
+
+def test_amend3_single_card_small_measured_task_below_26gib_and_unmeasured_so25(tmp_path):
+    """修订 3 验收（仅一张能放下的小任务 + 26 GiB 仅限未测设置首场 + 不把 SO 25% 当已测 + resource_rules 同源公式）。"""
+    clk = FakeClock()
+    repo = _make_v4_repo(tmp_path, _real_v4_contract())
+    # 复制真实 ops/mogb/resource_rules.py 到临时仓库以检验完全同源公式
+    (repo / "ops" / "mogb").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(NDOS_ROOT / "ops" / "mogb" / "resource_rules.py", repo / "ops" / "mogb" / "resource_rules.py")
+
+    cfg = Config(task="amend3_small", state_dir=str(tmp_path / "state"), log_dir=str(tmp_path / "logs"))
+    cfg.sync.enabled = True
+    cfg.sync.repo_dir = str(repo)
+    cfg.sync.auto_export_manifest = False
+    cfg.sync.check_container_drift = False
+    cfg.peaks.manifest = str(REAL_MANIFEST_PATH)
+
+    # A 卡仅 20 GiB 空闲（< 26 GiB 且远小于旧 44,342 MiB），B 卡仅 10 GiB 空闲
+    card_a = SimCard(UUID_A, free_mib=20 * GIB_MIB, procs=[(11, 40000)])
+    card_b = SimCard(UUID_B, free_mib=10 * GIB_MIB, procs=[(12, 50000)])
+    plat = SimPlatform(clk, precheck_level="quota_only", cards=[card_a, card_b])
+    plat.requests.extend([
+        RequestInfo("wp-a", INST_A, "RUNNING", ReqState.ALLOCATED, "wp-a"),
+        RequestInfo("wp-b", INST_B, "RUNNING", ReqState.ALLOCATED, "wp-b"),
+    ])
+    plat.instance_card[INST_A] = UUID_A
+    plat.instance_card[INST_B] = UUID_B
+    samp = SimSampler(plat, clk)
+    samp.shards_raw = _shard_raw()
+
+    # 共享盘仅有两场 BANKING 测峰回执（25% 12.861 GiB，75% 34.176 GiB）；SO 25% 尚无任何回执！
+    b25_peak = int(12.861 * GIB)
+    b75_peak = int(34.176 * GIB)
+    samp.completed_jobs = {
+        "P3w1-banking-25-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 25, "seed": 40, "method": "MOGB",
+            "peak": b25_peak, "gpu_uuid": UUID_A, "mtime": clk() - 300,
+        },
+        "P3w1-banking-75-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 75, "seed": 40, "method": "MOGB",
+            "peak": b75_peak, "gpu_uuid": UUID_A, "mtime": clk() - 200,
+        },
+    }
+    b25_est = (115 * b25_peak + 99) // 100  # ~14.79 GiB -> +4 GiB = ~18.79 GiB <= 20 GiB
+    samp.mogb_race_doc = {
+        "readable": True,
+        "root": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1",
+        "enabled_file": True,
+        "statuses": {
+            # A 卡候选为已测设置 BANKING 25%（20 GiB 空闲应放得下，不受 26 GiB 下限和旧 44,342 阻挡！）
+            "A": {
+                "role": "A", "gpu_uuid": UUID_A, "pid": 101, "updated_at": _iso_utc(clk()),
+                "state": "scanning", "run_id": "P3w1-banking-25-41-MOGB", "completed": 2,
+                "free_mib": 20 * GIB_MIB, "budget_bytes": 20 * GIB, "estimate_bytes": b25_est,
+            },
+            # B 卡仅 10 GiB 空闲，同样候选 BANKING 25% -> 放不下
+            "B": {
+                "role": "B", "gpu_uuid": UUID_B, "pid": 202, "updated_at": _iso_utc(clk()),
+                "state": "waiting_for_vram", "run_id": "P3w1-banking-25-41-MOGB", "completed": 2,
+                "free_mib": 10 * GIB_MIB, "budget_bytes": 10 * GIB, "estimate_bytes": b25_est,
+            },
+        },
+        "claims": {},
+        "backoffs": {},
+        "fallbacks": {},
+        "halted": None,
+        "failed_runs": [],
+    }
+
+    ctrl = Controller(cfg, plat, samp, StateStore(cfg.state_dir, cfg.task), clock=clk)
+    ctrl.startup()
+    ctrl.tick()
+    ctrl.next_ops_status = 0
+    ctrl._refresh_ops(clk())
+
+    st = json.loads((tmp_path / "ops" / "status.json").read_text(encoding="utf-8"))
+    meta_a = st["cards"]["A"]["mogb_race"]
+    meta_b = st["cards"]["B"]["mogb_race"]
+    assert meta_a["resource_rules_loaded"] is True
+    assert meta_a["measured_setting"] is True
+    assert meta_a["budget_floor_mib"] is None  # 已测设置不适用 26 GiB 预算下限！
+    assert meta_a["same_source_fits"] is True   # 20 GiB (<26 GiB!) 能放下已测的 BANKING 25%
+    assert meta_b["measured_setting"] is True
+    assert meta_b["same_source_fits"] is False  # B 卡 10 GiB 放不下
+    assert "无 26 GiB 预算下限" in st["cards"]["B"]["wait_reason"]
+
+    # 切换 A 卡候选为未测的 SO 25%（P3w1-stackoverflow-25-40-MOGB）-> 绝不能当作已测！且 20 GiB < 26 GiB 必放不下！
+    clk.advance(10)
+    samp.mogb_race_doc["statuses"]["A"].update({
+        "state": "waiting_for_vram",
+        "run_id": "P3w1-stackoverflow-25-40-MOGB",
+        "updated_at": _iso_utc(clk()),
+        "free_mib": 20 * GIB_MIB,
+        "budget_bytes": 20 * GIB,
+        "estimate_bytes": int(16 * GIB),
+    })
+    ctrl.next_race_refresh = 0
+    ctrl.tick()
+    ctrl.next_ops_status = 0
+    ctrl._refresh_ops(clk())
+
+    st_so = json.loads((tmp_path / "ops" / "status.json").read_text(encoding="utf-8"))
+    meta_so = st_so["cards"]["A"]["mogb_race"]
+    assert meta_so["measured_setting"] is False  # 绝不把 SO 25% 当作已测！
+    assert meta_so["budget_floor_mib"] == 26 * GIB_MIB  # 必须满足 26 GiB 首场预算下限
+    assert meta_so["same_source_fits"] is False  # 20 GiB < 26 GiB -> 放不下
+    assert "未测设置首场须预算 ≥26,624 MiB" in st_so["cards"]["A"]["wait_reason"]
+    ctrl.shutdown()
+
+
+def test_amend3_external_oom_shared_600s_backoff_and_conservative_unmeasured_setting(tmp_path):
+    """修订 3 验收（外部 OOM 共享 600 秒退避 + 未知设置保守估值/setting_fallback）。"""
+    clk = FakeClock()
+    repo = _make_v4_repo(tmp_path, _real_v4_contract())
+    (repo / "ops" / "mogb").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(NDOS_ROOT / "ops" / "mogb" / "resource_rules.py", repo / "ops" / "mogb" / "resource_rules.py")
+
+    cfg = Config(task="amend3_backoff", state_dir=str(tmp_path / "state"), log_dir=str(tmp_path / "logs"))
+    cfg.sync.enabled = True
+    cfg.sync.repo_dir = str(repo)
+    cfg.sync.auto_export_manifest = False
+    cfg.sync.check_container_drift = False
+    cfg.peaks.manifest = str(REAL_MANIFEST_PATH)
+
+    card_a = SimCard(UUID_A, free_mib=30 * GIB_MIB, procs=[(11, 20000)])
+    card_b = SimCard(UUID_B, free_mib=30 * GIB_MIB, procs=[(12, 20000)])
+    plat = SimPlatform(clk, precheck_level="quota_only", cards=[card_a, card_b])
+    plat.requests.extend([
+        RequestInfo("wp-a", INST_A, "RUNNING", ReqState.ALLOCATED, "wp-a"),
+        RequestInfo("wp-b", INST_B, "RUNNING", ReqState.ALLOCATED, "wp-b"),
+    ])
+    plat.instance_card[INST_A] = UUID_A
+    plat.instance_card[INST_B] = UUID_B
+    samp = SimSampler(plat, clk)
+    samp.shards_raw = _shard_raw()
+    samp.completed_jobs = {
+        "P3w1-banking-25-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 25, "seed": 40, "method": "MOGB",
+            "peak": int(12.861 * GIB), "gpu_uuid": UUID_A, "mtime": clk() - 300,
+        },
+        "P3w1-banking-75-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 75, "seed": 40, "method": "MOGB",
+            "peak": int(34.176 * GIB), "gpu_uuid": UUID_A, "mtime": clk() - 200,
+        },
+    }
+    retry_at = clk() + 600
+    samp.mogb_race_doc = {
+        "readable": True,
+        "root": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1",
+        "enabled_file": True,
+        "statuses": {
+            "A": {
+                "role": "A", "gpu_uuid": UUID_A, "pid": 101, "updated_at": _iso_utc(clk()),
+                "state": "waiting_for_owner_or_backoff", "run_id": None, "completed": 2,
+                "free_mib": 30 * GIB_MIB, "budget_bytes": 30 * GIB, "estimate_bytes": None,
+            },
+            "B": {
+                "role": "B", "gpu_uuid": UUID_B, "pid": 202, "updated_at": _iso_utc(clk()),
+                "state": "waiting_for_vram", "run_id": "P3w1-oos-50-40-MOGB", "completed": 2,
+                "free_mib": 30 * GIB_MIB, "budget_bytes": 30 * GIB, "estimate_bytes": int(48 * GIB),
+            },
+        },
+        "claims": {},
+        "backoffs": {
+            "P3w1-banking-25-42-MOGB": {
+                "retry_after": retry_at,
+                "external_evidence": {"external_growth_bytes": 12 * GIB},
+                "counted_retry": False,
+                "reason": "CUDA out of memory (external PID growth)",
+            }
+        },
+        "fallbacks": {
+            "stackoverflow-25": {"dataset": "stackoverflow", "ratio": 25, "action": "setting_fallback"}
+        },
+        "halted": None,
+        "failed_runs": [],
+    }
+
+    ctrl = Controller(cfg, plat, samp, StateStore(cfg.state_dir, cfg.task), clock=clk)
+    ctrl.startup()
+    ctrl.tick()
+    ctrl.next_ops_status = 0
+    ctrl._refresh_ops(clk())
+
+    st = json.loads((tmp_path / "ops" / "status.json").read_text(encoding="utf-8"))
+    # 共享 600 秒外部 OOM 退避展示且不触发队列暂停
+    assert st["dispatch_halted"] is False
+    bo_a = st["cards"]["A"]["mogb_race"]["active_backoffs"]["P3w1-banking-25-42-MOGB"]
+    assert bo_a["external_evidence"] is True
+    assert bo_a["counted_retry"] is False
+    assert 590 <= bo_a["remaining_s"] <= 600
+    assert "外部 OOM 退避" in st["cards"]["A"]["wait_reason"]
+    # 未知大设置 OOS 50% 保守估值 + fallback 文件均透传
+    assert st["cards"]["B"]["mogb_race"]["measured_setting"] is False
+    assert st["cards"]["B"]["mogb_race"]["is_large_setting"] is True
+    assert st["cards"]["B"]["mogb_race"]["same_source_fits"] is False
+    assert "stackoverflow-25" in st["mogb_race"]["fallbacks"]
+    # 验证 compute_setting_estimates_bytes 对未测设置给出保守估值（>= BANKING 75% 实测峰值，绝不为 0 或写死 44342）
+    ests = race_mod.compute_setting_estimates_bytes(ctrl.peaks, _real_v4_contract()["runtime"]["mogb_race"], ctrl.race_snap, repo)
+    so25_est, so25_meas = ests["P3w1-stackoverflow-25-40-MOGB"]
+    assert so25_meas is False
+    assert so25_est >= int(34.176 * GIB)
+    ctrl.shutdown()
+
+
+def test_amend3_low_peak_large_card_hunt_dedup_quota_and_codex_handoff_report(tmp_path):
+    """修订 3 验收（低峰时段整卡申请去重、配额不足等待不中断 A/B、分配后按 UUID/空闲/预算/环境/最新估值+4GiB 核验并上报交训练端登记）。"""
+    # 2026-12-02 14:00:00 +08:00（非低峰）
+    ts_daytime = datetime(2026, 12, 2, 14, 0, 0, tzinfo=timezone.utc).timestamp() - 8 * 3600
+    clk = FakeClock(ts_daytime)
+    repo = _make_v4_repo(tmp_path, _real_v4_contract())
+    (repo / "ops" / "mogb").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(NDOS_ROOT / "ops" / "mogb" / "resource_rules.py", repo / "ops" / "mogb" / "resource_rules.py")
+
+    cfg = Config(task="amend3_large", state_dir=str(tmp_path / "state"), log_dir=str(tmp_path / "logs"))
+    cfg.apply.enabled = True
+    cfg.sync.enabled = True
+    cfg.sync.repo_dir = str(repo)
+    cfg.sync.auto_export_manifest = False
+    cfg.sync.check_container_drift = False
+    cfg.peaks.manifest = str(REAL_MANIFEST_PATH)
+    cfg.mogb_large_hunt.enabled = True
+    cfg.mogb_large_hunt.low_peak_start = "00:00"
+    cfg.mogb_large_hunt.low_peak_end = "08:00"
+
+    uuid_c = "GPU-99999999-aaaa-bbbb-cccc-dddddddddddd"
+    card_a = SimCard(UUID_A, free_mib=18 * GIB_MIB, procs=[(11, 40000)])
+    card_b = SimCard(UUID_B, free_mib=16 * GIB_MIB, procs=[(12, 42000)])
+    card_c = SimCard(uuid_c, free_mib=74 * GIB_MIB, procs=[])
+    plat = SimPlatform(clk, precheck_level="quota_only", cards=[card_a, card_b, card_c], quotas={"CPU": (2.0, 2.0), "GPU": (2.0, 2.0)})
+    plat.requests.extend([
+        RequestInfo("wp-a", INST_A, "RUNNING", ReqState.ALLOCATED, "wp-a"),
+        RequestInfo("wp-b", INST_B, "RUNNING", ReqState.ALLOCATED, "wp-b"),
+    ])
+    plat.instance_card[INST_A] = UUID_A
+    plat.instance_card[INST_B] = UUID_B
+
+    samp = SimSampler(plat, clk)
+    samp.shards_raw = _shard_raw()
+    samp.completed_jobs = {
+        "P3w1-banking-25-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 25, "seed": 40, "method": "MOGB",
+            "peak": int(12.861 * GIB), "gpu_uuid": UUID_A, "mtime": clk() - 300,
+        },
+        "P3w1-banking-75-40-MOGB": {
+            "stage": "P3w1", "dataset": "banking", "ratio": 75, "seed": 40, "method": "MOGB",
+            "peak": int(34.176 * GIB), "gpu_uuid": UUID_A, "mtime": clk() - 200,
+        },
+    }
+    samp.running_queues[INST_A] = (
+        "python3 .../revision-4/race.py A\n"
+        "python -c x /tmp/ndos/scripts/wave1_train.py --run-id P3w1-banking-25-41-MOGB --method MOGB"
+    )
+    samp.running_queues[INST_B] = "python3 .../revision-4/race.py B"
+    samp.mogb_race_doc = {
+        "readable": True,
+        "root": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1",
+        "enabled_file": True,
+        "statuses": {
+            "A": {"role": "A", "gpu_uuid": UUID_A, "pid": 1, "updated_at": _iso_utc(clk()), "state": "training", "run_id": "P3w1-banking-25-41-MOGB", "completed": 2, "estimate_bytes": int(15 * GIB)},
+            "B": {"role": "B", "gpu_uuid": UUID_B, "pid": 2, "updated_at": _iso_utc(clk()), "state": "waiting_for_vram", "run_id": "P3w1-oos-50-40-MOGB", "completed": 2, "estimate_bytes": int(48 * GIB)},
+        },
+        "claims": {"P3w1-banking-25-41-MOGB": {"role": "A", "gpu_uuid": UUID_A, "pid": 1, "at": _iso_utc(clk())}},
+        "backoffs": {},
+        "fallbacks": {},
+        "halted": None,
+        "failed_runs": [],
+    }
+
+    ctrl = Controller(cfg, plat, samp, StateStore(cfg.state_dir, cfg.task), clock=clk)
+    ctrl.startup()
+
+    # 阶段 A：14:00 非低峰时段 -> 不申请，不打扰 A/B
+    ctrl.tick()
+    assert plat.submit_count == 0
+    assert plat.release_count == 0
+    assert ctrl.large_card_hunt_state["status"] == "outside_low_peak"
+
+    # 阶段 B：推进 12 小时到次日 02:00（低峰窗内），但 CPU 配额满（2/2）-> 展示配额不足原因并等待，绝不中断/释放 A/B！
+    clk.advance(12 * 3600)
+    samp.mogb_race_doc["statuses"]["A"]["updated_at"] = _iso_utc(clk())
+    samp.mogb_race_doc["statuses"]["B"]["updated_at"] = _iso_utc(clk())
+    ctrl.next_platform = 0
+    ctrl.next_race_refresh = 0
+    ctrl.tick()
+    assert plat.submit_count == 0
+    assert plat.release_count == 0
+    assert ctrl.large_card_hunt_state["status"] == "quota_blocked"
+    assert "配额不足" in ctrl.large_card_hunt_state["reason"]
+
+    # 阶段 C：配额放开（CPU 2/3, GPU 2/3）-> 仅提交 1 份大设置整卡申请；连续多轮去重绝不重复提交！
+    plat.quotas = {"CPU": (2.0, 3.0), "GPU": (2.0, 3.0)}
+    ctrl.next_platform = 0
+    ctrl.tick()
+    assert plat.submit_count == 1
+    cand_name = ctrl._active_large_card_requests()[0].name
+    assert cand_name.startswith("agw_mogb_large_")
+
+    # 连续多轮 tick（排队中）-> 严格去重，submit_count 保持 1！
+    for _ in range(3):
+        clk.advance(20)
+        samp.mogb_race_doc["statuses"]["A"]["updated_at"] = _iso_utc(clk())
+        samp.mogb_race_doc["statuses"]["B"]["updated_at"] = _iso_utc(clk())
+        ctrl.next_platform = 0
+        ctrl.tick()
+    assert plat.submit_count == 1
+    assert ctrl.large_card_hunt_state["status"] == "dedup_active"
+
+    # 阶段 D：平台将该申请分配到近乎空闲的新卡 UUID_C（74 GiB 空闲）-> 自动只读核验并上报交训练端登记及部署！
+    plat.allocate(cand_name, uuid_c)
+    clk.advance(10)
+    samp.mogb_race_doc["statuses"]["A"]["updated_at"] = _iso_utc(clk())
+    samp.mogb_race_doc["statuses"]["B"]["updated_at"] = _iso_utc(clk())
+    ctrl.next_platform = 0
+    ctrl.next_ops_status = 0
+    ctrl.tick()
+    ctrl._refresh_ops(clk())
+
+    # 绝不重复申请、绝不释放 A/B、绝不自动启动训练
+    assert plat.submit_count == 1
+    assert plat.release_count == 0
+    assert len(samp.launch_calls) == 0
+
+    st = json.loads((tmp_path / "ops" / "status.json").read_text(encoding="utf-8"))
+    lc_out = st["mogb_large_card"]
+    rep = lc_out["candidate_report"]
+    assert rep is not None
+    assert rep["instance_name"] == cand_name
+    assert rep["gpu_uuid"] == uuid_c
+    assert rep["free_mib"] == 74 * GIB_MIB
+    assert rep["budget_mib"] == 74 * GIB_MIB
+    assert rep["env_ok"] is True
+    assert rep["env_check"]["torch"] == "2.7.1+cu126"
+    assert rep["verified_at"] is not None
+    assert rep["planning_range_gib"] == [47, 67]
+    assert rep["large_remaining_total"] == 15
+    assert rep["fits_large_count"] == 15
+    assert rep["ready_for_codex_registration"] is True
+    assert "待训练端登记及部署" in rep["handoff_status"]
+
+    ui_txt = _render_text(ctrl)
+    assert "大设置低峰整卡" in ui_txt
+    assert uuid_c in ui_txt
+    assert "待训练端登记及部署" in ui_txt
+    ctrl.shutdown()

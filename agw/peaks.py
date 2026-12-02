@@ -294,6 +294,9 @@ def to_status(scan: dict, source: str, manifest: Optional[list] = None, now: Opt
             comp_ts = _parse_receipt_ts(r.get(tk))
             if comp_ts is not None:
                 break
+        pk = r.get("peak")
+        if pk is None and isinstance(r.get("gpu"), dict):
+            pk = r["gpu"].get("peak_reserved_bytes")
         completed_records[jid] = {
             "id": jid,
             "method": r.get("method"),
@@ -301,15 +304,13 @@ def to_status(scan: dict, source: str, manifest: Optional[list] = None, now: Opt
             "dataset": r.get("dataset"),
             "ratio": r.get("ratio"),
             "seed": r.get("seed"),
+            "peak": pk,
             "gpu_uuid": r.get("gpu_uuid"),
             "container_id": r.get("container_id"),
             "completed_at": comp_ts,
             "mtime": _parse_receipt_ts(r.get("mtime")),
             "digest": r.get("digest"),
         }
-        pk = r.get("peak")
-        if pk is None and isinstance(r.get("gpu"), dict):
-            pk = r["gpu"].get("peak_reserved_bytes")
         if (r.get("method") in EXTERNAL and r.get("stage") in ("P3w1", "variant", None)
                 and (r.get("dataset"), r.get("ratio"), r.get("seed")) == ("banking", 75, 40)
                 and isinstance(pk, int)):

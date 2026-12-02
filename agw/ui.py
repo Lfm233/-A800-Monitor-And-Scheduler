@@ -166,6 +166,22 @@ def build_view(snap: dict):
         inbox_txt = pub.get("inbox_dir") or "—"
         hdr.add_row("MOGB 交付三态", pub_txt, "本机收件箱(支持手工)", inbox_txt)
 
+    lc_info = snap.get("mogb_large_card")
+    if isinstance(lc_info, dict):
+        hunt = lc_info.get("hunt") or {}
+        rep = lc_info.get("candidate_report") or {}
+        if rep:
+            lc_txt = (
+                f"实例 {rep.get('instance_name')} | UUID {rep.get('gpu_uuid') or '?'} | "
+                f"空闲 {rep.get('free_mib')} MiB / 预算 {rep.get('budget_mib')} MiB | "
+                f"{rep.get('handoff_status', '')}（核验 {rep.get('verified_at', '')}）"
+            )
+        elif hunt:
+            lc_txt = hunt.get("reason") or f"状态 {hunt.get('status')}（余大设置 {hunt.get('large_remaining_total', '?')} 场）"
+        else:
+            lc_txt = "待低峰检查（OOS 50%/75%、SO 75%，规划区间 47–67 GiB）"
+        hdr.add_row("大设置低峰整卡", lc_txt, "低峰窗 / 规划区间", f"{hunt.get('low_peak_window', '00:00-08:00')} · 47–67 GiB(+4GiB余量)")
+
     c_ver = snap.get("contract_schema_version")
     st_ver = snap.get("status_schema_version", 2)
     ver_txt = f"状态格式 v{st_ver} / 训练契约 {f'v{c_ver}' if c_ver is not None else '未读'}"

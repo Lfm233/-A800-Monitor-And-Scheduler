@@ -224,6 +224,7 @@ class SimSampler(Sampler):
         self.checkout_status: dict[str, tuple[bool, bool, bool]] = {}  # inst -> (exists, restored, idle)
         self.handoff_episodes: dict[str, list[dict]] = {}  # inst -> list[episode_dict]
         self.mogb_race_doc: Optional[dict] = None  # 模拟共享盘 mogb-race-v1 状态快照
+        self.env_verify_docs: dict[str, dict] = {}  # inst -> 环境核验结果（torch/cuda/shared_dir/ready_marker）
 
     def sample(self, req: RequestInfo) -> ContainerSample:
         now = self.clock()
@@ -281,6 +282,17 @@ class SimSampler(Sampler):
             if self.mogb_race_doc is None:
                 return 0, "__AGW_MOGB_RACE__" + json.dumps({"readable": False, "error": "模拟竞跑目录未配置"})
             return 0, "__AGW_MOGB_RACE__" + json.dumps(self.mogb_race_doc, ensure_ascii=False)
+        if tag == "mogb_env":
+            doc = self.env_verify_docs.get(req.name) or {
+                "host": f"sim-{req.name}",
+                "python": "3.11.7",
+                "torch": "2.7.1+cu126",
+                "cuda": "12.6",
+                "cuda_available": True,
+                "shared_dir": bool(self.shared_readable),
+                "ready_marker": bool(self.marker_exists),
+            }
+            return 0, "__AGW_MOGB_ENV__" + json.dumps(doc, ensure_ascii=False)
         if tag in ("peaks", "completed"):
             if not self.shared_readable:
                 return 0, "__AGW_PEAKS__" + json.dumps({"readable": False, "error": "共享盘未挂载或不可读"})

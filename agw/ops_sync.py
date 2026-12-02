@@ -163,6 +163,7 @@ def build_controller_ops_status(
     race_snap=None,
     mogb_race_cfg: Optional[dict] = None,
     mogb_publication: Optional[dict] = None,
+    mogb_large_card: Optional[dict] = None,
 ) -> dict:
     """由控制器当前状态生成 ops/status.json（兼容单队列与双卡分片模式）。
 
@@ -535,6 +536,7 @@ def build_controller_ops_status(
         "resume": dict(resume_state or {}),
         "mogb_race": race_out,
         "mogb_publication": dict(mogb_publication) if isinstance(mogb_publication, dict) else None,
+        "mogb_large_card": dict(mogb_large_card) if isinstance(mogb_large_card, dict) else None,
         "handoff_timeline": {
             "summary": ht_summary,
             "episodes": ht_list[-15:],
