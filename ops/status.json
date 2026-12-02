@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T09:32:01+00:00",
-  "receipt_read_at": "2026-12-02T09:32:01+00:00",
+  "updated_at": "2026-12-02T10:02:04+00:00",
+  "receipt_read_at": "2026-12-02T10:02:04+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,24 +22,24 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 16642,
-      "free_mib": 16642,
+      "raw_free_mib": 30404,
+      "free_mib": 30404,
       "shield_mib": 0,
-      "projected_free_mib": 16642,
+      "projected_free_mib": 30404,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 16662,
-      "budget_floor_mib": null,
+      "budget_mib": 30422,
+      "budget_floor_mib": 26624,
       "budget_limit_gib": null,
-      "job_need_mib": 31485,
-      "need_mib": 31485,
+      "job_need_mib": null,
+      "need_mib": null,
       "verdict_ok": false,
       "launchable": false,
       "shield_pending_release": false,
       "review_required": false,
-      "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 16,642 MiB，本场需 31,485 MiB（worker 预算 B = 16,662 MiB，worker 报空闲 16,662 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 16,642 MiB，本场需 31,485 MiB（worker 预算 B = 16,662 MiB，worker 报空闲 16,662 MiB，已测设置（无 26 GiB 预算下限））",
+      "display_status": "扫描候选中",
+      "verdict_reason": "扫描候选中（实测空闲 30,404 MiB，本场需求待 worker 报告，worker 预算 B = 30,422 MiB）",
+      "wait_reason": "扫描候选中（实测空闲 30,404 MiB，本场需求待 worker 报告，worker 预算 B = 30,422 MiB）",
       "last_completed_run": {
         "id": "P3w1-banking-25-42-MOGB",
         "method": "MOGB",
@@ -47,19 +47,12 @@
         "completed_at": "2026-12-02T07:29:07+00:00"
       },
       "last_completed_run_id": "P3w1-banking-25-42-MOGB",
-      "next_candidate_run": {
-        "id": "P3w1-banking-50-40-MOGB",
-        "method": "MOGB",
-        "estimate_mib": 27389,
-        "job_need_mib": 31485,
-        "need_mib": 31485,
-        "gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量"
-      },
-      "next_candidate_run_id": "P3w1-banking-50-40-MOGB",
-      "suggested_job_id": "P3w1-banking-50-40-MOGB",
+      "next_candidate_run": null,
+      "next_candidate_run_id": null,
+      "suggested_job_id": null,
       "suggested_method": "MOGB",
-      "suggested_estimate_mib": 27389,
-      "suggested_gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量",
+      "suggested_estimate_mib": null,
+      "suggested_gate": "MOGB 双卡竞跑",
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
@@ -77,38 +70,35 @@
       "handoff_waiting": false,
       "expected_worker_script": "wave1_shard_a.py",
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-amend4-A.log",
-      "container_state": "队列存活，当前无训练，等显存",
+      "container_state": "扫描候选中",
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T09:31:58+00:00",
-      "vram_sampled_at": "2026-12-02T09:31:58+00:00",
-      "proc_sampled_at": "2026-12-02T09:31:58+00:00",
-      "receipt_read_at": "2026-12-02T09:32:01+00:00",
+      "sampled_at": "2026-12-02T10:02:04+00:00",
+      "vram_sampled_at": "2026-12-02T10:02:04+00:00",
+      "proc_sampled_at": "2026-12-02T10:02:04+00:00",
+      "receipt_read_at": "2026-12-02T10:02:04+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
-        "worker_state": "waiting_for_vram",
-        "worker_state_zh": "等待显存",
-        "worker_run_id": "P3w1-banking-50-40-MOGB",
+        "worker_state": "scanning",
+        "worker_state_zh": "扫描候选中",
+        "worker_run_id": null,
         "worker_pid": 11048,
         "worker_host": "7joik9d6d7b2d-0",
-        "worker_updated_at": "2026-12-02T09:43:28.443940+00:00",
+        "worker_updated_at": "2026-12-02T10:13:37.472204+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -687.1,
-        "worker_estimate_bytes": 28718818919,
-        "worker_estimate_mib": 27389,
-        "worker_need_mib": 31485,
-        "worker_free_mib": 16662,
-        "worker_budget_mib": 16662,
-        "setting_key": [
-          "banking",
-          50
-        ],
-        "measured_setting": true,
+        "worker_stale_age_s": -693.0,
+        "worker_estimate_bytes": null,
+        "worker_estimate_mib": null,
+        "worker_need_mib": null,
+        "worker_free_mib": 30422,
+        "worker_budget_mib": 30422,
+        "setting_key": null,
+        "measured_setting": null,
         "is_large_setting": false,
-        "budget_floor_mib": null,
-        "same_source_fits": false,
+        "budget_floor_mib": 26624,
+        "same_source_fits": null,
         "resource_rules_loaded": true,
         "claims": {
           "P3w1-banking-25-41-MOGB": {
@@ -240,7 +230,15 @@
             "estimate_bytes": 16033146471
           }
         },
-        "active_backoffs": {},
+        "active_backoffs": {
+          "P3w1-banking-75-41-MOGB": {
+            "retry_after": 1796207004.0151427,
+            "remaining_s": 1279,
+            "external_evidence": true,
+            "counted_retry": false,
+            "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 19.38 MiB is free. Process 60024 has 11.31 GiB memory in use. Process 31427 has 13.72 GiB memory in use. Process 69531 has 2.02 GiB memory in use. Process 33630 has 2.02 GiB memory in use. Process 112823 has 1.33 GiB memory in use. Process 76763 has 2.02 GiB memory in use. Process 103795 has 29.76 GiB memory in use. Process 103426 has 17.07 GiB memory in use. Of the allocated memory 28.95 GiB is allocated by PyTorch, and 320.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+          }
+        },
         "fallbacks": {},
         "halted": null,
         "recovery_cmd": "bash /stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/revision-4/run-mogb-race.sh A"
@@ -253,13 +251,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 5117,
-      "free_mib": 5117,
+      "raw_free_mib": 11421,
+      "free_mib": 11421,
       "shield_mib": 0,
-      "projected_free_mib": 5117,
+      "projected_free_mib": 11421,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 5291,
+      "budget_mib": 5821,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 31485,
@@ -269,8 +267,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 5,117 MiB，本场需 31,485 MiB（worker 预算 B = 5,291 MiB，worker 报空闲 5,291 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 5,117 MiB，本场需 31,485 MiB（worker 预算 B = 5,291 MiB，worker 报空闲 5,291 MiB，已测设置（无 26 GiB 预算下限））",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 11,421 MiB，本场需 31,485 MiB（worker 预算 B = 5,821 MiB，worker 报空闲 5,821 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 11,421 MiB，本场需 31,485 MiB（worker 预算 B = 5,821 MiB，worker 报空闲 5,821 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-banking-25-44-MOGB",
         "method": "MOGB",
@@ -310,10 +308,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T09:31:58+00:00",
-      "vram_sampled_at": "2026-12-02T09:31:58+00:00",
-      "proc_sampled_at": "2026-12-02T09:31:58+00:00",
-      "receipt_read_at": "2026-12-02T09:32:01+00:00",
+      "sampled_at": "2026-12-02T10:02:04+00:00",
+      "vram_sampled_at": "2026-12-02T10:02:04+00:00",
+      "proc_sampled_at": "2026-12-02T10:02:04+00:00",
+      "receipt_read_at": "2026-12-02T10:02:04+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -322,14 +320,14 @@
         "worker_run_id": "P3w1-banking-50-40-MOGB",
         "worker_pid": 49299,
         "worker_host": "2ltd2kq5slvji-0",
-        "worker_updated_at": "2026-12-02T09:43:28.869820+00:00",
+        "worker_updated_at": "2026-12-02T10:13:37.605760+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -687.5,
+        "worker_stale_age_s": -693.1,
         "worker_estimate_bytes": 28718818919,
         "worker_estimate_mib": 27389,
         "worker_need_mib": 31485,
-        "worker_free_mib": 5291,
-        "worker_budget_mib": 5291,
+        "worker_free_mib": 5821,
+        "worker_budget_mib": 5821,
         "setting_key": [
           "banking",
           50
@@ -469,7 +467,15 @@
             "estimate_bytes": 16033146471
           }
         },
-        "active_backoffs": {},
+        "active_backoffs": {
+          "P3w1-banking-75-41-MOGB": {
+            "retry_after": 1796207004.0151427,
+            "remaining_s": 1279,
+            "external_evidence": true,
+            "counted_retry": false,
+            "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 19.38 MiB is free. Process 60024 has 11.31 GiB memory in use. Process 31427 has 13.72 GiB memory in use. Process 69531 has 2.02 GiB memory in use. Process 33630 has 2.02 GiB memory in use. Process 112823 has 1.33 GiB memory in use. Process 76763 has 2.02 GiB memory in use. Process 103795 has 29.76 GiB memory in use. Process 103426 has 17.07 GiB memory in use. Of the allocated memory 28.95 GiB is allocated by PyTorch, and 320.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+          }
+        },
         "fallbacks": {},
         "halted": null,
         "recovery_cmd": "bash /stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/revision-4/run-mogb-race.sh B"
@@ -497,8 +503,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T09:31:58+00:00",
-      "proc_sampled_at": "2026-12-02T09:31:58+00:00"
+      "vram_sampled_at": "2026-12-02T10:02:04+00:00",
+      "proc_sampled_at": "2026-12-02T10:02:04+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -520,14 +526,14 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T09:31:58+00:00",
-      "proc_sampled_at": "2026-12-02T09:31:58+00:00"
+      "vram_sampled_at": "2026-12-02T10:02:04+00:00",
+      "proc_sampled_at": "2026-12-02T10:02:04+00:00"
     }
   },
   "resume": {
-    "phase": "队列已退出",
-    "detail": "入口脚本与队列进程均已不在运行，请查看日志：容器内日志",
-    "instance": "20261130193419",
+    "phase": "训练已开始",
+    "detail": "检测到常驻实例训练子进程正在运行",
+    "instance": "20261130002351",
     "completed_runs": []
   },
   "mogb_race": {
@@ -537,7 +543,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T09:31:54+00:00",
+    "read_at": "2026-12-02T10:02:02+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -557,14 +563,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T09:43:28.443940+00:00",
-        "state": "waiting_for_vram",
-        "run_id": "P3w1-banking-50-40-MOGB",
+        "updated_at": "2026-12-02T10:13:37.472204+00:00",
+        "state": "scanning",
+        "run_id": null,
         "completed": 18,
-        "free_mib": 16662,
-        "budget_bytes": 17471373312,
-        "estimate_bytes": 28718818919,
-        "_mtime": 1796204608.4510357
+        "free_mib": 30422,
+        "budget_bytes": 31899779072,
+        "estimate_bytes": null,
+        "_mtime": 1796206417.4986792
       },
       "B": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -583,14 +589,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T09:43:28.869820+00:00",
+        "updated_at": "2026-12-02T10:13:37.605760+00:00",
         "state": "waiting_for_vram",
         "run_id": "P3w1-banking-50-40-MOGB",
         "completed": 18,
-        "free_mib": 5291,
-        "budget_bytes": 5548015616,
+        "free_mib": 5821,
+        "budget_bytes": 6103760896,
         "estimate_bytes": 28718818919,
-        "_mtime": 1796204608.8810341
+        "_mtime": 1796206417.6766787
       }
     },
     "claims": {
@@ -994,6 +1000,49 @@
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
         "retry_after": 1796194097.3793998
       },
+      "P3w1-banking-75-41-MOGB": {
+        "attempt": 0,
+        "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 19.38 MiB is free. Process 60024 has 11.31 GiB memory in use. Process 31427 has 13.72 GiB memory in use. Process 69531 has 2.02 GiB memory in use. Process 33630 has 2.02 GiB memory in use. Process 112823 has 1.33 GiB memory in use. Process 76763 has 2.02 GiB memory in use. Process 103795 has 29.76 GiB memory in use. Process 103426 has 17.07 GiB memory in use. Of the allocated memory 28.95 GiB is allocated by PyTorch, and 320.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+        "oom": true,
+        "at": "2026-12-02T10:13:24.015108+00:00",
+        "action": "external_backoff",
+        "counted_retry": false,
+        "external_evidence": {
+          "requested_bytes": 88080384.0,
+          "oom_free_bytes": 20321402.88,
+          "external_growth_bytes": 18331205632,
+          "baseline": {
+            "60024": 12142510080,
+            "31427": 14728298496,
+            "69531": 2170552320,
+            "33630": 2170552320,
+            "112823": 1432354816,
+            "76763": 2170552320
+          },
+          "recent": {
+            "60024": 12142510080,
+            "31427": 14728298496,
+            "69531": 2170552320,
+            "33630": 2170552320,
+            "112823": 1432354816,
+            "76763": 2170552320,
+            "103426": 18331205632
+          },
+          "after_exit": {
+            "60024": 12142510080,
+            "31427": 14728298496,
+            "69531": 2170552320,
+            "33630": 2170552320,
+            "112823": 1432354816,
+            "76763": 2170552320,
+            "103426": 18337497088
+          },
+          "own_bytes": 31950110720
+        },
+        "own_confirmed": false,
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+        "retry_after": 1796207004.0151427
+      },
       "P3w1-stackoverflow-25-42-MOGB": {
         "attempt": 1,
         "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 68.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 54.62 MiB is free. Process 7402 has 16.37 GiB memory in use. Process 90421 has 15.27 GiB memory in use. Process 79052 has 21.38 GiB memory in use. Process 77573 has 2.35 GiB memory in use. Process 75895 has 2.02 GiB memory in use. Process 75934 has 1.33 GiB memory in use. Process 76196 has 2.02 GiB memory in use. Process 56362 has 2.02 GiB memory in use. Process 9696 has 7.00 GiB memory in use. Process 9909 has 9.45 GiB memory in use. Of the allocated memory 6.38 GiB is allocated by PyTorch, and 126.27 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
@@ -1057,6 +1106,16 @@
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702"
       },
       {
+        "id": "P3w1-banking-75-41-MOGB",
+        "attempt": 0,
+        "oom": true,
+        "counted_retry": false,
+        "external_evidence": true,
+        "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of whic",
+        "at": "2026-12-02T10:13:24.015108+00:00",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702"
+      },
+      {
         "id": "P3w1-oos-25-42-MOGB",
         "attempt": 0,
         "oom": true,
@@ -1088,8 +1147,8 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-02T09:42:41.716369+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,13166,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 11724, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 15182, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 81230, \"\"used_mib\"\": 34222, \"\"ours\"\": false, \"\"group\"\": ",
-      "B": "2026-12-02T09:43:24.430820+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,6007,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nul"
+      "A": "2026-12-02T10:12:46.620469+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,13750,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 11580, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 14046, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 81230, \"\"used_mib\"\": 34222, \"\"ours\"\": false, \"\"group\"\": ",
+      "B": "2026-12-02T10:13:31.995749+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,6267,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nul"
     },
     "error": null
   },
@@ -1109,7 +1168,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796203920.2198753,
+      "at": 1796205680.7674508,
       "preview": false
     }
   },
@@ -1461,7 +1520,7 @@
       "launcher_configured": true
     }
   },
-  "effective_concurrency_6h": 0.0,
+  "effective_concurrency_6h": 1.0,
   "eta_s": null,
   "swaps_1h": 0,
   "swaps_24h": 0,
