@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T13:02:31+00:00",
-  "receipt_read_at": "2026-12-02T13:02:31+00:00",
+  "updated_at": "2026-12-02T13:32:40+00:00",
+  "receipt_read_at": "2026-12-02T13:32:40+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,13 +22,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 13852,
-      "free_mib": 13852,
+      "raw_free_mib": 21256,
+      "free_mib": 21256,
       "shield_mib": 0,
-      "projected_free_mib": 13852,
+      "projected_free_mib": 21256,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 13852,
+      "budget_mib": 21256,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 31485,
@@ -38,28 +38,28 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 13,852 MiB，本场需 31,485 MiB（worker 预算 B = 13,852 MiB，worker 报空闲 13,852 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 13,852 MiB，本场需 31,485 MiB（worker 预算 B = 13,852 MiB，worker 报空闲 13,852 MiB，已测设置（无 26 GiB 预算下限））",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 21,256 MiB，本场需 31,485 MiB（worker 预算 B = 21,256 MiB，worker 报空闲 21,256 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 21,256 MiB，本场需 31,485 MiB（worker 预算 B = 21,256 MiB，worker 报空闲 21,256 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
-        "id": "P3w1-banking-25-42-MOGB",
+        "id": "P3w1-banking-50-40-MOGB",
         "method": "MOGB",
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "completed_at": "2026-12-02T07:29:07+00:00"
+        "completed_at": "2026-12-02T13:36:02+00:00"
       },
-      "last_completed_run_id": "P3w1-banking-25-42-MOGB",
+      "last_completed_run_id": "P3w1-banking-50-40-MOGB",
       "next_candidate_run": {
-        "id": "P3w1-banking-50-40-MOGB",
+        "id": "P3w1-banking-50-42-MOGB",
         "method": "MOGB",
         "estimate_mib": 27389,
         "job_need_mib": 31485,
         "need_mib": 31485,
-        "gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量"
+        "gate": "MOGB（P3w1-banking-50-42-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量"
       },
-      "next_candidate_run_id": "P3w1-banking-50-40-MOGB",
-      "suggested_job_id": "P3w1-banking-50-40-MOGB",
+      "next_candidate_run_id": "P3w1-banking-50-42-MOGB",
+      "suggested_job_id": "P3w1-banking-50-42-MOGB",
       "suggested_method": "MOGB",
       "suggested_estimate_mib": 27389,
-      "suggested_gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量",
+      "suggested_gate": "MOGB（P3w1-banking-50-42-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量",
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
@@ -81,26 +81,26 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T13:02:32+00:00",
-      "vram_sampled_at": "2026-12-02T13:02:32+00:00",
-      "proc_sampled_at": "2026-12-02T13:02:32+00:00",
-      "receipt_read_at": "2026-12-02T13:02:31+00:00",
+      "sampled_at": "2026-12-02T13:32:38+00:00",
+      "vram_sampled_at": "2026-12-02T13:32:38+00:00",
+      "proc_sampled_at": "2026-12-02T13:32:38+00:00",
+      "receipt_read_at": "2026-12-02T13:32:40+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
         "worker_state": "waiting_for_vram",
         "worker_state_zh": "等待显存",
-        "worker_run_id": "P3w1-banking-50-40-MOGB",
+        "worker_run_id": "P3w1-banking-50-42-MOGB",
         "worker_pid": 11048,
         "worker_host": "7joik9d6d7b2d-0",
-        "worker_updated_at": "2026-12-02T13:14:07.593771+00:00",
+        "worker_updated_at": "2026-12-02T13:44:14.130558+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -695.6,
+        "worker_stale_age_s": -693.4,
         "worker_estimate_bytes": 28718818919,
         "worker_estimate_mib": 27389,
         "worker_need_mib": 31485,
-        "worker_free_mib": 13852,
-        "worker_budget_mib": 13852,
+        "worker_free_mib": 21256,
+        "worker_budget_mib": 21256,
         "setting_key": [
           "banking",
           50
@@ -142,6 +142,14 @@
             "host": "2ltd2kq5slvji-0",
             "at": "2026-12-02T08:14:59.054611+00:00",
             "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T13:19:41.504116+00:00",
+            "estimate_bytes": 28718818919
           },
           "P3w1-banking-50-41-MOGB": {
             "role": "A",
@@ -253,13 +261,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 8560,
-      "free_mib": 8560,
+      "raw_free_mib": 9594,
+      "free_mib": 9594,
       "shield_mib": 0,
-      "projected_free_mib": 8560,
+      "projected_free_mib": 9594,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 8560,
+      "budget_mib": 9594,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 31485,
@@ -269,8 +277,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 8,560 MiB，本场需 31,485 MiB（worker 预算 B = 8,560 MiB，worker 报空闲 8,560 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 8,560 MiB，本场需 31,485 MiB（worker 预算 B = 8,560 MiB，worker 报空闲 8,560 MiB，已测设置（无 26 GiB 预算下限））",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 9,594 MiB，本场需 31,485 MiB（worker 预算 B = 9,594 MiB，worker 报空闲 9,594 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 9,594 MiB，本场需 31,485 MiB（worker 预算 B = 9,594 MiB，worker 报空闲 9,594 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-banking-25-44-MOGB",
         "method": "MOGB",
@@ -279,18 +287,18 @@
       },
       "last_completed_run_id": "P3w1-banking-25-44-MOGB",
       "next_candidate_run": {
-        "id": "P3w1-banking-50-40-MOGB",
+        "id": "P3w1-banking-50-42-MOGB",
         "method": "MOGB",
         "estimate_mib": 27389,
         "job_need_mib": 31485,
         "need_mib": 31485,
-        "gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量"
+        "gate": "MOGB（P3w1-banking-50-42-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量"
       },
-      "next_candidate_run_id": "P3w1-banking-50-40-MOGB",
-      "suggested_job_id": "P3w1-banking-50-40-MOGB",
+      "next_candidate_run_id": "P3w1-banking-50-42-MOGB",
+      "suggested_job_id": "P3w1-banking-50-42-MOGB",
       "suggested_method": "MOGB",
       "suggested_estimate_mib": 27389,
-      "suggested_gate": "MOGB（P3w1-banking-50-40-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量",
+      "suggested_gate": "MOGB（P3w1-banking-50-42-MOGB｜已测设置·无26GiB下限）：估值 27,389 MiB (26.7 GiB) + 4 GiB 余量",
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
@@ -310,26 +318,26 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T13:02:31+00:00",
-      "vram_sampled_at": "2026-12-02T13:02:31+00:00",
-      "proc_sampled_at": "2026-12-02T13:02:31+00:00",
-      "receipt_read_at": "2026-12-02T13:02:31+00:00",
+      "sampled_at": "2026-12-02T13:32:37+00:00",
+      "vram_sampled_at": "2026-12-02T13:32:37+00:00",
+      "proc_sampled_at": "2026-12-02T13:32:37+00:00",
+      "receipt_read_at": "2026-12-02T13:32:40+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
         "worker_state": "waiting_for_vram",
         "worker_state_zh": "等待显存",
-        "worker_run_id": "P3w1-banking-50-40-MOGB",
+        "worker_run_id": "P3w1-banking-50-42-MOGB",
         "worker_pid": 49299,
         "worker_host": "2ltd2kq5slvji-0",
-        "worker_updated_at": "2026-12-02T13:14:07.568627+00:00",
+        "worker_updated_at": "2026-12-02T13:44:11.532093+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -695.6,
+        "worker_stale_age_s": -690.8,
         "worker_estimate_bytes": 28718818919,
         "worker_estimate_mib": 27389,
         "worker_need_mib": 31485,
-        "worker_free_mib": 8560,
-        "worker_budget_mib": 8560,
+        "worker_free_mib": 9594,
+        "worker_budget_mib": 9594,
         "setting_key": [
           "banking",
           50
@@ -371,6 +379,14 @@
             "host": "2ltd2kq5slvji-0",
             "at": "2026-12-02T08:14:59.054611+00:00",
             "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T13:19:41.504116+00:00",
+            "estimate_bytes": 28718818919
           },
           "P3w1-banking-50-41-MOGB": {
             "role": "A",
@@ -497,8 +513,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T13:02:32+00:00",
-      "proc_sampled_at": "2026-12-02T13:02:32+00:00"
+      "vram_sampled_at": "2026-12-02T13:32:38+00:00",
+      "proc_sampled_at": "2026-12-02T13:32:38+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -520,8 +536,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T13:02:31+00:00",
-      "proc_sampled_at": "2026-12-02T13:02:31+00:00"
+      "vram_sampled_at": "2026-12-02T13:32:37+00:00",
+      "proc_sampled_at": "2026-12-02T13:32:37+00:00"
     }
   },
   "resume": {
@@ -537,7 +553,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T13:02:31+00:00",
+    "read_at": "2026-12-02T13:32:39+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -557,14 +573,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T13:14:07.593771+00:00",
+        "updated_at": "2026-12-02T13:44:14.130558+00:00",
         "state": "waiting_for_vram",
-        "run_id": "P3w1-banking-50-40-MOGB",
-        "completed": 18,
-        "free_mib": 13852,
-        "budget_bytes": 14524874752,
+        "run_id": "P3w1-banking-50-42-MOGB",
+        "completed": 19,
+        "free_mib": 21256,
+        "budget_bytes": 22288531456,
         "estimate_bytes": 28718818919,
-        "_mtime": 1796217247.6176255
+        "_mtime": 1796219054.152278
       },
       "B": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -583,14 +599,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T13:14:07.568627+00:00",
+        "updated_at": "2026-12-02T13:44:11.532093+00:00",
         "state": "waiting_for_vram",
-        "run_id": "P3w1-banking-50-40-MOGB",
-        "completed": 18,
-        "free_mib": 8560,
-        "budget_bytes": 8975810560,
+        "run_id": "P3w1-banking-50-42-MOGB",
+        "completed": 19,
+        "free_mib": 9594,
+        "budget_bytes": 10060038144,
         "estimate_bytes": 28718818919,
-        "_mtime": 1796217247.5736256
+        "_mtime": 1796219052.2132847
       }
     },
     "claims": {
@@ -681,6 +697,28 @@
         "at": "2026-12-02T08:14:59.054611+00:00",
         "estimate_bytes": 15881207808,
         "_mtime": 1796199299.5436895
+      },
+      "P3w1-banking-50-40-MOGB": {
+        "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
+        "resource_revision": 4,
+        "role": "A",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+        "host": "7joik9d6d7b2d-0",
+        "pid": 11048,
+        "commit": "8ad8f8c0672484b942f31d3261a99e558b1d4b74",
+        "config_sha256": "62457b162bbb977ccae3645c9162b2b9bbab8a58dd3e07019818d74d03018725",
+        "scheduler_sha256": "adac5a339c3bdb3011ff268563062cf6108747139cda610378dedf6b5652cbcf",
+        "resource_sha256": "53cd2d9260b91db3f20ccc726fffae89a91a868369971a23bc4c422c6ae8363c",
+        "probe_sha256": "8a3a3175e0e22e9f4637e8f4cf8a2c729729c73102e1c408f0003cdd895ad153",
+        "legacy_weights": {
+          "bert_config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+          "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
+          "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        },
+        "run_id": "P3w1-banking-50-40-MOGB",
+        "at": "2026-12-02T13:19:41.504116+00:00",
+        "estimate_bytes": 28718818919,
+        "_mtime": 1796217581.593452
       },
       "P3w1-banking-50-41-MOGB": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -995,47 +1033,48 @@
         "retry_after": 1796194097.3793998
       },
       "P3w1-banking-75-41-MOGB": {
-        "attempt": 0,
-        "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 19.38 MiB is free. Process 60024 has 11.31 GiB memory in use. Process 31427 has 13.72 GiB memory in use. Process 69531 has 2.02 GiB memory in use. Process 33630 has 2.02 GiB memory in use. Process 112823 has 1.33 GiB memory in use. Process 76763 has 2.02 GiB memory in use. Process 103795 has 29.76 GiB memory in use. Process 103426 has 17.07 GiB memory in use. Of the allocated memory 28.95 GiB is allocated by PyTorch, and 320.29 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
+        "attempt": 1,
+        "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of which 82.00 MiB is free. Process 60024 has 14.97 GiB memory in use. Process 31427 has 18.53 GiB memory in use. Process 50910 has 644.00 MiB memory in use. Process 88003 has 644.00 MiB memory in use. Process 96160 has 2.02 GiB memory in use. Process 113763 has 644.00 MiB memory in use. Process 46427 has 16.33 GiB memory in use. Process 50169 has 16.43 GiB memory in use. Process 46017 has 9.02 GiB memory in use. Of the allocated memory 15.56 GiB is allocated by PyTorch, and 281.94 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)",
         "oom": true,
-        "at": "2026-12-02T10:13:24.015108+00:00",
+        "at": "2026-12-02T13:17:37.597330+00:00",
         "action": "external_backoff",
         "counted_retry": false,
         "external_evidence": {
           "requested_bytes": 88080384.0,
-          "oom_free_bytes": 20321402.88,
-          "external_growth_bytes": 18331205632,
+          "oom_free_bytes": 85983232.0,
+          "external_growth_bytes": 16999514112,
           "baseline": {
-            "60024": 12142510080,
-            "31427": 14728298496,
-            "69531": 2170552320,
-            "33630": 2170552320,
-            "112823": 1432354816,
-            "76763": 2170552320
+            "60024": 12618563584,
+            "31427": 19897778176,
+            "50910": 675282944,
+            "88003": 675282944,
+            "96160": 2170552320,
+            "113763": 675282944
           },
           "recent": {
-            "60024": 12142510080,
-            "31427": 14728298496,
-            "69531": 2170552320,
-            "33630": 2170552320,
-            "112823": 1432354816,
-            "76763": 2170552320,
-            "103426": 18331205632
+            "60024": 16057892864,
+            "31427": 19897778176,
+            "50910": 675282944,
+            "88003": 675282944,
+            "96160": 2170552320,
+            "113763": 675282944,
+            "50169": 17639145472,
+            "46017": 9684647936
           },
           "after_exit": {
-            "60024": 12142510080,
-            "31427": 14728298496,
-            "69531": 2170552320,
-            "33630": 2170552320,
-            "112823": 1432354816,
-            "76763": 2170552320,
-            "103426": 18337497088
+            "60024": 11978932224,
+            "31427": 19897778176,
+            "50910": 675282944,
+            "88003": 675282944,
+            "96160": 2170552320,
+            "113763": 675282944,
+            "50169": 17639145472
           },
-          "own_bytes": 31950110720
+          "own_bytes": 17599299584
         },
         "own_confirmed": false,
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "retry_after": 1796207004.0151427
+        "retry_after": 1796218057.597355
       },
       "P3w1-stackoverflow-25-42-MOGB": {
         "attempt": 1,
@@ -1110,6 +1149,16 @@
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702"
       },
       {
+        "id": "P3w1-banking-75-41-MOGB",
+        "attempt": 1,
+        "oom": true,
+        "counted_retry": false,
+        "external_evidence": true,
+        "reason": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 84.00 MiB. GPU 0 has a total capacity of 79.32 GiB of whic",
+        "at": "2026-12-02T13:17:37.597330+00:00",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702"
+      },
+      {
         "id": "P3w1-oos-25-42-MOGB",
         "attempt": 0,
         "oom": true,
@@ -1141,16 +1190,16 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-02T13:13:32.196480+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,6402,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 19136, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 18976, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 103426, \"\"used_mib\"\": 32704, \"\"ours\"\": false, \"\"group\"\": ",
-      "B": "2026-12-02T13:13:32.247326+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,12224,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nu"
+      "A": "2026-12-02T13:43:23.180768+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,21478,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 11996, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 31427, \"\"used_mib\"\": 18984, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 56331, \"\"used_mib\"\": 21104, \"\"ours\"\": false, \"\"group\"\": ",
+      "B": "2026-12-02T13:43:37.744905+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,9928,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 43042, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2406, \"\"ours\"\": false, \"\"group\"\": nul"
     },
     "error": null
   },
   "mogb_publication": {
     "inbox_dir": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox",
-    "trained_completed": 18,
+    "trained_completed": 19,
     "trained_total": 45,
-    "trained_status": "18/45",
+    "trained_status": "19/45",
     "received_full": null,
     "received_preview": null,
     "manual_zips": [],
@@ -1162,7 +1211,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796216493.982347,
+      "at": 1796218320.7465532,
       "preview": false
     }
   },
@@ -1207,10 +1256,10 @@
     "episodes": []
   },
   "wave_total": 244,
-  "wave_completed": 216,
-  "wave_remaining": 28,
-  "wave_progress": "216/244",
-  "completed_total": 216,
+  "wave_completed": 217,
+  "wave_remaining": 27,
+  "wave_progress": "217/244",
+  "completed_total": 217,
   "completed_run_keys": [
     "P2-fix-banking-25-41-SLMM",
     "P2-fix-banking-25-44-SLMM",
@@ -1258,6 +1307,7 @@
     "P3w1-banking-25-44-SLMM-plus-nearest",
     "P3w1-banking-50-40-ADB",
     "P3w1-banking-50-40-DA-ADB",
+    "P3w1-banking-50-40-MOGB",
     "P3w1-banking-50-40-NDOS-farthest",
     "P3w1-banking-50-40-SLMM-plus-nearest",
     "P3w1-banking-50-41-ADB",
@@ -1429,14 +1479,14 @@
     "P3w1-stackoverflow-75-44-NDOS-farthest",
     "P3w1-stackoverflow-75-44-SLMM-plus-nearest"
   ],
-  "remaining_total": 28,
-  "scanned_receipts_total": 412,
+  "remaining_total": 27,
+  "scanned_receipts_total": 413,
   "duplicate_receipt_count": 508,
   "receipt_conflicts": [],
   "e5_summary": {
     "ADB": 45,
     "DA-ADB": 44,
-    "MOGB": 18
+    "MOGB": 19
   },
   "by_method": {
     "SLMM": {
@@ -1455,8 +1505,8 @@
       "avg_duration_s": null
     },
     "MOGB": {
-      "completed": 18,
-      "remaining": 27,
+      "completed": 19,
+      "remaining": 26,
       "avg_duration_s": null
     },
     "NDOS": {
@@ -1499,8 +1549,8 @@
         "reference"
       ],
       "total": 199,
-      "completed": 171,
-      "remaining": 28,
+      "completed": 172,
+      "remaining": 27,
       "launcher_configured": true
     },
     "B": {
