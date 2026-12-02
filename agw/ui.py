@@ -28,7 +28,9 @@ def _container_state_label(s, launchable: bool = False) -> tuple[str, str]:
     q_halt = getattr(s, "queue_halt_reason", None)
     w_alive = bool(getattr(s, "worker_alive", False)) or s.work_state == "队列等待中"
     w_tag = ""
-    if getattr(s, "worker_kind", "") == "shard":
+    if getattr(s, "worker_kind", "") == "mogb_race":
+        w_tag = f"[竞跑{s.worker_id or '?'}]"
+    elif getattr(s, "worker_kind", "") == "shard":
         w_tag = f"[分片{s.worker_id or '?'}]"
     elif getattr(s, "worker_kind", "") == "queue":
         w_tag = "[队列]"
@@ -53,7 +55,13 @@ def build_view(snap: dict):
     mode_str = "定时申请" if snap["apply"] else "只看卡"
     sp = snap.get("shard_plan")
     sharded = bool(sp is not None and getattr(sp, "valid", False))
-    mode_badge = f"{mode_str} · {'双卡分片' if sharded else '单队列'}"
+    mogb_race_on = bool(snap.get("mogb_race_enabled"))
+    if snap.get("unknown_schema_readonly"):
+        mode_badge = "只读显示（未知契约版本 · 保留取件）"
+    elif mogb_race_on:
+        mode_badge = "MOGB 双卡竞跑（只读监控 + 本机收件 · 零护航）"
+    else:
+        mode_badge = f"{mode_str} · {'双卡分片' if sharded else '单队列'}"
     win = snap["window"]
     if win is None:
         win_str = "无有效窗口（已结束）"
@@ -148,6 +156,16 @@ def build_view(snap: dict):
                 peaks_txt = f"可读（已完成 {len(ps.completed_ids)} 份；首场实测：{', '.join(p_items) if p_items else '尚无首场峰值'}）"
         hdr.add_row("本波进度与测峰", peaks_txt, "数据来源", ps.source or "—")
 
+    pub = snap.get("mogb_publication")
+    if isinstance(pub, dict):
+        pub_txt = (
+            f"训练完成 {pub.get('trained_status', '0/45')} | "
+            f"已取回: {pub.get('received_status', '待取回')} | "
+            f"远端已确认: {pub.get('remote_status', '未发布')}"
+        )
+        inbox_txt = pub.get("inbox_dir") or "—"
+        hdr.add_row("MOGB 交付三态", pub_txt, "本机收件箱(支持手工)", inbox_txt)
+
     c_ver = snap.get("contract_schema_version")
     st_ver = snap.get("status_schema_version", 2)
     ver_txt = f"状态格式 v{st_ver} / 训练契约 {f'v{c_ver}' if c_ver is not None else '未读'}"
@@ -180,16 +198,20 @@ def build_view(snap: dict):
             inst_txt = ", ".join(sorted(row.instances)) if row.instances else "（未分配）"
             shard_inst = f"分片 {sid}\n{inst_txt}" if sid else f"{'未映射分片' if sharded else '单队列'}\n{inst_txt}"
 
+            r_meta = getattr(row, "race_meta", None)
+            race_mode = isinstance(r_meta, dict) and r_meta.get("mode") == "mogb_race"
             vram_ts_str = _fmt_ts(getattr(r, "vram_sampled_at", None) or r.sampled_at, tz)
             proc_ts_str = _fmt_ts(getattr(r, "proc_sampled_at", None), tz)
             ts_txt = f"显存: {vram_ts_str}\n进程: {proc_ts_str}\n回执: {receipt_ts_str}"
+            if race_mode and r_meta.get("worker_updated_at"):
+                ts_txt += f"\nworker: {str(r_meta['worker_updated_at'])[11:19]}"
 
             shield_m = int(getattr(r, "shield_mib", 0) or 0)
             proj_m = r.projected_free_mib()
             mem_txt = (
                 f"实测空闲:\n{r.free_mib if r.free_mib is not None else '未知'} / {r.total_mib if r.total_mib is not None else '未知'} MiB "
                 f"({gib_str(r.free_mib)} / {gib_str(r.total_mib)})\n"
-                f"护航实占: {shield_m} MiB\n"
+                f"护航实占: {shield_m} MiB" + ("（竞跑禁护航）" if race_mode else "") + "\n"
                 f"释放后预计 {proj_m if proj_m is not None else '未知'} MiB"
             )
             b_mib = v.budget_mib if (v and v.budget_mib is not None) else None
@@ -209,11 +231,17 @@ def build_view(snap: dict):
 
             uuid_model = f"{r.uuid or '未知'}\n{r.model or ''}".strip()
 
-            # 最近完成（来自共享盘去重回执）与下一候选 run
+            # 最近完成（来自共享盘去重回执；竞跑模式按实际执行卡 gpu_uuid 过滤）与下一候选 run
             allowed_ids = None
-            if sharded and sid and sp is not None and sid in sp.shards:
+            if (not race_mode) and sharded and sid and sp is not None and sid in sp.shards:
                 allowed_ids = sp.shards[sid].run_ids
-            last_comp = ps.last_completed_run(allowed_ids=allowed_ids) if (ps is not None and ps.readable and hasattr(ps, "last_completed_run")) else None
+            last_comp = (
+                ps.last_completed_run(allowed_ids=allowed_ids, executor_gpu_uuid=(r.uuid if race_mode else None))
+                if (ps is not None and ps.readable and hasattr(ps, "last_completed_run"))
+                else None
+            )
+            if last_comp is None and race_mode and ps is not None and ps.readable and hasattr(ps, "last_completed_run"):
+                last_comp = ps.last_completed_run()
             if last_comp:
                 lc_ts = f" ({_fmt_ts(last_comp['completed_at'], tz)})" if last_comp.get("completed_at") else ""
                 last_comp_line = f"最近完成: {last_comp['id']}{lc_ts}"
@@ -297,7 +325,22 @@ def build_view(snap: dict):
                 run_parts.append("—")
             run_txt = "\n".join(run_parts)
 
-            if review_req:
+            if race_mode:
+                w_st_code = r_meta.get("worker_state")
+                w_zh = str(r_meta.get("worker_state_zh") or "待复核")
+                if r_meta.get("halted") or w_st_code == "halted":
+                    verdict_txt = Text(f"共享队列已暂停：{v.reason}", style="bold red")
+                elif review_req or r_meta.get("worker_stale"):
+                    verdict_txt = Text(v.reason, style="yellow")
+                elif w_st_code == "training":
+                    verdict_txt = Text(v.reason, style="bold green")
+                elif w_st_code == "complete":
+                    verdict_txt = Text(v.reason, style="bold green")
+                elif w_st_code in ("claimed_rechecking_vram", "waiting_for_owner", "waiting_for_owner_or_backoff", "scanning"):
+                    verdict_txt = Text(v.reason, style="bold yellow")
+                else:
+                    verdict_txt = Text(f"{w_zh}：{v.reason}" if not v.reason.startswith(w_zh) else v.reason, style="bold red")
+            elif review_req:
                 r_msg = v.reason if (v and v.reason) else "待复核"
                 if not r_msg.startswith("待复核"):
                     r_msg = f"待复核：{r_msg}"
@@ -401,7 +444,8 @@ def build_view(snap: dict):
         for ep_raw in ht_eps[-5:]:
             ep = handoff_mod.classify_episode(ep_raw)
             p_txt = f"{ep.get('prev_run_id') or '?'} @{_fmt_ts(ep.get('prev_exit_at'), tz)}\n→ {ep.get('next_run_id') or '未启动'} @{_fmt_ts(ep.get('next_spawn_at'), tz)}"
-            f_txt = f"{ep.get('free_before_exit_mib') if ep.get('free_before_exit_mib') is not None else '?'} → {ep.get('free_after_exit_mib') if ep.get('free_after_exit_mib') is not None else '?'} MiB\n(门槛 {ep.get('need_mib') or 44342} MiB)"
+            need_lbl = f"{ep.get('need_mib')} MiB" if ep.get("need_mib") is not None else "未知"
+            f_txt = f"{ep.get('free_before_exit_mib') if ep.get('free_before_exit_mib') is not None else '?'} → {ep.get('free_after_exit_mib') if ep.get('free_after_exit_mib') is not None else '?'} MiB\n(门槛 {need_lbl})"
             s_txt = f"峰 {ep.get('shield_peak_mib') or 0} / 放 {ep.get('shield_released_mib') or 0}\n复核 {ep.get('post_release_free_mib') if ep.get('post_release_free_mib') is not None else '—'} MiB"
             gpu_s = (
                 f"{ep.get('next_first_gpu_mib')} MiB ({ep.get('cold_start_s')}s)"

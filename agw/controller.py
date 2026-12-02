@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import handoff as handoff_mod
+from . import mogb_race as race_mod
 from . import ops_sync as ops_mod
 from . import peaks as peaks_mod
 from . import pool as pool_mod
@@ -46,6 +47,7 @@ class CardRow:
     verdict: Optional[Verdict] = None
     shard_id: Optional[str] = None
     sample: Optional[ContainerSample] = None
+    race_meta: Optional[dict] = None
 
 
 class Controller:
@@ -83,6 +85,9 @@ class Controller:
         self.platform_backoff = 0
         self.peaks: Optional[PeakStatus] = None
         self.shard_plan: Optional[shards_mod.ShardPlan] = None
+        self.race_snap: Optional[race_mod.MogbRaceSnapshot] = None
+        self.next_race_poll: float = 0.0
+        self.mogb_receiver = race_mod.MogbLocalReceiver(cfg.sync.repo_dir, interval_s=60.0, logger=self.log)
         self.instance_resume: dict[str, dict] = {}
         self.next_peaks = 0.0
         self.next_progress = 0.0
@@ -123,8 +128,12 @@ class Controller:
         else:
             self.unblock("sync_engine")
         if st.contract_error:
-            self.block("contract", f"实验接口契约需要同步升级：{st.contract_error}，请让监控端按新契约对齐")
-            self.raise_alert("critical", "contract_drift", st.contract_error, now, notify_title="实验接口契约已升级", notify_key=f"contract-err:{st.contract_sha}")
+            if st.is_unknown_schema_version():
+                self.block("contract", f"未知契约版本（只读显示，继续取件）：{st.contract_error}")
+                self.raise_alert("critical", "contract_drift", st.contract_error, now, notify_title="未知契约版本（只读模式）", notify_key=f"contract-err:{st.contract_sha}")
+            else:
+                self.block("contract", f"实验接口契约需要同步升级：{st.contract_error}，请让监控端按新契约对齐")
+                self.raise_alert("critical", "contract_drift", st.contract_error, now, notify_title="实验接口契约已升级", notify_key=f"contract-err:{st.contract_sha}")
         else:
             self.unblock("contract")
             self.clear_alert("contract_drift")
@@ -346,6 +355,7 @@ class Controller:
         if "login" not in self.blockers:
             self._refresh_targets(now)
             self._refresh_peaks(now)
+            self._refresh_mogb_race(now)
         self._check_code_drift()
         self._evaluate(now)
         if "login" not in self.blockers:
@@ -353,6 +363,7 @@ class Controller:
             self._handle_expiry(now, wid)
             self._maybe_submit(now, wid)
             self._resume_progress(now)
+            self._poll_mogb_receive(now)
         self._refresh_ops(now)
         self.save()
         return "ok"
@@ -585,6 +596,71 @@ class Controller:
         self.next_peaks = now + pc.refresh_s
 
     # ------------------------------------------------------------------ 卡况合并与判断
+    def _mogb_race_active(self) -> bool:
+        return self.repo_sync.state.mogb_race_enabled()
+
+    def _legacy_actions_disabled(self) -> bool:
+        return not self.repo_sync.state.legacy_launchers_enabled()
+
+    def _refresh_mogb_race(self, now: float):
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        if not race_cfg or not race_cfg.get("enabled"):
+            return
+        if now < self.next_race_poll and self.race_snap is not None and self.race_snap.readable:
+            return
+        tg = [p for p, _ in self.targets()]
+        if not tg:
+            return
+        cmd = race_mod.race_state_command(race_cfg)
+        last_err = None
+        for p in tg:
+            try:
+                rc, out = self.sampler.run(p, rs.tagged(cmd, "mogb_race"), 25)
+                if rc == 0 and race_mod.RACE_MARKER in out:
+                    snap = race_mod.parse_race_state(out, read_at=now)
+                    snap.source = f"共享盘竞跑（经 {p.name}）"
+                    self.race_snap = snap
+                    self.next_race_poll = now + 10
+                    if snap.halted:
+                        self.block("mogb_halted", f"MOGB 共享队列已暂停（HALTED.json）：{snap.halted.get('reason', '')[:120]}")
+                    else:
+                        self.unblock("mogb_halted")
+                    return
+                last_err = f"{p.name}: 退出码 {rc}"
+            except Exception as e:  # noqa: BLE001
+                last_err = f"{p.name}: {type(e).__name__}: {e}"
+        self.next_race_poll = now + 15
+        if self.race_snap is None:
+            self.race_snap = race_mod.MogbRaceSnapshot(False, read_at=now, error=last_err or "读取竞跑状态失败")
+
+    def _poll_mogb_receive(self, now: float):
+        """在拥有 sampler 的线程上每 60 秒串行取件；即使遇到未知 schema_version 也绝不停止取件。"""
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        if not (race_cfg.get("enabled") or self.repo_sync.state.is_unknown_schema_version()):
+            return
+        if not self.cfg.sync.repo_dir:
+            return
+        self.mogb_receiver.repo_dir = self.cfg.sync.repo_dir
+        tg = [p for p, _ in self.targets()]
+        if not tg:
+            return
+        ev = self.mogb_receiver.poll_if_due(self.sampler, tg, now)
+        if ev and ev.get("status") == "received":
+            self.next_ops_status = min(self.next_ops_status, now)
+
+    def _publication_state(self) -> Optional[dict]:
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        if not (race_cfg.get("enabled") or self.repo_sync.state.is_unknown_schema_version()):
+            return None
+        mogb_done = self.peaks.mogb_completed_count() if (self.peaks and self.peaks.readable) else 0
+        mogb_total = int(race_cfg.get("unique_runs") or 45)
+        return race_mod.inspect_publication_state(
+            self.cfg.sync.repo_dir,
+            mogb_trained_completed=mogb_done,
+            mogb_total=mogb_total,
+            last_receive_event=self.mogb_receiver.last_event,
+        )
+
     def _verdict(self, r: GpuReading, now, include_shield: bool = True) -> Verdict:
         if r.source == "容器 nvidia-smi" or r.source == "模拟容器":
             max_age = max(self.cfg.sampler.interval_s * 4, 30)
@@ -770,9 +846,31 @@ class Controller:
             self._enrich_sample_in_flight(s)
             for r in s.gpus:
                 add(r, name, s)
+        race_active = self._mogb_race_active()
+        race_cfg = self.repo_sync.state.mogb_race_cfg()
+        ad_cfg = self.repo_sync.state.admission_cfg()
         for row in cards.values():
             row.shard_id = self.shard_plan.shard_id_for_gpu(row.reading.uuid) if (self.shard_plan and self.shard_plan.valid) else None
-            v = self._verdict(row.reading, now)
+            row.race_meta = None
+            if race_active:
+                role = row.shard_id or (getattr(row.sample, "worker_id", None) if row.sample else None)
+                if role is None and self.race_snap and self.race_snap.readable:
+                    for r_k, st_v in self.race_snap.statuses.items():
+                        if isinstance(st_v, dict) and st_v.get("gpu_uuid") == row.reading.uuid:
+                            role = r_k
+                            break
+                v, r_meta = race_mod.build_race_verdict(
+                    role,
+                    row.reading,
+                    self.race_snap,
+                    race_cfg,
+                    admission_cfg=ad_cfg,
+                    samp=row.sample,
+                    now=now,
+                )
+                row.race_meta = r_meta
+            else:
+                v = self._verdict(row.reading, now)
             inst_errs = [self.sample_err[nm] for nm in sorted(row.instances) if nm in self.sample_err]
             if inst_errs:
                 v = Verdict(
@@ -807,7 +905,10 @@ class Controller:
             return None, Verdict(None, f"待复核：{err}", "—")
         r = s.gpus[0]
         row = self.cards.get(r.key())
-        v = self._verdict(r, now)
+        if self._mogb_race_active() and row is not None and row.verdict is not None:
+            v = row.verdict
+        else:
+            v = self._verdict(r, now)
         if name in self.sample_err:
             v = Verdict(None, f"待复核：{self.sample_err[name]}（显示的是旧快照）", v.gate, v.method, v.need_mib)
         return r, v
@@ -887,6 +988,11 @@ class Controller:
     def _manage_shield(self, p: RequestInfo, r: Optional[GpuReading], v: Verdict, is_dup: bool, now: float,
                        force_observe_only: bool = False):
         if r is None:
+            return
+        # MOGB 竞跑期间或未知契约只读模式下：两张卡均不启用显存护航占位，若已有占位立即释放！
+        if self._mogb_race_active() or self.repo_sync.state.is_unknown_schema_version():
+            if getattr(r, "shield_mib", 0) > 0 or p.name in self.next_shield_touch:
+                self._stop_shield_if_any(p, r, keep_observer=False)
             return
         card_shard = v.shard_id or (self.shard_plan.shard_id_for_gpu(r.uuid) if (self.shard_plan and self.shard_plan.valid) else None)
         sc = self.cfg.shield.for_target(shard_id=card_shard, gpu_uuid=r.uuid, instance_name=p.name)
@@ -969,6 +1075,9 @@ class Controller:
         winner_name: Optional[str] = None
         for p, t in self.targets():
             r, v = self.target_verdict(p.name, now)
+            if (self._mogb_race_active() or self.repo_sync.state.is_unknown_schema_version()) and r is not None:
+                if getattr(r, "shield_mib", 0) > 0 or p.name in self.next_shield_touch:
+                    self._stop_shield_if_any(p, r, keep_observer=False)
             is_dup = False
             if t is not None and r is not None and self.cfg.apply.avoid_duplicate_uuid:
                 prev_holder = seen_running_uuids.get(r.uuid)
@@ -1075,7 +1184,7 @@ class Controller:
                 else:
                     self._manage_shield(p, r, v, is_dup=is_dup, now=now)
 
-            if t is not None and v.ok is False:
+            if t is not None and v.ok is False and not self._legacy_actions_disabled():
                 cur_s_idle = self.samples.get(p.name)
                 has_running_here = bool(cur_s_idle and cur_s_idle.work_state == "训练运行中") or (
                     self.st.resume.get("instance") == p.name
@@ -1150,8 +1259,10 @@ class Controller:
 
     def _maybe_idle_release(self, p: RequestInfo, t: TrackedRequest, now: float, has_running: bool) -> bool:
         """第 4.3/4.4 节：实例连续 idle_release_s（45 分钟）无运行中任务且无可放下任务 -> 释放归还平台。
-        已在跑训练的实例任何情况下都不自动释放。
+        已在跑训练的实例或 legacy_launchers_enabled=false（MOGB 竞跑期）任何情况下都不自动释放。
         """
+        if self._legacy_actions_disabled():
+            return False
         idle_lim = int(getattr(self.cfg.apply, "idle_release_s", 0) or 0)
         if idle_lim <= 0 or has_running:
             return False
@@ -1179,6 +1290,9 @@ class Controller:
         return True
 
     def _maybe_swap(self, p: RequestInfo, t: TrackedRequest, v: Verdict, now, wid, is_dup: bool = False):
+        if self._legacy_actions_disabled():
+            self.phase = "MOGB 竞跑只读监控（已禁用换卡与自动释放）"
+            return
         a = self.cfg.apply
         if a.on_bad_card != "swap":
             self.phase = f"留在 {p.name} 上等待：{v.reason}"
@@ -1283,6 +1397,29 @@ class Controller:
             return
         cur_s = self.samples.get(p.name)
         gpu_uuid = (cur_s.visible_uuids[0] if (cur_s and cur_s.visible_uuids) else None)
+
+        # MOGB 竞跑或 legacy_launchers_enabled=false：禁用旧启动入口，保留现有 race.py worker 不重复启动
+        if self._legacy_actions_disabled():
+            ir = self.instance_resume.setdefault(p.name, {})
+            race_cfg = self.repo_sync.state.mogb_race_cfg()
+            role = self.shard_plan.shard_id_for_gpu(gpu_uuid) if (self.shard_plan and self.shard_plan.valid and gpu_uuid) else (cur_s.worker_id if cur_s else None)
+            if cur_s and (cur_s.worker_alive or cur_s.train_pids):
+                ir.update(
+                    phase="MOGB 竞跑监控中",
+                    instance=p.name,
+                    detail=f"race.py worker（角色 {role or '?'}）存活，继续监测不重复启动（旧启动入口已禁用）",
+                    log=cur_s.worker_log,
+                    at=now,
+                )
+            else:
+                rec_cmd = f"bash {race_cfg.get('root', '')}/{race_cfg.get('launcher', 'run-mogb-race.sh')} {role or 'A'}" if race_cfg.get("root") else "请核查契约"
+                ir.update(
+                    phase="等待恢复（只读）",
+                    instance=p.name,
+                    detail=f"未检测到 race.py（legacy_launchers_enabled=false），恢复入口：{rec_cmd}",
+                    at=now,
+                )
+            return
 
         # 分片模式：分片清单存在时关闭全量入口自动启动，仅按契约 shard_launchers 对映射分片启动
         sharded_mode = bool(self.shard_plan is not None)
@@ -1447,6 +1584,9 @@ class Controller:
         if self.st.done_window == wid:
             self.phase = "本窗口已拿到可运行的卡，停止新申请"
             return
+        if self._legacy_actions_disabled():
+            self.phase = "MOGB 竞跑只读监控（已禁用旧启动/新申请/换卡/自动释放）"
+            return
         if self.st.dispatch_halted:
             self.phase = "严重告警已停止派发，暂停新申请"
             return
@@ -1591,6 +1731,9 @@ class Controller:
                     "shard_manifest": self.repo_sync.state.shard_manifest_name(),
                     "full_queue_start_blocked_when_sharded": self.repo_sync.state.full_queue_start_blocked_when_sharded(),
                     "shard_launchers": sorted(self.repo_sync.state.shard_launchers().keys()),
+                    "mogb_race_enabled": self._mogb_race_active(),
+                    "legacy_launchers_enabled": self.repo_sync.state.legacy_launchers_enabled(),
+                    "unknown_schema_readonly": self.repo_sync.state.is_unknown_schema_version(),
                     "local_hashes": self.repo_sync.state.local_hashes(),
                 }
                 quota_reason = self._quota_block()
@@ -1634,6 +1777,9 @@ class Controller:
                         monitor_apply=monitor_apply,
                         shard_launchers=self.repo_sync.state.shard_launchers(),
                         handoff_timeline=self.handoff_timeline,
+                        race_snap=self.race_snap,
+                        mogb_race_cfg=self.repo_sync.state.mogb_race_cfg(),
+                        mogb_publication=self._publication_state(),
                     )
                 ops_mod.write_ops_status(status_path, payload)
                 self.last_ops_status_ts = now
@@ -1660,6 +1806,11 @@ class Controller:
             "now": self.now_dt(now), "task": self.cfg.task, "phase": self.phase,
             "quota_restricted_reason": self._quota_block(),
             "handoff_timeline": list(self.handoff_timeline),
+            "mogb_race_enabled": self._mogb_race_active(),
+            "mogb_race_cfg": self.repo_sync.state.mogb_race_cfg(),
+            "race_snap": self.race_snap,
+            "mogb_publication": self._publication_state(),
+            "unknown_schema_readonly": self.repo_sync.state.is_unknown_schema_version(),
             "apply": self.cfg.apply.enabled, "window": self.window, "in_window": self.in_window,
             "pre": self.pre, "cards": self.cards, "requests": self.st.active_requests(),
             "plat_reqs": list(self.plat_reqs), "samples": dict(self.samples),

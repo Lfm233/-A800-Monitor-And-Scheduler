@@ -60,11 +60,17 @@ for p in os.listdir("/proc"):
   a=[x.decode("utf-8","ignore") for x in open(f"/proc/{p}/cmdline","rb").read().split(b"\x00") if x]
   if not a: continue
   cl=" ".join(a)
-  sh=any(("wave1_shard" in x or "run-training-shard-" in x) for x in a)
-  qu=(not sh) and any(("wave1_queue" in x or "run-training-adaptive" in x) for x in a)
+  mr=any((x.endswith(("/race.py","race.py")) or "run-mogb-race.sh" in x) for x in a)
+  sh=(not mr) and any(("wave1_shard" in x or "run-training-shard-" in x) for x in a)
+  qu=(not mr) and (not sh) and any(("wave1_queue" in x or "run-training-adaptive" in x) for x in a)
   ts=next((x for x in a if x.endswith(("/wave1_train.py","wave1_train.py","/dasm_osr.py","dasm_osr.py"))),None)
   if ts is None: ts=next((x for x in a if ("wave1_train.py" in x or "dasm_osr.py" in x) and "import runpy" not in x and "os.listdir" not in x),None)
-  if sh:
+  if mr:
+   wp.append(int(p));wcmds.append(cl[:240]);wk="mogb_race"
+   if not wc or "race.py" in cl: wc=cl[:240]
+   for tok in reversed(a):
+    if tok in ("A","B"): wi=tok;break
+  elif sh:
    wp.append(int(p));wcmds.append(cl[:240]);wk="shard"
    if not wc or "wave1_shard" in cl: wc=cl[:240]
    v=av(a,"--worker")
@@ -193,7 +199,7 @@ SMI_COMMAND = (
     f"echo {APPS}; "
     "nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv,noheader,nounits; "
     f"echo {WORK}; "
-    "pgrep -af '[r]un-training-(adaptive|shard-[A-Za-z0-9_-]+)|[w]ave1_queue|[w]ave1_shard|[w]ave1_train|[d]asm_osr' 2>/dev/null | head -12 || true; "
+    "pgrep -af '[r]un-training-(adaptive|shard-[A-Za-z0-9_-]+)|[r]un-mogb-race|[w]ave1_queue|[w]ave1_shard|[w]ave1_train|[d]asm_osr|[r]ace\\.py' 2>/dev/null | head -12 || true; "
     f"echo {SHIELD}; "
     "if pgrep -f '[a]gw_shield_daemon\\.py' >/dev/null 2>&1 && test -f /tmp/agw-shield.json; then cat /tmp/agw-shield.json; fi; "
     f"echo ''; echo {META}; "
@@ -212,7 +218,7 @@ def _parse_work(work_part: str) -> str:
         return "无队列"
     if re.search(r"wave1_train|dasm_osr", work_part):
         return "训练运行中"
-    if re.search(r"wave1_shard|wave1_queue|run-training-(adaptive|shard-)", work_part):
+    if re.search(r"wave1_shard|wave1_queue|run-training-(adaptive|shard-)|run-mogb-race|race\.py", work_part):
         return "队列等待中"
     return "无队列"
 
@@ -223,6 +229,13 @@ def _infer_worker_from_lines(work_part: str) -> tuple[str, Optional[str], str]:
         ln = line.strip()
         if not ln:
             continue
+        if re.search(r"(?:^|[\s/])race\.py(?:\s|$)|run-mogb-race\.sh", ln):
+            wkind = "mogb_race"
+            wcmd = ln[:240]
+            mr = re.search(r"(?:race\.py|run-mogb-race\.sh)\s+([AB])\b", ln)
+            if mr:
+                wid = mr.group(1)
+            break
         if "wave1_shard" in ln or "run-training-shard-" in ln:
             wkind = "shard"
             wcmd = ln[:240]
@@ -426,7 +439,7 @@ def parse(output: str, sampled_at: Optional[float] = None, tolerance_mib: int = 
     if not wcmds and work_part.strip():
         for ln in work_part.splitlines():
             s_ln = ln.strip()
-            if s_ln and any(k in s_ln for k in ("wave1_shard", "wave1_queue", "run-training-")):
+            if s_ln and any(k in s_ln for k in ("wave1_shard", "wave1_queue", "run-training-", "run-mogb-race", "race.py")):
                 wcmds.append(s_ln[:240])
     if not wkind:
         lwk, lwid, lwcmd = _infer_worker_from_lines(work_part)

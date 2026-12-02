@@ -223,6 +223,7 @@ class SimSampler(Sampler):
         self.queue_halt_reasons: dict[str, str] = {}
         self.checkout_status: dict[str, tuple[bool, bool, bool]] = {}  # inst -> (exists, restored, idle)
         self.handoff_episodes: dict[str, list[dict]] = {}  # inst -> list[episode_dict]
+        self.mogb_race_doc: Optional[dict] = None  # 模拟共享盘 mogb-race-v1 状态快照
 
     def sample(self, req: RequestInfo) -> ContainerSample:
         now = self.clock()
@@ -276,6 +277,10 @@ class SimSampler(Sampler):
     def run(self, req: RequestInfo, command: str, timeout_s: int = 30) -> tuple[int, str]:
         m = re.search(r": agw:(\w+)\s*$", command)
         tag = m.group(1) if m else ""
+        if tag == "mogb_race":
+            if self.mogb_race_doc is None:
+                return 0, "__AGW_MOGB_RACE__" + json.dumps({"readable": False, "error": "模拟竞跑目录未配置"})
+            return 0, "__AGW_MOGB_RACE__" + json.dumps(self.mogb_race_doc, ensure_ascii=False)
         if tag in ("peaks", "completed"):
             if not self.shared_readable:
                 return 0, "__AGW_PEAKS__" + json.dumps({"readable": False, "error": "共享盘未挂载或不可读"})

@@ -4,7 +4,7 @@
 - 上场退出（prev_exit_at / prev_run_id）
 - 退出前后实测空闲（free_before_exit_mib / free_after_exit_mib）
 - 护航持有峰值、释放量及释放后 nvidia-smi 实测复核（shield_peak_mib / shield_released_mib / post_release_free_mib）
-- 首次达到准入门槛（如 44,342 MiB）时间（first_reached_need_at）
+- 首次达到本场准入门槛时间（first_reached_need_at）
 - 下场进程启动（next_spawn_at / next_run_id / next_pid）
 - 首次出现 GPU 占用（next_first_gpu_at / next_first_gpu_mib）
 - 是否发生 OOM（oom_detected / oom_detail）
@@ -48,7 +48,8 @@ def _fmt_hms(ts: Optional[float]) -> str:
 def classify_episode(ep: dict) -> dict:
     """根据同一条时间线的客观事件，计算三类根因标记与主诊断结论。"""
     out = dict(ep)
-    need = int(out.get("need_mib") or 44342)
+    raw_need = out.get("need_mib")
+    need = int(raw_need) if isinstance(raw_need, (int, float)) and raw_need > 0 else None
     f_after = out.get("free_after_exit_mib")
     first_need = out.get("first_reached_need_at")
     dropped_before = out.get("dropped_below_need_before_spawn_at")
@@ -61,7 +62,7 @@ def classify_episode(ep: dict) -> dict:
     next_failed_early = bool(out.get("next_failed_early"))
 
     # 1) 释放后本来就不够：上场刚退出时实测空闲 < 本场准入门槛
-    flag_insufficient = (f_after is not None and int(f_after) < need)
+    flag_insufficient = (need is not None and f_after is not None and int(f_after) < need)
 
     # 2) 曾经够但派发慢了：在 next_spawn 之前曾达到 >= need（退出即达标或护航释放复核达标），但下场尚未启动前显存又跌破 need
     flag_missed = bool(
@@ -83,6 +84,7 @@ def classify_episode(ep: dict) -> dict:
             )
             or (
                 ext_jump >= 4096
+                and need is not None
                 and min_cold is not None
                 and int(min_cold) < max(4096, need - 4096)
                 and next_gpu is None
@@ -224,7 +226,7 @@ def summarize_timeline(episodes: list[dict]) -> dict:
     elif counts["insufficient_after_exit"] > 0 and counts["smooth_handoff"] == 0:
         conclusion = (
             f"已捕获 {total} 次交接：均为「释放后本来就不够」（{counts['insufficient_after_exit']} 次），"
-            "说明上场退出后卡上总空闲仍低于 44,342 MiB，改训练端接力也无法直接跨过门槛，继续依赖分片 A 护航等外部腾出更有效。"
+            "说明上场退出后卡上总空闲仍低于本场准入门槛。"
         )
     elif counts["smooth_handoff"] == total:
         conclusion = (
@@ -267,7 +269,8 @@ def format_timeline_markdown(episodes: list[dict]) -> str:
         next_s = f"{ep.get('next_run_id') or '未启动'} @{_fmt_hms(ep.get('next_spawn_at'))}"
         fb = ep.get("free_before_exit_mib")
         fa = ep.get("free_after_exit_mib")
-        free_s = f"{fb if fb is not None else '?'} → {fa if fa is not None else '?'} (需 {ep.get('need_mib') or 44342})"
+        need_s = f"{ep.get('need_mib')}" if ep.get("need_mib") is not None else "未知"
+        free_s = f"{fb if fb is not None else '?'} → {fa if fa is not None else '?'} (需 {need_s})"
         sh_s = f"{ep.get('shield_peak_mib') or 0} / {ep.get('shield_released_mib') or 0} / {ep.get('post_release_free_mib') if ep.get('post_release_free_mib') is not None else '—'}"
         reach_s = _fmt_hms(ep.get("first_reached_need_at"))
         dur_s = f"{ep.get('exit_to_spawn_s') if ep.get('exit_to_spawn_s') is not None else '—'}s / {ep.get('cold_start_s') if ep.get('cold_start_s') is not None else '—'}s"

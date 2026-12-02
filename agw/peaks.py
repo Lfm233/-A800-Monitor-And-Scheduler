@@ -88,7 +88,7 @@ for root in roots:
                 comp_ts = _parse_ts(r.get(tk))
                 if comp_ts is not None:
                     break
-            jobs[jid] = {k: r.get(k) for k in ("stage", "dataset", "ratio", "seed", "method")}
+            jobs[jid] = {k: r.get(k) for k in ("stage", "dataset", "ratio", "seed", "method", "gpu_uuid", "container_id")}
             jobs[jid]["peak"] = g.get("peak_reserved_bytes")
             jobs[jid]["digest"] = dig[:16]
             jobs[jid]["completed_at"] = comp_ts if comp_ts is not None else mt
@@ -202,7 +202,7 @@ def scan_local(root: str, globs: list[str] | None = None,
                     comp_ts = _parse_receipt_ts(r.get(tk))
                     if comp_ts is not None:
                         break
-                jobs[jid] = {k: r.get(k) for k in ("stage", "dataset", "ratio", "seed", "method")}
+                jobs[jid] = {k: r.get(k) for k in ("stage", "dataset", "ratio", "seed", "method", "gpu_uuid", "container_id")}
                 jobs[jid]["peak"] = g.get("peak_reserved_bytes")
                 jobs[jid]["digest"] = dig[:16]
                 jobs[jid]["completed_at"] = comp_ts if comp_ts is not None else mt
@@ -301,6 +301,8 @@ def to_status(scan: dict, source: str, manifest: Optional[list] = None, now: Opt
             "dataset": r.get("dataset"),
             "ratio": r.get("ratio"),
             "seed": r.get("seed"),
+            "gpu_uuid": r.get("gpu_uuid"),
+            "container_id": r.get("container_id"),
             "completed_at": comp_ts,
             "mtime": _parse_receipt_ts(r.get("mtime")),
             "digest": r.get("digest"),

@@ -160,6 +160,9 @@ def build_controller_ops_status(
     monitor_apply: Optional[dict] = None,
     shard_launchers: Optional[dict] = None,
     handoff_timeline: Optional[list] = None,
+    race_snap=None,
+    mogb_race_cfg: Optional[dict] = None,
+    mogb_publication: Optional[dict] = None,
 ) -> dict:
     """由控制器当前状态生成 ops/status.json（兼容单队列与双卡分片模式）。
 
@@ -280,39 +283,80 @@ def build_controller_ops_status(
         pend_rel = bool(v and (getattr(v, "shield_pending_release", False) or (v.ok is True and shield_mib > 0)))
         launchable = bool(v and v.ok is True and not pend_rel and shield_mib == 0)
         review_req = bool(v is None or v.ok is None or getattr(v, "review_required", False))
-        if review_req:
-            display_status = "待复核"
-        elif pend_rel:
-            display_status = "待释放护航并复核"
-        elif launchable:
-            display_status = "可启动"
-        else:
-            display_status = "等待显存"
-
-        if h_wait:
-            c_state = "等待交接"
-        elif train_active:
-            c_state = "收尾中，暂停新派发" if q_halt else "训练运行中"
-        elif w_alive or w_state == "队列等待中":
-            if q_halt:
-                c_state = "队列存活，已暂停新派发"
-            elif launchable:
-                c_state = "队列存活，当前无训练，待派发"
+        race_meta = getattr(row, "race_meta", None)
+        race_mode = isinstance(race_meta, dict) and race_meta.get("mode") == "mogb_race"
+        if race_mode:
+            w_st_code = race_meta.get("worker_state")
+            if race_meta.get("halted") or w_st_code == "halted":
+                display_status = "共享队列已暂停"
+                c_state = "共享队列已暂停（HALTED.json）"
+            elif race_meta.get("worker_stale") or review_req:
+                display_status = "待复核"
+                c_state = "待复核（状态过期，禁止自动清锁）"
+            elif w_st_code == "claimed_rechecking_vram":
+                display_status = "已认领，二次显存复核中"
+                c_state = "已认领，二次显存复核中"
+            elif w_st_code == "training":
+                display_status = "训练运行中"
+                c_state = f"训练运行中（角色 {race_meta.get('role') or '?'} · {race_meta.get('worker_run_id') or '?'}）"
+            elif w_st_code in ("waiting_for_owner", "waiting_for_owner_or_backoff"):
+                display_status = str(race_meta.get("worker_state_zh") or "另一卡已认领")
+                c_state = display_status
+            elif w_st_code == "waiting_for_vram":
+                display_status = "等待显存"
+                c_state = "队列存活，当前无训练，等显存" if (w_alive and not train_active) else "等待显存"
+            elif w_st_code == "complete":
+                display_status = "本批 MOGB 已完成"
+                c_state = "本批 MOGB 已完成"
             else:
-                c_state = "队列存活，当前无训练，等显存"
+                display_status = str(race_meta.get("worker_state_zh") or "扫描候选中")
+                c_state = display_status
+            launchable = False
+            pend_rel = False
         else:
-            c_state = "无队列"
+            if review_req:
+                display_status = "待复核"
+            elif pend_rel:
+                display_status = "待释放护航并复核"
+            elif launchable:
+                display_status = "可启动"
+            else:
+                display_status = "等待显存"
+
+            if h_wait:
+                c_state = "等待交接"
+            elif train_active:
+                c_state = "收尾中，暂停新派发" if q_halt else "训练运行中"
+            elif w_alive or w_state == "队列等待中":
+                if q_halt:
+                    c_state = "队列存活，已暂停新派发"
+                elif launchable:
+                    c_state = "队列存活，当前无训练，待派发"
+                else:
+                    c_state = "队列存活，当前无训练，等显存"
+            else:
+                c_state = "无队列"
 
         allowed_ids = None
-        if sharded and matched_shard and shard_plan is not None:
+        if (not race_mode) and sharded and matched_shard and shard_plan is not None:
             sp_obj = shard_plan.shards.get(matched_shard)
             if sp_obj is not None:
                 allowed_ids = sp_obj.run_ids
-        last_comp_raw = peaks.last_completed_run(allowed_ids=allowed_ids) if (peaks and peaks.readable and hasattr(peaks, "last_completed_run")) else None
+        last_comp_raw = (
+            peaks.last_completed_run(
+                allowed_ids=allowed_ids,
+                executor_gpu_uuid=(gpu_uuid if race_mode else None),
+            )
+            if (peaks and peaks.readable and hasattr(peaks, "last_completed_run"))
+            else None
+        )
+        if last_comp_raw is None and race_mode and peaks and peaks.readable and hasattr(peaks, "last_completed_run"):
+            last_comp_raw = peaks.last_completed_run()
         last_comp = (
             {
                 "id": last_comp_raw["id"],
                 "method": last_comp_raw.get("method"),
+                "gpu_uuid": last_comp_raw.get("gpu_uuid"),
                 "completed_at": _iso(last_comp_raw["completed_at"]) if last_comp_raw.get("completed_at") else None,
             }
             if last_comp_raw else None
@@ -391,6 +435,7 @@ def build_controller_ops_status(
             "vram_sampled_at": _iso(vram_ts) if vram_ts else None,
             "proc_sampled_at": _iso(proc_ts) if proc_ts else None,
             "receipt_read_at": _iso(receipt_ts) if receipt_ts else None,
+            "mogb_race": race_meta if race_mode else None,
         }
 
     # 按键排序确保输出稳定（A, B, ...）
@@ -455,11 +500,32 @@ def build_controller_ops_status(
 
     ht_list = [handoff_mod.classify_episode(e) for e in (handoff_timeline or [])]
     ht_summary = handoff_mod.summarize_timeline(ht_list)
+    mogb_race_active = bool((mogb_race_cfg or {}).get("enabled", False))
+    race_out = None
+    if mogb_race_active or race_snap is not None:
+        race_out = {
+            "enabled": mogb_race_active,
+            "resource_revision": (mogb_race_cfg or {}).get("resource_revision"),
+            "concurrent_distinct_runs": bool((mogb_race_cfg or {}).get("concurrent_distinct_runs", False)),
+            "legacy_launchers_enabled": bool((mogb_race_cfg or {}).get("legacy_launchers_enabled", False)),
+            "unique_runs": int((mogb_race_cfg or {}).get("unique_runs") or 45),
+            "readable": bool(race_snap.readable) if race_snap else False,
+            "read_at": _iso(race_snap.read_at) if (race_snap and race_snap.read_at) else None,
+            "enabled_file": bool(race_snap.enabled_file) if race_snap else False,
+            "statuses": dict(race_snap.statuses) if (race_snap and race_snap.readable) else {},
+            "claims": dict(race_snap.claims) if (race_snap and race_snap.readable) else {},
+            "backoffs": dict(race_snap.backoffs) if (race_snap and race_snap.readable) else {},
+            "fallbacks": dict(getattr(race_snap, "fallbacks", None) or {}) if (race_snap and race_snap.readable) else {},
+            "halted": race_snap.halted if (race_snap and race_snap.readable) else None,
+            "failed_runs": list(race_snap.failed_runs) if (race_snap and race_snap.readable) else [],
+            "monitor_csv": dict(race_snap.monitor_csv) if (race_snap and race_snap.readable) else {},
+            "error": race_snap.error if race_snap else None,
+        }
 
     return {
         "status_schema_version": STATUS_SCHEMA_VERSION,
         "schema_version": STATUS_SCHEMA_VERSION,
-        "mode": "sharded" if sharded else "single_queue",
+        "mode": "mogb_race" if mogb_race_active else ("sharded" if sharded else "single_queue"),
         "updated_at": _iso(t),
         "receipt_read_at": _iso(peaks.read_at) if (peaks and getattr(peaks, "read_at", None)) else None,
         "dispatch_halted": bool(dispatch_halted),
@@ -467,6 +533,8 @@ def build_controller_ops_status(
         "cards": cards_out,
         "instances": instances_out,
         "resume": dict(resume_state or {}),
+        "mogb_race": race_out,
+        "mogb_publication": dict(mogb_publication) if isinstance(mogb_publication, dict) else None,
         "handoff_timeline": {
             "summary": ht_summary,
             "episodes": ht_list[-15:],

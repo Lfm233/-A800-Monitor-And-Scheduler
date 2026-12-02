@@ -27,14 +27,15 @@ from typing import Any, Callable, Optional
 
 import re
 
-SUPPORTED_CONTRACT_SCHEMA = 2
+SUPPORTED_CONTRACT_SCHEMA = 5
 
 
 def validate_contract(data: Any) -> tuple[Optional[int], Optional[str]]:
-    """校验 monitor_contract.json：
+    """校验 monitor_contract.json（唯一接口契约来源）：
     - v1：向下兼容；
     - v2：校验 runtime.shard_manifest、full_queue_start_blocked_when_sharded、shard_launchers 与 log_patterns；
-    - 未知版本（<1 或 >SUPPORTED_CONTRACT_SCHEMA）：返回错误，触发契约告警保护。
+    - v3 / v4 / v5：兼容 v2 并校验 runtime.mogb_race（含 revision-3/4 双卡并行、backoff、setting_fallback、按设置估算等字段）；
+    - 未知版本（>SUPPORTED_CONTRACT_SCHEMA）：返回错误用于切入只读显示并告警，但不停止本机取件。
     """
     if not isinstance(data, dict):
         return None, "契约内容必须为 JSON 对象"
@@ -42,7 +43,7 @@ def validate_contract(data: Any) -> tuple[Optional[int], Optional[str]]:
     if isinstance(raw_ver, bool) or not isinstance(raw_ver, int):
         return None, f"无效的契约版本字段：{raw_ver!r}"
     if raw_ver < 1 or raw_ver > SUPPORTED_CONTRACT_SCHEMA:
-        return raw_ver, f"不支持的契约版本 v{raw_ver}（当前支持 v1..v{SUPPORTED_CONTRACT_SCHEMA}）"
+        return raw_ver, f"不支持的契约版本 v{raw_ver}（当前支持 v1..v{SUPPORTED_CONTRACT_SCHEMA}，已切入只读显示并继续取件）"
 
     rt = data.get("runtime")
     if raw_ver == 1:
@@ -50,47 +51,65 @@ def validate_contract(data: Any) -> tuple[Optional[int], Optional[str]]:
             return raw_ver, "契约 v1 的 runtime 字段必须为对象"
         return raw_ver, None
 
-    # v2 强校验
+    # v2..v4 强校验
     if not isinstance(rt, dict):
-        return raw_ver, "契约 v2 缺少 runtime 对象"
+        return raw_ver, f"契约 v{raw_ver} 缺少 runtime 对象"
     sm = rt.get("shard_manifest")
     if not isinstance(sm, str) or not sm.strip():
-        return raw_ver, "契约 v2 缺少有效的 runtime.shard_manifest"
+        return raw_ver, f"契约 v{raw_ver} 缺少有效的 runtime.shard_manifest"
     if "full_queue_start_blocked_when_sharded" in rt and not isinstance(rt["full_queue_start_blocked_when_sharded"], bool):
-        return raw_ver, "契约 v2 的 runtime.full_queue_start_blocked_when_sharded 必须为布尔值"
+        return raw_ver, f"契约 v{raw_ver} 的 runtime.full_queue_start_blocked_when_sharded 必须为布尔值"
     launchers = rt.get("shard_launchers")
     if not isinstance(launchers, dict):
-        return raw_ver, "契约 v2 缺少 runtime.shard_launchers 对象"
+        return raw_ver, f"契约 v{raw_ver} 缺少 runtime.shard_launchers 对象"
     for sid, lcfg in launchers.items():
         if not isinstance(sid, str) or not sid.strip() or not isinstance(lcfg, dict):
-            return raw_ver, f"契约 v2 的 shard_launchers[{sid!r}] 格式无效"
+            return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid!r}] 格式无效"
         en = lcfg.get("entry_script_name")
         if not isinstance(en, str) or not en.strip():
-            return raw_ver, f"契约 v2 的 shard_launchers[{sid}] 缺少 entry_script_name"
+            return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid}] 缺少 entry_script_name"
         if "existing_checkout_flag" in lcfg and lcfg["existing_checkout_flag"] is not None:
             if not isinstance(lcfg["existing_checkout_flag"], str) or not lcfg["existing_checkout_flag"].strip():
-                return raw_ver, f"契约 v2 的 shard_launchers[{sid}].existing_checkout_flag 无效"
+                return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid}].existing_checkout_flag 无效"
         if "methods" in lcfg and lcfg["methods"] is not None:
             if not isinstance(lcfg["methods"], list) or not all(isinstance(m, str) and m.strip() for m in lcfg["methods"]):
-                return raw_ver, f"契约 v2 的 shard_launchers[{sid}].methods 必须为字符串列表"
+                return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid}].methods 必须为字符串列表"
         for opt_s in ("worker_script_name", "log_path"):
             if opt_s in lcfg and lcfg[opt_s] is not None:
                 if not isinstance(lcfg[opt_s], str) or not lcfg[opt_s].strip():
-                    return raw_ver, f"契约 v2 的 shard_launchers[{sid}].{opt_s} 必须为非空字符串"
+                    return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid}].{opt_s} 必须为非空字符串"
         if "held_run_ids" in lcfg and lcfg["held_run_ids"] is not None:
             if not isinstance(lcfg["held_run_ids"], list) or not all(isinstance(x, str) and x.strip() for x in lcfg["held_run_ids"]):
-                return raw_ver, f"契约 v2 的 shard_launchers[{sid}].held_run_ids 必须为字符串列表"
+                return raw_ver, f"契约 v{raw_ver} 的 shard_launchers[{sid}].held_run_ids 必须为字符串列表"
+
+    if raw_ver >= 3:
+        mr = rt.get("mogb_race")
+        if not isinstance(mr, dict):
+            return raw_ver, f"契约 v{raw_ver} 缺少 runtime.mogb_race 对象"
+        if "enabled" in mr and not isinstance(mr["enabled"], bool):
+            return raw_ver, f"契约 v{raw_ver} 的 mogb_race.enabled 必须为布尔值"
+        for req_s in ("root", "worker", "launcher", "state", "claim", "halt"):
+            if not isinstance(mr.get(req_s), str) or not mr[req_s].strip():
+                return raw_ver, f"契约 v{raw_ver} 的 mogb_race.{req_s} 无效"
+        roles = mr.get("roles")
+        if not isinstance(roles, list) or not roles or not all(isinstance(x, str) and x.strip() for x in roles):
+            return raw_ver, f"契约 v{raw_ver} 的 mogb_race.roles 必须为非空字符串列表"
+        if "unique_runs" in mr and (isinstance(mr["unique_runs"], bool) or not isinstance(mr["unique_runs"], int) or mr["unique_runs"] <= 0):
+            return raw_ver, f"契约 v{raw_ver} 的 mogb_race.unique_runs 必须为正整数"
+        if "legacy_launchers_enabled" in mr and not isinstance(mr["legacy_launchers_enabled"], bool):
+            return raw_ver, f"契约 v{raw_ver} 的 mogb_race.legacy_launchers_enabled 必须为布尔值"
+
     lp = data.get("log_patterns")
     if lp is not None:
         if not isinstance(lp, dict):
-            return raw_ver, "契约 v2 的 log_patterns 必须为对象"
+            return raw_ver, f"契约 v{raw_ver} 的 log_patterns 必须为对象"
         for k, pat in lp.items():
             if not isinstance(pat, str):
-                return raw_ver, f"契约 v2 的 log_patterns[{k}] 必须为字符串"
+                return raw_ver, f"契约 v{raw_ver} 的 log_patterns[{k}] 必须为字符串"
             try:
                 re.compile(pat)
             except re.error as e:
-                return raw_ver, f"契约 v2 的 log_patterns[{k}] 正则无效：{e}"
+                return raw_ver, f"契约 v{raw_ver} 的 log_patterns[{k}] 正则无效：{e}"
     return raw_ver, None
 
 
@@ -205,22 +224,53 @@ class SyncState:
         rt = self.contract.get("runtime") if isinstance(self.contract, dict) else None
         return rt if isinstance(rt, dict) else {}
 
+    def admission_cfg(self) -> dict:
+        ad = self.contract.get("admission") if isinstance(self.contract, dict) else None
+        return ad if isinstance(ad, dict) else {}
+
+    def is_unknown_schema_version(self) -> bool:
+        return bool(
+            isinstance(self.contract_schema_version, int)
+            and self.contract_schema_version > SUPPORTED_CONTRACT_SCHEMA
+        )
+
     def shard_manifest_name(self) -> Optional[str]:
-        if self.contract_error or self.contract_schema_version != 2:
+        if (self.contract_error and not self.is_unknown_schema_version()) or not isinstance(self.contract_schema_version, int) or self.contract_schema_version < 2:
             return None
         sm = self.runtime_cfg().get("shard_manifest")
         return str(sm).strip() if isinstance(sm, str) and sm.strip() else None
 
     def full_queue_start_blocked_when_sharded(self) -> bool:
-        if self.contract_schema_version == 2 and not self.contract_error:
-            return bool(self.runtime_cfg().get("full_queue_start_blocked_when_sharded", True))
+        if isinstance(self.contract_schema_version, int) and self.contract_schema_version >= 2:
+            if self.is_unknown_schema_version():
+                return True
+            if not self.contract_error:
+                return bool(self.runtime_cfg().get("full_queue_start_blocked_when_sharded", True))
         return False
 
     def shard_launchers(self) -> dict[str, dict]:
-        if self.contract_error or self.contract_schema_version != 2:
+        if (self.contract_error and not self.is_unknown_schema_version()) or not isinstance(self.contract_schema_version, int) or self.contract_schema_version < 2:
             return {}
         sl = self.runtime_cfg().get("shard_launchers")
         return {str(k): dict(v) for k, v in sl.items() if isinstance(v, dict)} if isinstance(sl, dict) else {}
+
+    def mogb_race_cfg(self) -> dict:
+        """读取 monitor_contract.json 中的 runtime.mogb_race（唯一来源；未知高版本下也只读保留）。"""
+        if (self.contract_error and not self.is_unknown_schema_version()) or not isinstance(self.contract_schema_version, int) or self.contract_schema_version < 3:
+            return {}
+        mr = self.runtime_cfg().get("mogb_race")
+        return dict(mr) if isinstance(mr, dict) else {}
+
+    def mogb_race_enabled(self) -> bool:
+        return bool(self.mogb_race_cfg().get("enabled", False))
+
+    def legacy_launchers_enabled(self) -> bool:
+        if self.is_unknown_schema_version():
+            return False
+        mr = self.mogb_race_cfg()
+        if mr.get("enabled"):
+            return bool(mr.get("legacy_launchers_enabled", False))
+        return True
 
     def log_patterns(self) -> dict[str, str]:
         lp = self.contract.get("log_patterns") if isinstance(self.contract, dict) else None

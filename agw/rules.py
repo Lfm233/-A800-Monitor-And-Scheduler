@@ -172,8 +172,9 @@ class PeakStatus:
     shards_error: Optional[str] = None
     completed_records: dict = field(default_factory=dict)  # run_id -> 去重后有效回执元数据（含 completed_at / mtime / method）
 
-    def last_completed_run(self, allowed_ids: Optional[set[str] | frozenset[str]] = None) -> Optional[dict]:
-        """按共享盘去重后的有效完成回执，返回本卡/本分片最近完成的 run（排除冲突回执）。"""
+    def last_completed_run(self, allowed_ids: Optional[set[str] | frozenset[str]] = None,
+                           executor_gpu_uuid: Optional[str] = None) -> Optional[dict]:
+        """按共享盘去重后的有效完成回执，返回本卡/本分片最近完成的 run（排除冲突回执；可按实际执行卡 gpu_uuid 过滤）。"""
         if not self.readable or not self.completed_records:
             return None
         scope = self.wave_completed_ids if self.wave_total > 0 else self.completed_ids
@@ -183,6 +184,8 @@ class PeakStatus:
             if scope and jid not in scope:
                 continue
             if allowed_ids is not None and jid not in allowed_ids:
+                continue
+            if executor_gpu_uuid and rec.get("gpu_uuid") and rec.get("gpu_uuid") != executor_gpu_uuid:
                 continue
             ts = rec.get("completed_at")
             if ts is None:
@@ -194,9 +197,19 @@ class PeakStatus:
                 best_rec = {
                     "id": jid,
                     "method": rec.get("method"),
+                    "gpu_uuid": rec.get("gpu_uuid"),
                     "completed_at": float(ts) if isinstance(ts, (int, float)) else None,
                 }
         return best_rec
+
+    def mogb_completed_count(self) -> int:
+        """按唯一 run_id 统计已持久化完成的 MOGB 场次（来自共享盘去重回执）。"""
+        if not self.readable:
+            return 0
+        scope = self.wave_completed_ids if self.wave_total > 0 else self.completed_ids
+        if self.pending is not None:
+            return sum(1 for j in self.pending if j.method == "MOGB" and j.id in scope)
+        return sum(1 for jid in scope if str(jid).endswith("-MOGB"))
 
 
 def job_estimate_bytes(job: PendingJob, ps: Optional[PeakStatus], budget_bytes: Optional[int] = None) -> Optional[int]:

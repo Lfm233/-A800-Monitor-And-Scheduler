@@ -26,11 +26,12 @@
 - **宿主机 PID 归属修正**：解析 `/proc/<pid>/sched` 映射容器 PID → 宿主机 PID，准确归属本队列进程显存（`ours_used_mib`），并从 `python -c ... wave1_train.py --run-id <ID>` 提取在途 run ID 与 PID。
 - **独立三类时间戳**：显存采样（`vram_sampled_at`）、进程采样（`proc_sampled_at`）与共享盘完成回执（`receipt_read_at`）独立记录；任何采样过期或显存/护航证据不一致时统一标为 **`待复核`**。
 
-### 2. 双卡分片适配与契约 v2 治理（`agw/shards.py`、`agw/sync.py`、`agw/peaks.py`）
-- 支持 `monitor_contract.json` **v2**（兼容 v1、未知版本触发严重告警保护），直连只读本机 `wave1_queue.py` 热加载准入引擎，并监控本机与容器代码 SHA-256 哈希漂移。
-- 按共享盘 `queue_shards.json` 中的 **GPU UUID** 稳定匹配分片（不受物理卡枚举顺序影响），校验 `run_id` / `case` 覆盖与唯一性（例如分片 A 199 键、分片 B 45 键 ADB）。
-- **分片 A 交接状态机**：读取 `runtime.shard_launchers.A`（`run-training-shard-a.sh`、`wave1_shard_a.py`、`/tmp/ndos-shard-a-handoff.log`、`held_run_ids`），等待旧队列释放锁期间显示 **`等待交接`** 且不重复启动，仅在看到新 worker 进程后切换状态；跨分片 `runs/failed/` 失败严格隔离不污染其他分片。
-- **去重完成回执与冲突检测**：本波进度严格按「本波清单 ∩ 有效完成回执」计数；相同内容的备份回执去重计数，同 `run_id` 内容冲突单列严重告警并剔除出有效完成集合。
+### 2. 双卡分片与 MOGB 双卡竞跑适配（契约 v1–v5，`agw/mogb_race.py`、`agw/shards.py`、`agw/sync.py`、`agw/peaks.py`）
+- **`monitor_contract.json` 为唯一接口来源**：现支持 **v1–v5**（含 `runtime.mogb_race` revision-3/4、按设置估算显存、双卡并行不同 run、`backoff/` 与 `fallback/`）；遇到未知 `schema_version`（v6+）自动切入**只读显示并告警**，且**不停止本机取件**。
+- **完全以 worker 状态为准（无重复准入计算）**：MOGB 竞跑期间监控端不再自行计算准入、无任何写死门槛数值，直接展示 `status-{A,B}.json` 上报的状态、本场需求与原因；`claimed_rechecking_vram` 绝不显示为“训练运行中”；状态过期时展示上次更新时间并提示核实 PID/子进程，**严禁自动清锁**。
+- **竞跑期间双卡禁护航与旧入口封禁**：`mogb_race.enabled=true` 时 A/B 两卡均禁用显存护航并立即释放残留护航；`legacy_launchers_enabled=false` 时自动禁用旧启动器、自动释放实例（B 跑完 ADB 绝不释放）、换卡与新申请，识别并保留两卡 `race.py A/B`。
+- **串行本机安全收件与三态交付展示**：通过 `agw/mogb_race.py` 在 `sampler` 所属线程串行调用 `ops.mogb.receive_local.receive`（每 60 秒轮询，单卡断线自动切另一卡重试；提供 `python -m agw mogb-receive --preview -c config.yaml` 手工预览拉取验证）；容器绝不接触 GitHub 凭据，预览包与不足 45 场绝不触发上传；UI 与 `ops/status.json` 分开呈现 **训练完成 / 已取回 / 远端已确认**，兼容手工下载到同一 `inbox` 目录。
+- **去重完成回执与实际执行卡追踪**：递归去重 `managed-jobs/*/results/*/result.json`（按 `run_id` 唯一计数，MOGB 45 场 / 本波 244 场），记录实际执行 `gpu_uuid`，并保留分片 A 的 `held_run_ids`（`P3w1-oos-50-43-DA-ADB`）隔离。
 
 ### 3. 准入判定、四栏展示与状态导出（`agw/rules.py`、`agw/ops_sync.py`、`agw/ui.py`）
 - **完全保留训练端双准入规则**：预算 `B = min(total, free + 本队列实占, NDOS_GPU_BUDGET_FILE) ≥ 26 GiB (26,624 MiB)`，同时满足 `活动估值之和 + 新任务估值 ≤ B - 4 GiB` 与 `实时空闲 ≥ 新任务估值 + 4 GiB`。
@@ -64,11 +65,12 @@
 ```text
 .
 ├── agw/
-│   ├── cli.py           # 命令行入口（watch / apply / status / stop / sim / forget）
+│   ├── cli.py           # 命令行入口（watch / apply / status / stop / sim / forget / mogb-receive）
 │   ├── config.py        # YAML 配置模型（含 ShieldCfg.for_target 分片级覆写）
-│   ├── controller.py    # 主控状态机（采样、双卡评估、护航/观察管理、续跑、ops 同步）
+│   ├── controller.py    # 主控状态机（采样、双卡/竞跑评估、护航管理、续跑、60s 串行取件、ops 同步）
 │   ├── handoff.py       # 分片 A 连续交接时间线合并、三类根因判定与 Markdown 报告 CLI
 │   ├── models.py        # 核心数据结构（GpuReading / ContainerSample / Verdict / ActiveAttempt）
+│   ├── mogb_race.py     # MOGB 双卡竞跑只读状态采集、worker 直出展示、串行本机收件与三态交付检测
 │   ├── ops_sync.py      # ops/status.json 生成（schema v2）与 ops-status 独立分支推送器
 │   ├── peaks.py         # 共享盘去重完成回执扫描、冲突检测与最近完成 run 计算
 │   ├── pool.py          # 双卡共享盘任务池（O_EXCL 原子认领、心跳、失效回收）
@@ -89,6 +91,7 @@
 │   ├── test_acceptance.py        # 16 项核心准入、窗口、双槽蛙跳、护航复核与同步测试
 │   ├── test_dual_shard_v2.py     # 10 项双卡分片 v2、契约、交接与四项监控显示验收测试
 │   ├── test_handoff_timeline.py  # 3 项方案 B 0 显存观察与三类根因诊断测试
+│   ├── test_mogb_race_v4.py      # 7 项 MOGB 双卡竞跑 v4/v5、禁护航、未知版本取件与三态交付验收测试
 │   └── test_v2_pool_and_ops.py   # 8 项双卡任务池、限频治理与 ops-status 分支推送测试
 ├── tools/export_manifest.py      # 从 wave1_queue.py 导出 244 场清单
 ├── config.example.yaml           # NDOS E5 示例配置（复制为本地 config.yaml 使用）

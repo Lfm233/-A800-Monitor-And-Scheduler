@@ -112,23 +112,38 @@ def _make_fake_repo(tmp_path: Path, contract_obj: dict) -> Path:
     return repo
 
 
+def _v2_contract_fixture() -> dict:
+    """稳定的 v2 双卡分片契约测试固件（基于真实 monitor_contract.json 去掉 mogb_race 并回退 schema_version=2）。"""
+    doc = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    doc["schema_version"] = 2
+    if isinstance(doc.get("runtime"), dict):
+        doc["runtime"].pop("mogb_race", None)
+    return doc
+
+
 def test_contract_v1_v2_unknown_and_selective_alert_clear(tmp_path):
-    """验收 1：真实 v2 契约校验、v1 兼容、v3 未知版本保护，以及解除契约告警时保留其他严重告警。"""
-    assert SUPPORTED_CONTRACT_SCHEMA == 2
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    """验收 1：真实 v5 与 v2 契约校验、v1 兼容、v6 未知版本保护，以及解除契约告警时保留其他严重告警。"""
+    assert SUPPORTED_CONTRACT_SCHEMA == 5
+    real_v2 = _v2_contract_fixture()
     ver, err = validate_contract(real_v2)
     assert ver == 2 and err is None
+
+    # 真实仓库契约（当前已升至 v5 MOGB 竞跑 revision-4）
+    if REAL_CONTRACT_PATH.is_file():
+        real_disk = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+        d_ver, d_err = validate_contract(real_disk)
+        assert d_ver == 5 and d_err is None
 
     # v1 兼容
     v1_ver, v1_err = validate_contract({"schema_version": 1, "runtime": {"backup_marker": "READY"}})
     assert v1_ver == 1 and v1_err is None
 
-    # 未知版本 v3 保护
-    v3_ver, v3_err = validate_contract({"schema_version": 3, "runtime": {}})
-    assert v3_ver == 3 and v3_err is not None and "v3" in v3_err
+    # 未知版本 v6 保护
+    v6_ver, v6_err = validate_contract({"schema_version": 6, "runtime": {}})
+    assert v6_ver == 6 and v6_err is not None and "v6" in v6_err
 
-    # 控制器级验证：同时存在 v3 contract_drift 与 code_drift 时，切回有效 v2 仅解除 contract_drift，保留 code_drift 与 dispatch_halted=True
-    repo = _make_fake_repo(tmp_path, {"schema_version": 3, "runtime": {}})
+    # 控制器级验证：同时存在 v6 contract_drift 与 code_drift 时，切回有效 v2 仅解除 contract_drift，保留 code_drift 与 dispatch_halted=True
+    repo = _make_fake_repo(tmp_path, {"schema_version": 6, "runtime": {}})
     clk = FakeClock()
     cfg = Config(task="c_sel", state_dir=str(tmp_path / "state"), log_dir=str(tmp_path / "logs"))
     cfg.sync.enabled = True
@@ -173,7 +188,7 @@ def test_contract_v1_v2_unknown_and_selective_alert_clear(tmp_path):
     st_json = json.loads((tmp_path / "ops" / "status.json").read_text(encoding="utf-8"))
     assert st_json["status_schema_version"] == 2
     assert st_json["contract"]["contract_schema_version"] == 2
-    assert st_json["contract"]["supported_contract_schema"] == 2
+    assert st_json["contract"]["supported_contract_schema"] == 5
     ctrl.shutdown()
 
 
@@ -181,7 +196,7 @@ def test_shard_manifest_validation_coverage_uniqueness_and_methods():
     """验收 1 续：按 GPU UUID 匹配分片，校验 run_id 与 case 的完整覆盖（199 + 45 = 244）与唯一性。"""
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
     assert manifest is not None and len(manifest) == 244
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     launchers = real_v2["runtime"]["shard_launchers"]
 
     raw_ok = _build_real_shard_raw(manifest)
@@ -225,7 +240,7 @@ def test_snapshot_201455_card_order_swap_b_thresholds_no_dup_launch_and_a_draini
     B 17,363 MiB 等待 vs 30,032 MiB 达标、已有 worker 不重复启动、A 非 OOM 失败后收尾分开呈现。
     """
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed_322 = _snapshot_322_completed_jobs(manifest)
 
@@ -340,7 +355,7 @@ def test_snapshot_201455_card_order_swap_b_thresholds_no_dup_launch_and_a_draini
 def test_shard_launcher_existing_flag_missing_launcher_and_full_entry_blocked(tmp_path):
     """验收 3/5：分片存在时关闭全量入口；仅已恢复且空闲工作目录允许 --existing；缺失 launcher 与未映射分片仅监测不启动。"""
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     # 显式构造仅声明 B launcher（不含 A launcher）的契约副本，验证缺失 A launcher 时仅监测不启动
     v2_b_only = json.loads(json.dumps(real_v2))
     v2_b_only["runtime"]["shard_launchers"].pop("A", None)
@@ -528,7 +543,7 @@ def test_meta_py_syntax_python_c_run_id_host_pid_vram_and_draining_budget(tmp_pa
 
     # 3) 放入控制器对照分片清单、ops/status.json 与 UI 渲染
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed_322 = _snapshot_322_completed_jobs(manifest)
     repo = _make_fake_repo(tmp_path, real_v2)
@@ -588,7 +603,7 @@ def test_cross_shard_failure_does_not_bleed_to_b_and_held_run_ids_respected(tmp_
     from agw import smi
 
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed_322 = _snapshot_322_completed_jobs(manifest)
     repo = _make_fake_repo(tmp_path, real_v2)
@@ -649,7 +664,7 @@ def test_shard_a_handoff_waiting_for_lock_then_switches_when_new_worker_starts(t
     2) 旧队列退出并看到新 worker（wave1_shard_a.py）启动后 -> 立即切换出“等待交接”，转为正常“排队/等待显存”或“训练运行中”。
     """
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     assert real_v2["runtime"]["shard_launchers"]["A"]["worker_script_name"] == "wave1_shard_a.py"
     assert real_v2["runtime"]["shard_launchers"]["A"]["log_path"] == "/tmp/ndos-shard-a-handoff.log"
     shard_raw = _build_real_shard_raw(manifest)
@@ -758,7 +773,7 @@ def test_shard_a_5h_mogb_shield_isolated_from_b_and_releases_when_fit(tmp_path):
     # 3) 双卡实景：A 卡仅剩 MOGB 待跑(需 44342 MiB)，当前预计可用 35381 MiB，先锁住；
     #    同时 B 卡先后处于「达标待跑 ADB(winner)」与「正在运行 ADB(standing_running)」两种状态，A 卡护航不得被误停！
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed = _snapshot_322_completed_jobs(manifest)
     # 把分片 A 除 MOGB 外的其他任务标为已完成，确保队首与唯一待跑为 MOGB（估值约 40246 MiB + 4 GiB = 44342 MiB）
@@ -887,7 +902,7 @@ def test_display_and_status_export_four_requirements(tmp_path):
     from agw.rules import NdosProfile
 
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed = _snapshot_322_completed_jobs(manifest)
 

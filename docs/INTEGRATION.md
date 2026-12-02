@@ -8,7 +8,15 @@
 
 AGW 不会修改训练仓库任何代码或配置，仅以**只读方式**消费以下 4 类接口：
 
-### 1. `monitor_contract.json`（位于训练仓库根目录，当前支持 `schema_version: 2`）
+### 1. `monitor_contract.json`（位于训练仓库根目录，当前支持 `schema_version: 1..5`）
+- **唯一接口来源与版本保护**：AGW 原生支持 v1–v5（含 v3/v4/v5 的 `runtime.mogb_race`、`revision-3/4`、`concurrent_distinct_runs`、`backoff/`、`fallback/`）。若训练端升至未知版本（如 `v6+`），AGW 自动触发 `contract_drift` 告警并进入**只读显示**（禁用护航、旧发射、换卡、释放、新申请），但**不停止本机取件**。
+- **MOGB 双卡竞跑约定（`runtime.mogb_race.enabled == true`）**：
+  - 监控端**不再自行计算准入**，直接只读展示 `status-{A,B}.json`、`claims/<run_id>/owner.json`、`backoff/`、`fallback/` 与 `HALTED.json` 中的状态、本场需求与原因；
+  - `claimed_rechecking_vram` 显示「已认领，二次显存复核中」（绝不显示为“训练运行中”）；状态过期时显示上次更新时间并提示核实 PID/子进程，**严禁自动清锁**；
+  - 竞跑期间 **A/B 两卡均禁用显存护航**；`legacy_launchers_enabled: false` 时禁用旧入口、自动释放（B 跑完 ADB 绝不释放）、换卡与新申请；
+  - 串行本机取件每 60 秒在任一在线卡调用 `ops.mogb.receive_local.receive(sampler, req, preview=False)`（单卡断线自动切另一卡重试），手工预览拉取使用 `python -m agw mogb-receive --preview -c config.yaml`；容器绝不接触 GitHub 凭据，预览包与不足 45 场绝不触发上传。
+
+旧版 v2 分片契约示例（向下兼容）：
 ```json
 {
   "schema_version": 2,
@@ -74,7 +82,12 @@ Claude 直接读取以下两个文件即可掌握全部实况：
 ### 1. `ops/status.json`（`status_schema_version: 2`）
 关键顶层字段：
 - `status_schema_version`（状态文件格式版本）与 `contract.contract_schema_version`（训练端契约版本），两者独立区分；
-- `mode`: `"sharded"` 或 `"single_queue"`；
+- `mode`: `"mogb_race"`、`"sharded"` 或 `"single_queue"`；
+- `mogb_race`: 竞跑模式共享盘只读快照（`resource_revision`、`concurrent_distinct_runs`、`statuses`、`claims`、`backoffs`、`fallbacks`、`halted`、`failed_runs`、`monitor_csv`）；
+- `mogb_publication`: 分开呈现 MOGB 交付三态：
+  - **训练完成**：`trained_completed` / `trained_total` / `trained_status`
+  - **已取回**：`received_full`、`received_preview`、`manual_zips`、`received_full_ready`、`received_status`、`inbox_dir`
+  - **远端已确认**：`remote_confirmed`、`published_commit`（来自本机 `PUBLISHED` 文件）、`remote_status`
 - `wave_progress` / `wave_completed` / `wave_total` / `wave_remaining` / `e5_summary` / `by_method` / `by_shard`；
 - `scanned_receipts_total` / `duplicate_receipt_count` / `receipt_conflicts` / `receipt_read_at`；
 - `monitor_apply`: 包含 `enabled`、`dispatch_halted`、`new_apply_restricted`、`new_apply_status`（如 `新申请受限（个人CPU配额已满...）`）、`critical_alerts`；

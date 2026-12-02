@@ -25,6 +25,7 @@ from tests.test_dual_shard_v2 import (
     _build_real_shard_raw,
     _make_fake_repo,
     _snapshot_322_completed_jobs,
+    _v2_contract_fixture,
 )
 
 
@@ -188,7 +189,7 @@ def test_controller_shard_a_observer_lifecycle_no_grab_when_fit_and_timeline_exp
     5) 容器采集的时间线同步落盘到 ops/handoff_timeline.json、ops/status.json 并在终端 UI 中渲染。
     """
     manifest = load_manifest(str(REAL_MANIFEST_PATH))
-    real_v2 = json.loads(REAL_CONTRACT_PATH.read_text(encoding="utf-8"))
+    real_v2 = _v2_contract_fixture()
     shard_raw = _build_real_shard_raw(manifest)
     completed = _snapshot_322_completed_jobs(manifest)
     completed["P3w1-banking-75-40-MOGB"]["peak"] = 36696000000  # -> 估值 40246 MiB, 需 44342 MiB
