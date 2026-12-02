@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T21:35:38+00:00",
-  "receipt_read_at": "2026-12-02T21:35:38+00:00",
+  "updated_at": "2026-12-02T22:05:41+00:00",
+  "receipt_read_at": "2026-12-02T22:05:41+00:00",
   "dispatch_halted": true,
   "monitor_apply": {
     "enabled": true,
@@ -24,24 +24,24 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 7949,
-      "free_mib": 7949,
+      "raw_free_mib": 6153,
+      "free_mib": 6153,
       "shield_mib": 0,
-      "projected_free_mib": 7949,
+      "projected_free_mib": 6153,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 7949,
-      "budget_floor_mib": 26624,
+      "budget_mib": 6153,
+      "budget_floor_mib": null,
       "budget_limit_gib": null,
-      "job_need_mib": null,
-      "need_mib": null,
+      "job_need_mib": 28481,
+      "need_mib": 28481,
       "verdict_ok": false,
       "launchable": false,
       "shield_pending_release": false,
       "review_required": false,
-      "display_status": "扫描候选中",
-      "verdict_reason": "扫描候选中（实测空闲 7,949 MiB，本场需求待 worker 报告，worker 预算 B = 7,949 MiB）",
-      "wait_reason": "扫描候选中（实测空闲 7,949 MiB，本场需求待 worker 报告，worker 预算 B = 7,949 MiB）",
+      "display_status": "等待显存",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 6,153 MiB，本场需 28,481 MiB（worker 预算 B = 6,153 MiB，worker 报空闲 6,153 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 6,153 MiB，本场需 28,481 MiB（worker 预算 B = 6,153 MiB，worker 报空闲 6,153 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-banking-50-42-MOGB",
         "method": "MOGB",
@@ -49,12 +49,19 @@
         "completed_at": "2026-12-02T21:01:19+00:00"
       },
       "last_completed_run_id": "P3w1-banking-50-42-MOGB",
-      "next_candidate_run": null,
-      "next_candidate_run_id": null,
-      "suggested_job_id": null,
+      "next_candidate_run": {
+        "id": "P3w1-oos-50-42-MOGB",
+        "method": "MOGB",
+        "estimate_mib": 24385,
+        "job_need_mib": 28481,
+        "need_mib": 28481,
+        "gate": "MOGB（P3w1-oos-50-42-MOGB｜已测设置·无26GiB下限）：估值 24,385 MiB (23.8 GiB) + 4 GiB 余量"
+      },
+      "next_candidate_run_id": "P3w1-oos-50-42-MOGB",
+      "suggested_job_id": "P3w1-oos-50-42-MOGB",
       "suggested_method": "MOGB",
-      "suggested_estimate_mib": null,
-      "suggested_gate": "MOGB 双卡竞跑",
+      "suggested_estimate_mib": 24385,
+      "suggested_gate": "MOGB（P3w1-oos-50-42-MOGB｜已测设置·无26GiB下限）：估值 24,385 MiB (23.8 GiB) + 4 GiB 余量",
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
@@ -72,373 +79,37 @@
       "handoff_waiting": false,
       "expected_worker_script": "wave1_shard_a.py",
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-amend4-A.log",
-      "container_state": "扫描候选中",
+      "container_state": "队列存活，当前无训练，等显存",
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T21:35:35+00:00",
-      "vram_sampled_at": "2026-12-02T21:35:35+00:00",
-      "proc_sampled_at": "2026-12-02T21:35:35+00:00",
-      "receipt_read_at": "2026-12-02T21:35:38+00:00",
+      "sampled_at": "2026-12-02T22:05:39+00:00",
+      "vram_sampled_at": "2026-12-02T22:05:39+00:00",
+      "proc_sampled_at": "2026-12-02T22:05:39+00:00",
+      "receipt_read_at": "2026-12-02T22:05:41+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
-        "worker_state": "scanning",
-        "worker_state_zh": "扫描候选中",
-        "worker_run_id": null,
+        "worker_state": "waiting_for_vram",
+        "worker_state_zh": "等待显存",
+        "worker_run_id": "P3w1-oos-50-42-MOGB",
         "worker_pid": 11048,
         "worker_host": "7joik9d6d7b2d-0",
-        "worker_updated_at": "2026-12-02T21:47:12.770040+00:00",
+        "worker_updated_at": "2026-12-02T22:17:14.655491+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -694.1,
-        "worker_estimate_bytes": null,
-        "worker_estimate_mib": null,
-        "worker_need_mib": null,
-        "worker_free_mib": 7949,
-        "worker_budget_mib": 7949,
-        "setting_key": null,
-        "measured_setting": null,
-        "is_large_setting": false,
-        "budget_floor_mib": 26624,
-        "same_source_fits": null,
-        "resource_rules_loaded": true,
-        "claims": {
-          "P3w1-banking-25-41-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T05:08:56.398953+00:00",
-            "estimate_bytes": 15881207808
-          },
-          "P3w1-banking-25-42-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T07:21:25.170739+00:00",
-            "estimate_bytes": 15881207808
-          },
-          "P3w1-banking-25-43-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T07:32:07.435155+00:00",
-            "estimate_bytes": 15881207808
-          },
-          "P3w1-banking-25-44-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T08:14:59.054611+00:00",
-            "estimate_bytes": 15881207808
-          },
-          "P3w1-banking-50-40-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T13:19:41.504116+00:00",
-            "estimate_bytes": 28718818919
-          },
-          "P3w1-banking-50-41-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T06:38:17.717546+00:00",
-            "estimate_bytes": 28718818919
-          },
-          "P3w1-banking-50-42-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T20:41:12.021214+00:00",
-            "estimate_bytes": 28718818919
-          },
-          "P3w1-banking-50-43-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T20:57:45.928851+00:00",
-            "estimate_bytes": 28718818919
-          },
-          "P3w1-banking-50-44-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T06:18:34.775028+00:00",
-            "estimate_bytes": 29073452954
-          },
-          "P3w1-oos-25-40-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T05:18:21.430114+00:00",
-            "estimate_bytes": 24713656495
-          },
-          "P3w1-oos-25-41-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T05:36:32.643045+00:00",
-            "estimate_bytes": 13570775450
-          },
-          "P3w1-oos-25-42-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T06:28:34.327884+00:00",
-            "estimate_bytes": 13570775450
-          },
-          "P3w1-oos-25-43-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T07:45:10.326255+00:00",
-            "estimate_bytes": 13570775450
-          },
-          "P3w1-oos-25-44-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T08:02:07.433728+00:00",
-            "estimate_bytes": 13570775450
-          },
-          "P3w1-oos-50-40-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T21:21:50.125373+00:00",
-            "estimate_bytes": 40600723573
-          },
-          "P3w1-stackoverflow-25-40-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T06:00:14.081486+00:00",
-            "estimate_bytes": 19961834740
-          },
-          "P3w1-stackoverflow-25-41-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T06:07:47.329407+00:00",
-            "estimate_bytes": 15968029901
-          },
-          "P3w1-stackoverflow-25-42-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T06:58:41.301319+00:00",
-            "estimate_bytes": 15968029901
-          },
-          "P3w1-stackoverflow-25-43-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T06:59:15.294747+00:00",
-            "estimate_bytes": 15968029901
-          },
-          "P3w1-stackoverflow-25-44-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T07:17:29.959057+00:00",
-            "estimate_bytes": 16033146471
-          },
-          "P3w1-stackoverflow-50-40-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T16:24:41.952180+00:00",
-            "estimate_bytes": 37781166319
-          },
-          "P3w1-stackoverflow-50-41-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T19:46:39.888079+00:00",
-            "estimate_bytes": 30662669108
-          },
-          "P3w1-stackoverflow-50-42-MOGB": {
-            "role": "A",
-            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "pid": 11048,
-            "host": "7joik9d6d7b2d-0",
-            "at": "2026-12-02T20:13:44.479864+00:00",
-            "estimate_bytes": 30662669108
-          },
-          "P3w1-stackoverflow-50-43-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T20:15:04.334574+00:00",
-            "estimate_bytes": 30662669108
-          },
-          "P3w1-stackoverflow-50-44-MOGB": {
-            "role": "B",
-            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "pid": 49299,
-            "host": "2ltd2kq5slvji-0",
-            "at": "2026-12-02T20:35:17.549367+00:00",
-            "estimate_bytes": 30662669108
-          }
-        },
-        "active_backoffs": {},
-        "fallbacks": {},
-        "halted": null,
-        "recovery_cmd": "bash /stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/revision-4/run-mogb-race.sh A"
-      }
-    },
-    "B": {
-      "present": true,
-      "shard": "B",
-      "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-      "instances": [
-        "20261130193419"
-      ],
-      "raw_free_mib": 15146,
-      "free_mib": 15146,
-      "shield_mib": 0,
-      "projected_free_mib": 15146,
-      "total_mib": 81920,
-      "ours_used_mib": 21714,
-      "budget_mib": 36860,
-      "budget_floor_mib": 26624,
-      "budget_limit_gib": null,
-      "job_need_mib": 42816,
-      "need_mib": 42816,
-      "verdict_ok": false,
-      "launchable": false,
-      "shield_pending_release": false,
-      "review_required": false,
-      "display_status": "训练运行中",
-      "verdict_reason": "训练运行中：角色 B · P3w1-oos-50-40-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=114324；实测空闲 15,146 MiB，worker 预算 B = 36,860 MiB）",
-      "wait_reason": "训练运行中：角色 B · P3w1-oos-50-40-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=114324；实测空闲 15,146 MiB，worker 预算 B = 36,860 MiB）",
-      "last_completed_run": {
-        "id": "P3w1-banking-50-43-MOGB",
-        "method": "MOGB",
-        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-        "completed_at": "2026-12-02T21:19:19+00:00"
-      },
-      "last_completed_run_id": "P3w1-banking-50-43-MOGB",
-      "next_candidate_run": {
-        "id": "P3w1-oos-50-40-MOGB",
-        "method": "MOGB",
-        "estimate_mib": 38720,
-        "job_need_mib": 42816,
-        "need_mib": 42816,
-        "gate": "MOGB（P3w1-oos-50-40-MOGB｜未测设置首场·需预算≥26GiB）：估值 38,720 MiB (37.8 GiB) + 4 GiB 余量"
-      },
-      "next_candidate_run_id": "P3w1-oos-50-40-MOGB",
-      "suggested_job_id": "P3w1-oos-50-40-MOGB",
-      "suggested_method": "MOGB",
-      "suggested_estimate_mib": 38720,
-      "suggested_gate": "MOGB（P3w1-oos-50-40-MOGB｜未测设置首场·需预算≥26GiB）：估值 38,720 MiB (37.8 GiB) + 4 GiB 余量",
-      "running_methods": [
-        "MOGB"
-      ],
-      "in_flight_jobs": [
-        {
-          "id": "P3w1-oos-50-40-MOGB",
-          "method": "MOGB",
-          "pid": 114324,
-          "pilot": false,
-          "estimate_bytes": 40600723573,
-          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "shard": "A",
-          "in_shard": false,
-          "case": [
-            "oos",
-            50,
-            40,
-            "MOGB"
-          ]
-        }
-      ],
-      "current_training_runs": [
-        {
-          "id": "P3w1-oos-50-40-MOGB",
-          "method": "MOGB",
-          "pid": 114324,
-          "pilot": false,
-          "estimate_bytes": 40600723573,
-          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "shard": "A",
-          "in_shard": false,
-          "case": [
-            "oos",
-            50,
-            40,
-            "MOGB"
-          ]
-        }
-      ],
-      "held_run_ids": [],
-      "worker_kind": "mogb_race",
-      "worker_id": "B",
-      "worker_alive": true,
-      "train_active": true,
-      "train_pids": [
-        114324
-      ],
-      "dispatch_paused": false,
-      "dispatch_pause_reason": null,
-      "new_worker_alive": false,
-      "handoff_waiting": false,
-      "expected_worker_script": null,
-      "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-amend4-B.log",
-      "container_state": "训练运行中（角色 B · P3w1-oos-50-40-MOGB）",
-      "queue_dispatching": true,
-      "queue_halt_reason": null,
-      "launcher_configured": true,
-      "sampled_at": "2026-12-02T21:35:35+00:00",
-      "vram_sampled_at": "2026-12-02T21:35:35+00:00",
-      "proc_sampled_at": "2026-12-02T21:35:35+00:00",
-      "receipt_read_at": "2026-12-02T21:35:38+00:00",
-      "mogb_race": {
-        "mode": "mogb_race",
-        "role": "B",
-        "worker_state": "training",
-        "worker_state_zh": "训练运行中",
-        "worker_run_id": "P3w1-oos-50-40-MOGB",
-        "worker_pid": 49299,
-        "worker_host": "2ltd2kq5slvji-0",
-        "worker_updated_at": "2026-12-02T21:47:10.932753+00:00",
-        "worker_stale": false,
-        "worker_stale_age_s": -692.2,
-        "worker_estimate_bytes": 40600723573,
-        "worker_estimate_mib": 38720,
-        "worker_need_mib": 42816,
-        "worker_free_mib": 15146,
-        "worker_budget_mib": 36860,
+        "worker_stale_age_s": -693.4,
+        "worker_estimate_bytes": 25569106330,
+        "worker_estimate_mib": 24385,
+        "worker_need_mib": 28481,
+        "worker_free_mib": 6153,
+        "worker_budget_mib": 6153,
         "setting_key": [
           "oos",
           50
         ],
-        "measured_setting": false,
+        "measured_setting": true,
         "is_large_setting": true,
-        "budget_floor_mib": 26624,
+        "budget_floor_mib": null,
         "same_source_fits": false,
         "resource_rules_loaded": true,
         "claims": {
@@ -562,6 +233,361 @@
             "at": "2026-12-02T21:21:50.125373+00:00",
             "estimate_bytes": 40600723573
           },
+          "P3w1-oos-50-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T21:58:09.039807+00:00",
+            "estimate_bytes": 25569106330
+          },
+          "P3w1-stackoverflow-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T06:00:14.081486+00:00",
+            "estimate_bytes": 19961834740
+          },
+          "P3w1-stackoverflow-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T06:07:47.329407+00:00",
+            "estimate_bytes": 15968029901
+          },
+          "P3w1-stackoverflow-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T06:58:41.301319+00:00",
+            "estimate_bytes": 15968029901
+          },
+          "P3w1-stackoverflow-25-43-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T06:59:15.294747+00:00",
+            "estimate_bytes": 15968029901
+          },
+          "P3w1-stackoverflow-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T07:17:29.959057+00:00",
+            "estimate_bytes": 16033146471
+          },
+          "P3w1-stackoverflow-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T16:24:41.952180+00:00",
+            "estimate_bytes": 37781166319
+          },
+          "P3w1-stackoverflow-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T19:46:39.888079+00:00",
+            "estimate_bytes": 30662669108
+          },
+          "P3w1-stackoverflow-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T20:13:44.479864+00:00",
+            "estimate_bytes": 30662669108
+          },
+          "P3w1-stackoverflow-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T20:15:04.334574+00:00",
+            "estimate_bytes": 30662669108
+          },
+          "P3w1-stackoverflow-50-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T20:35:17.549367+00:00",
+            "estimate_bytes": 30662669108
+          }
+        },
+        "active_backoffs": {},
+        "fallbacks": {},
+        "halted": null,
+        "recovery_cmd": "bash /stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/revision-4/run-mogb-race.sh A"
+      }
+    },
+    "B": {
+      "present": true,
+      "shard": "B",
+      "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+      "instances": [
+        "20261130193419"
+      ],
+      "raw_free_mib": 9786,
+      "free_mib": 9786,
+      "shield_mib": 0,
+      "projected_free_mib": 9786,
+      "total_mib": 81920,
+      "ours_used_mib": 21736,
+      "budget_mib": 31522,
+      "budget_floor_mib": null,
+      "budget_limit_gib": null,
+      "job_need_mib": 28481,
+      "need_mib": 28481,
+      "verdict_ok": false,
+      "launchable": false,
+      "shield_pending_release": false,
+      "review_required": false,
+      "display_status": "训练运行中",
+      "verdict_reason": "训练运行中：角色 B · P3w1-oos-50-41-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=6849；实测空闲 9,786 MiB，worker 预算 B = 31,522 MiB）",
+      "wait_reason": "训练运行中：角色 B · P3w1-oos-50-41-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=6849；实测空闲 9,786 MiB，worker 预算 B = 31,522 MiB）",
+      "last_completed_run": {
+        "id": "P3w1-oos-50-40-MOGB",
+        "method": "MOGB",
+        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+        "completed_at": "2026-12-02T21:58:08+00:00"
+      },
+      "last_completed_run_id": "P3w1-oos-50-40-MOGB",
+      "next_candidate_run": {
+        "id": "P3w1-oos-50-41-MOGB",
+        "method": "MOGB",
+        "estimate_mib": 24385,
+        "job_need_mib": 28481,
+        "need_mib": 28481,
+        "gate": "MOGB（P3w1-oos-50-41-MOGB｜已测设置·无26GiB下限）：估值 24,385 MiB (23.8 GiB) + 4 GiB 余量"
+      },
+      "next_candidate_run_id": "P3w1-oos-50-41-MOGB",
+      "suggested_job_id": "P3w1-oos-50-41-MOGB",
+      "suggested_method": "MOGB",
+      "suggested_estimate_mib": 24385,
+      "suggested_gate": "MOGB（P3w1-oos-50-41-MOGB｜已测设置·无26GiB下限）：估值 24,385 MiB (23.8 GiB) + 4 GiB 余量",
+      "running_methods": [
+        "MOGB"
+      ],
+      "in_flight_jobs": [
+        {
+          "id": "P3w1-oos-50-41-MOGB",
+          "method": "MOGB",
+          "pid": 6849,
+          "pilot": false,
+          "estimate_bytes": 25569106330,
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "shard": "A",
+          "in_shard": false,
+          "case": [
+            "oos",
+            50,
+            41,
+            "MOGB"
+          ]
+        }
+      ],
+      "current_training_runs": [
+        {
+          "id": "P3w1-oos-50-41-MOGB",
+          "method": "MOGB",
+          "pid": 6849,
+          "pilot": false,
+          "estimate_bytes": 25569106330,
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "shard": "A",
+          "in_shard": false,
+          "case": [
+            "oos",
+            50,
+            41,
+            "MOGB"
+          ]
+        }
+      ],
+      "held_run_ids": [],
+      "worker_kind": "mogb_race",
+      "worker_id": "B",
+      "worker_alive": true,
+      "train_active": true,
+      "train_pids": [
+        6849
+      ],
+      "dispatch_paused": false,
+      "dispatch_pause_reason": null,
+      "new_worker_alive": false,
+      "handoff_waiting": false,
+      "expected_worker_script": null,
+      "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-amend4-B.log",
+      "container_state": "训练运行中（角色 B · P3w1-oos-50-41-MOGB）",
+      "queue_dispatching": true,
+      "queue_halt_reason": null,
+      "launcher_configured": true,
+      "sampled_at": "2026-12-02T22:05:39+00:00",
+      "vram_sampled_at": "2026-12-02T22:05:39+00:00",
+      "proc_sampled_at": "2026-12-02T22:05:39+00:00",
+      "receipt_read_at": "2026-12-02T22:05:41+00:00",
+      "mogb_race": {
+        "mode": "mogb_race",
+        "role": "B",
+        "worker_state": "training",
+        "worker_state_zh": "训练运行中",
+        "worker_run_id": "P3w1-oos-50-41-MOGB",
+        "worker_pid": 49299,
+        "worker_host": "2ltd2kq5slvji-0",
+        "worker_updated_at": "2026-12-02T22:17:13.867822+00:00",
+        "worker_stale": false,
+        "worker_stale_age_s": -692.6,
+        "worker_estimate_bytes": 25569106330,
+        "worker_estimate_mib": 24385,
+        "worker_need_mib": 28481,
+        "worker_free_mib": 9786,
+        "worker_budget_mib": 31522,
+        "setting_key": [
+          "oos",
+          50
+        ],
+        "measured_setting": true,
+        "is_large_setting": true,
+        "budget_floor_mib": null,
+        "same_source_fits": false,
+        "resource_rules_loaded": true,
+        "claims": {
+          "P3w1-banking-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T05:08:56.398953+00:00",
+            "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-25-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T07:21:25.170739+00:00",
+            "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T07:32:07.435155+00:00",
+            "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T08:14:59.054611+00:00",
+            "estimate_bytes": 15881207808
+          },
+          "P3w1-banking-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T13:19:41.504116+00:00",
+            "estimate_bytes": 28718818919
+          },
+          "P3w1-banking-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T06:38:17.717546+00:00",
+            "estimate_bytes": 28718818919
+          },
+          "P3w1-banking-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T20:41:12.021214+00:00",
+            "estimate_bytes": 28718818919
+          },
+          "P3w1-banking-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T20:57:45.928851+00:00",
+            "estimate_bytes": 28718818919
+          },
+          "P3w1-banking-50-44-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "host": "7joik9d6d7b2d-0",
+            "at": "2026-12-02T06:18:34.775028+00:00",
+            "estimate_bytes": 29073452954
+          },
+          "P3w1-oos-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T05:18:21.430114+00:00",
+            "estimate_bytes": 24713656495
+          },
+          "P3w1-oos-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T05:36:32.643045+00:00",
+            "estimate_bytes": 13570775450
+          },
+          "P3w1-oos-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T06:28:34.327884+00:00",
+            "estimate_bytes": 13570775450
+          },
+          "P3w1-oos-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T07:45:10.326255+00:00",
+            "estimate_bytes": 13570775450
+          },
+          "P3w1-oos-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T08:02:07.433728+00:00",
+            "estimate_bytes": 13570775450
+          },
+          "P3w1-oos-50-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T21:21:50.125373+00:00",
+            "estimate_bytes": 40600723573
+          },
+          "P3w1-oos-50-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-02T21:58:09.039807+00:00",
+            "estimate_bytes": 25569106330
+          },
           "P3w1-stackoverflow-25-40-MOGB": {
             "role": "B",
             "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
@@ -671,8 +697,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T21:35:35+00:00",
-      "proc_sampled_at": "2026-12-02T21:35:35+00:00"
+      "vram_sampled_at": "2026-12-02T22:05:39+00:00",
+      "proc_sampled_at": "2026-12-02T22:05:39+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -687,25 +713,25 @@
       "handoff_waiting": false,
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-amend4-B.log",
       "train_pids": [
-        114324
+        6849
       ],
       "running_methods": [
         "MOGB"
       ],
       "in_flight_jobs": [
         {
-          "id": "P3w1-oos-50-40-MOGB",
+          "id": "P3w1-oos-50-41-MOGB",
           "method": "MOGB",
-          "pid": 114324,
+          "pid": 6849,
           "pilot": false,
-          "estimate_bytes": 40600723573,
+          "estimate_bytes": 25569106330,
           "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
           "shard": "A",
           "in_shard": false,
           "case": [
             "oos",
             50,
-            40,
+            41,
             "MOGB"
           ]
         }
@@ -715,8 +741,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T21:35:35+00:00",
-      "proc_sampled_at": "2026-12-02T21:35:35+00:00"
+      "vram_sampled_at": "2026-12-02T22:05:39+00:00",
+      "proc_sampled_at": "2026-12-02T22:05:39+00:00"
     }
   },
   "resume": {
@@ -732,7 +758,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T21:35:37+00:00",
+    "read_at": "2026-12-02T22:05:39+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -752,14 +778,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T21:47:12.770040+00:00",
-        "state": "scanning",
-        "run_id": null,
-        "completed": 26,
-        "free_mib": 7949,
-        "budget_bytes": 8335130624,
-        "estimate_bytes": null,
-        "_mtime": 1796248032.771456
+        "updated_at": "2026-12-02T22:17:14.655491+00:00",
+        "state": "waiting_for_vram",
+        "run_id": "P3w1-oos-50-42-MOGB",
+        "completed": 27,
+        "free_mib": 6153,
+        "budget_bytes": 6451888128,
+        "estimate_bytes": 25569106330,
+        "_mtime": 1796249834.6791246
       },
       "B": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -778,14 +804,14 @@
           "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
-        "updated_at": "2026-12-02T21:47:10.932753+00:00",
+        "updated_at": "2026-12-02T22:17:13.867822+00:00",
         "state": "training",
-        "run_id": "P3w1-oos-50-40-MOGB",
-        "completed": 26,
-        "free_mib": 15146,
-        "budget_bytes": 38650511360,
-        "estimate_bytes": 40600723573,
-        "_mtime": 1796248030.9384623
+        "run_id": "P3w1-oos-50-41-MOGB",
+        "completed": 27,
+        "free_mib": 9786,
+        "budget_bytes": 33053212672,
+        "estimate_bytes": 25569106330,
+        "_mtime": 1796249833.8771274
       }
     },
     "claims": {
@@ -1118,6 +1144,28 @@
         "at": "2026-12-02T21:21:50.125373+00:00",
         "estimate_bytes": 40600723573,
         "_mtime": 1796246510.134806
+      },
+      "P3w1-oos-50-41-MOGB": {
+        "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
+        "resource_revision": 4,
+        "role": "B",
+        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+        "host": "2ltd2kq5slvji-0",
+        "pid": 49299,
+        "commit": "8ad8f8c0672484b942f31d3261a99e558b1d4b74",
+        "config_sha256": "62457b162bbb977ccae3645c9162b2b9bbab8a58dd3e07019818d74d03018725",
+        "scheduler_sha256": "adac5a339c3bdb3011ff268563062cf6108747139cda610378dedf6b5652cbcf",
+        "resource_sha256": "53cd2d9260b91db3f20ccc726fffae89a91a868369971a23bc4c422c6ae8363c",
+        "probe_sha256": "8a3a3175e0e22e9f4637e8f4cf8a2c729729c73102e1c408f0003cdd895ad153",
+        "legacy_weights": {
+          "bert_config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+          "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
+          "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        },
+        "run_id": "P3w1-oos-50-41-MOGB",
+        "at": "2026-12-02T21:58:09.039807+00:00",
+        "estimate_bytes": 25569106330,
+        "_mtime": 1796248689.0671499
       },
       "P3w1-stackoverflow-25-40-MOGB": {
         "deployment_commit": "2b221c0a69eee2fe78c9670ace6270d0d3ee38c5",
@@ -1565,16 +1613,16 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-02T21:46:24.271880+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,7949,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 14660, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 94652, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 109583, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": nu",
-      "B": "2026-12-02T21:46:52.051180+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,15146,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 12140, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2510, \"\"ours\"\": false, \"\"group\"\": nu"
+      "A": "2026-12-02T22:16:22.967832+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,6153,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 16798, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 94652, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 109583, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": nu",
+      "B": "2026-12-02T22:16:41.599938+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,9786,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 18838, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2510, \"\"ours\"\": false, \"\"group\"\": nul"
     },
     "error": null
   },
   "mogb_publication": {
     "inbox_dir": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox",
-    "trained_completed": 26,
+    "trained_completed": 27,
     "trained_total": 45,
-    "trained_status": "26/45",
+    "trained_status": "27/45",
     "received_full": null,
     "received_preview": null,
     "manual_zips": [],
@@ -1586,7 +1634,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796247285.8866587,
+      "at": 1796249105.602952,
       "preview": false
     }
   },
@@ -1631,10 +1679,10 @@
     "episodes": []
   },
   "wave_total": 244,
-  "wave_completed": 224,
-  "wave_remaining": 20,
-  "wave_progress": "224/244",
-  "completed_total": 224,
+  "wave_completed": 225,
+  "wave_remaining": 19,
+  "wave_progress": "225/244",
+  "completed_total": 225,
   "completed_run_keys": [
     "P2-fix-banking-25-41-SLMM",
     "P2-fix-banking-25-44-SLMM",
@@ -1753,6 +1801,7 @@
     "P3w1-oos-25-44-SLMM-plus-nearest",
     "P3w1-oos-50-40-ADB",
     "P3w1-oos-50-40-DA-ADB",
+    "P3w1-oos-50-40-MOGB",
     "P3w1-oos-50-40-NDOS-farthest",
     "P3w1-oos-50-40-SLMM-plus-nearest",
     "P3w1-oos-50-41-ADB",
@@ -1861,14 +1910,14 @@
     "P3w1-stackoverflow-75-44-NDOS-farthest",
     "P3w1-stackoverflow-75-44-SLMM-plus-nearest"
   ],
-  "remaining_total": 20,
-  "scanned_receipts_total": 420,
-  "duplicate_receipt_count": 511,
+  "remaining_total": 19,
+  "scanned_receipts_total": 421,
+  "duplicate_receipt_count": 512,
   "receipt_conflicts": [],
   "e5_summary": {
     "ADB": 45,
     "DA-ADB": 44,
-    "MOGB": 26
+    "MOGB": 27
   },
   "by_method": {
     "SLMM": {
@@ -1887,8 +1936,8 @@
       "avg_duration_s": null
     },
     "MOGB": {
-      "completed": 26,
-      "remaining": 19,
+      "completed": 27,
+      "remaining": 18,
       "avg_duration_s": null
     },
     "NDOS": {
@@ -1931,8 +1980,8 @@
         "reference"
       ],
       "total": 199,
-      "completed": 179,
-      "remaining": 20,
+      "completed": 180,
+      "remaining": 19,
       "launcher_configured": true
     },
     "B": {
@@ -1973,7 +2022,7 @@
       "severity": "critical",
       "code": "code_drift",
       "message": "本机代码与容器版本不一致：20261130193419/wave1_queue.py（本机 4de4c395 ≠ 容器 6132fc58）（若 Codex 刚修了代码，请同步更新集群备份/容器工作区）",
-      "at": "2026-12-02T21:35:39+00:00"
+      "at": "2026-12-02T22:05:43+00:00"
     }
   ]
 }
