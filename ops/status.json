@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T22:35:45+00:00",
-  "receipt_read_at": "2026-12-02T22:35:45+00:00",
+  "updated_at": "2026-12-02T23:05:47+00:00",
+  "receipt_read_at": "2026-12-02T23:05:47+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,10 +22,10 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 7197,
-      "free_mib": 7197,
+      "raw_free_mib": 7601,
+      "free_mib": 7601,
       "shield_mib": 0,
-      "projected_free_mib": 7197,
+      "projected_free_mib": 7601,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 7197,
@@ -74,10 +74,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T22:35:44+00:00",
-      "vram_sampled_at": "2026-12-02T22:35:44+00:00",
-      "proc_sampled_at": "2026-12-02T22:35:44+00:00",
-      "receipt_read_at": "2026-12-02T22:35:45+00:00",
+      "sampled_at": "2026-12-02T23:05:44+00:00",
+      "vram_sampled_at": "2026-12-02T23:05:44+00:00",
+      "proc_sampled_at": "2026-12-02T23:05:44+00:00",
+      "receipt_read_at": "2026-12-02T23:05:47+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -87,8 +87,8 @@
         "worker_pid": 11048,
         "worker_host": "7joik9d6d7b2d-0",
         "worker_updated_at": "2026-12-02T22:47:10.580621+00:00",
-        "worker_stale": false,
-        "worker_stale_age_s": -685.1,
+        "worker_stale": true,
+        "worker_stale_age_s": 1117.4,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -359,10 +359,10 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 31330,
-      "free_mib": 31330,
+      "raw_free_mib": 4501,
+      "free_mib": 4501,
       "shield_mib": 0,
-      "projected_free_mib": 31330,
+      "projected_free_mib": 4501,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 31802,
@@ -416,10 +416,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T22:35:43+00:00",
-      "vram_sampled_at": "2026-12-02T22:35:43+00:00",
-      "proc_sampled_at": "2026-12-02T22:35:43+00:00",
-      "receipt_read_at": "2026-12-02T22:35:45+00:00",
+      "sampled_at": "2026-12-02T23:05:43+00:00",
+      "vram_sampled_at": "2026-12-02T23:05:43+00:00",
+      "proc_sampled_at": "2026-12-02T23:05:43+00:00",
+      "receipt_read_at": "2026-12-02T23:05:47+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -429,8 +429,8 @@
         "worker_pid": 49299,
         "worker_host": "2ltd2kq5slvji-0",
         "worker_updated_at": "2026-12-02T22:47:09.922552+00:00",
-        "worker_stale": false,
-        "worker_stale_age_s": -684.4,
+        "worker_stale": true,
+        "worker_stale_age_s": 1118.1,
         "worker_estimate_bytes": 25595635303,
         "worker_estimate_mib": 24410,
         "worker_need_mib": 28506,
@@ -719,8 +719,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T22:35:44+00:00",
-      "proc_sampled_at": "2026-12-02T22:35:44+00:00"
+      "vram_sampled_at": "2026-12-02T23:05:44+00:00",
+      "proc_sampled_at": "2026-12-02T23:05:44+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -742,13 +742,13 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T22:35:43+00:00",
-      "proc_sampled_at": "2026-12-02T22:35:43+00:00"
+      "vram_sampled_at": "2026-12-02T23:05:43+00:00",
+      "proc_sampled_at": "2026-12-02T23:05:43+00:00"
     }
   },
   "resume": {
-    "phase": "训练已开始",
-    "detail": "检测到常驻实例训练子进程正在运行",
+    "phase": "队列已退出",
+    "detail": "入口脚本与队列进程均已不在运行，请查看日志：容器内日志",
     "instance": "20261130193419",
     "completed_runs": []
   },
@@ -759,7 +759,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T22:35:43+00:00",
+    "read_at": "2026-12-02T23:05:46+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -1699,7 +1699,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796250922.5185966,
+      "at": 1796252741.7352273,
       "preview": false
     }
   },
@@ -2062,7 +2062,7 @@
       "launcher_configured": true
     }
   },
-  "effective_concurrency_6h": 1.0,
+  "effective_concurrency_6h": 0.0,
   "eta_s": null,
   "swaps_1h": 0,
   "swaps_24h": 0,
