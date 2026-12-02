@@ -1779,6 +1779,7 @@ class Controller:
                     f"实例 {p.name} / UUID {rep['gpu_uuid']} / 空闲 {rep['free_mib']} MiB / {rep['handoff_status']}",
                 )
                 self.next_ops_status = min(self.next_ops_status, now)
+                self.next_ops_push = min(self.next_ops_push, now)
 
     def _maybe_hunt_large_card(self, now: float, wid: Optional[str]):
         """修订 3：在平台使用低峰时段，按现有授权/配额/频率为 OOS 50%、OOS 75%、StackOverflow 75% 申请 1 张近乎空闲的 A800 80GB。

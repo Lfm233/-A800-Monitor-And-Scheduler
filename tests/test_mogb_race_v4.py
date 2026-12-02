@@ -1051,6 +1051,9 @@ def test_amend3_low_peak_large_card_hunt_dedup_quota_and_codex_handoff_report(tm
     assert rep["planning_range_gib"] == [47, 67]
     assert rep["large_remaining_total"] == 15
     assert rep["fits_large_count"] == 15
+    assert len(rep["fits_large_run_ids"]) == 15
+    assert "P3w1-oos-50-40-MOGB" in rep["fits_large_run_ids"]
+    assert len(rep["runnable_run_ids"]) >= 15
     assert rep["ready_for_codex_registration"] is True
     assert "待训练端登记及部署" in rep["handoff_status"]
 

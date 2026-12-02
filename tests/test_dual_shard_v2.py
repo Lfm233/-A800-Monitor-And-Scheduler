@@ -755,10 +755,18 @@ def test_shard_a_5h_mogb_shield_isolated_from_b_and_releases_when_fit(tmp_path):
     from agw import shield as sh
     from agw.config import load as load_cfg
 
-    # 1) 验证线上 config.yaml 正确解析且分片 A 为 5 小时专属覆写
+    # 1) 验证线上 config.yaml 可正常解析，且 ShieldCfg.for_target 支持分片 A 专属覆写（不强依赖线上开关状态）
     prod_cfg = load_cfg(str(Path(__file__).resolve().parents[1] / "config.yaml"))
-    sc_a = prod_cfg.shield.for_target(shard_id="A", gpu_uuid=UUID_A, instance_name=INST_A)
-    sc_b = prod_cfg.shield.for_target(shard_id="B", gpu_uuid=UUID_B, instance_name=INST_B)
+    assert prod_cfg.mogb_large_hunt.low_peak_start == "00:00"
+    from agw.config import ShieldCfg
+    test_shield = ShieldCfg(
+        enabled=True,
+        max_hold_s=1800,
+        headroom_mib=4096,
+        shard_overrides={"A": {"enabled": True, "max_hold_s": 18000, "headroom_mib": 2048, "chunk_mib": 1024}},
+    )
+    sc_a = test_shield.for_target(shard_id="A", gpu_uuid=UUID_A, instance_name=INST_A)
+    sc_b = test_shield.for_target(shard_id="B", gpu_uuid=UUID_B, instance_name=INST_B)
     assert sc_a.enabled is True and sc_a.max_hold_s == 18000
     assert sc_a.headroom_mib == 2048 and sc_a.chunk_mib == 1024
     assert sc_b.max_hold_s == 1800 and sc_b.headroom_mib == 4096

@@ -327,6 +327,27 @@ def verify_large_card_candidate(
     else:
         handoff_status = f"显存暂未满足大设置估值+4GiB余量（实测空闲 {free_mib} MiB，预算 {budget_mib} MiB）"
 
+    fits_all_ids: list[str] = [x["run_id"] for x in fits_runs]
+    seen_fit_ids = set(fits_all_ids)
+    for j in (getattr(peaks, "pending", None) or []):
+        if getattr(j, "method", None) != "MOGB" or j.id in seen_fit_ids:
+            continue
+        est_pair = ests.get(j.id)
+        if est_pair is None or free_mib is None or budget_mib is None:
+            continue
+        est_b, is_meas = est_pair
+        if same_source_fits(
+            est_b,
+            is_meas,
+            free_mib * MIB,
+            budget_mib * MIB,
+            unknown_floor_gib=unknown_floor_gib,
+            margin_gib=margin_gib,
+            rules_mod=rules_mod,
+        ):
+            fits_all_ids.append(j.id)
+            seen_fit_ids.add(j.id)
+
     return {
         "instance_name": instance_name,
         "instance_id": instance_id,
@@ -344,6 +365,8 @@ def verify_large_card_candidate(
         "large_remaining_total": len(large_runs),
         "large_remaining_by_setting": by_setting_rem,
         "fits_large_count": len(fits_runs),
+        "fits_large_run_ids": [x["run_id"] for x in fits_runs],
+        "runnable_run_ids": fits_all_ids,
         "fits_large_runs": fits_runs[:15],
         "unfit_large_count": len(unfit_runs),
         "ready_for_codex_registration": ready_for_codex,

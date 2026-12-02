@@ -596,7 +596,7 @@ class OpsBranchPublisher:
 
         def _git(*args: str) -> subprocess.CompletedProcess:
             return subprocess.run(
-                ["git", "-c", "core.hooksPath=", *args],
+                ["git", "-c", "core.hooksPath=", "-c", "http.version=HTTP/1.1", *args],
                 cwd=str(self.work_dir),
                 capture_output=True,
                 text=True,
