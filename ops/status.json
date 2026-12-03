@@ -2,7 +2,7 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-03T02:52:45+00:00",
+  "updated_at": "2026-12-03T02:54:42+00:00",
   "receipt_read_at": null,
   "dispatch_halted": false,
   "monitor_apply": {
@@ -126,7 +126,7 @@
       "severity": "info",
       "code": "login_expired",
       "message": "登录失效，请在工具打开的 Edge 浏览器窗口中重新登录（最近一次成功：12-03 10:27:50 (UTC+8)）",
-      "at": "2026-12-03T02:52:45+00:00"
+      "at": "2026-12-03T02:54:42+00:00"
     }
   ]
 }
