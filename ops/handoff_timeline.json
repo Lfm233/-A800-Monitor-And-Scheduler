@@ -42,48 +42,6 @@
       "oom_detected": false,
       "vram_samples": [
         {
-          "ts": 1796307468.5474174,
-          "free_mib": 50854,
-          "budget_mib": 50850,
-          "need_mib": 47288,
-          "stage": "claimed_rechecking"
-        },
-        {
-          "ts": 1796307471.2075062,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307477.2079933,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "archived"
-        },
-        {
-          "ts": 1796307491.617675,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307499.9743528,
-          "free_mib": 52265,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307560.18336,
-          "free_mib": 51824,
-          "budget_mib": 52265,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
           "ts": 1796307565.5573726,
           "free_mib": 50288,
           "budget_mib": 51824,
@@ -94,6 +52,272 @@
           "ts": 1796307571.4256759,
           "free_mib": 50192,
           "budget_mib": 51824,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307764.214373,
+          "free_mib": 50190,
+          "budget_mib": 50192,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307804.5636427,
+          "free_mib": 52263,
+          "budget_mib": 50190,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307827.7110462,
+          "free_mib": 51740,
+          "budget_mib": 52263,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307833.6162426,
+          "free_mib": 51492,
+          "budget_mib": 51740,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307873.331692,
+          "free_mib": 53565,
+          "budget_mib": 51492,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307878.3473048,
+          "free_mib": 53046,
+          "budget_mib": 53565,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307883.956277,
+          "free_mib": 52154,
+          "budget_mib": 53565,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307906.764494,
+          "free_mib": 52925,
+          "budget_mib": 52154,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307923.226267,
+          "free_mib": 54998,
+          "budget_mib": 52925,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307939.635003,
+          "free_mib": 54579,
+          "budget_mib": 54998,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307945.394434,
+          "free_mib": 53587,
+          "budget_mib": 54479,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307957.0166304,
+          "free_mib": 53064,
+          "budget_mib": 53587,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307962.475466,
+          "free_mib": 52816,
+          "budget_mib": 53587,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307985.106024,
+          "free_mib": 54227,
+          "budget_mib": 52816,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307996.6100974,
+          "free_mib": 54225,
+          "budget_mib": 54227,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308007.9637713,
+          "free_mib": 52814,
+          "budget_mib": 54225,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308036.7888327,
+          "free_mib": 54225,
+          "budget_mib": 52814,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308071.393353,
+          "free_mib": 54198,
+          "budget_mib": 54225,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308077.2556624,
+          "free_mib": 52814,
+          "budget_mib": 53706,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308100.5828865,
+          "free_mib": 52794,
+          "budget_mib": 52814,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308105.6256006,
+          "free_mib": 53585,
+          "budget_mib": 52794,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308146.506461,
+          "free_mib": 52174,
+          "budget_mib": 53585,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308170.235037,
+          "free_mib": 58797,
+          "budget_mib": 58797,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308186.5650551,
+          "free_mib": 58380,
+          "budget_mib": 58797,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308206.8860502,
+          "free_mib": 59791,
+          "budget_mib": 59791,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308216.700624,
+          "free_mib": 42749,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308222.479256,
+          "free_mib": 42729,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308228.3911417,
+          "free_mib": 42643,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308251.733266,
+          "free_mib": 42407,
+          "budget_mib": 42625,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308257.345797,
+          "free_mib": 43818,
+          "budget_mib": 42625,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308268.1918802,
+          "free_mib": 40430,
+          "budget_mib": 43818,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308290.8234577,
+          "free_mib": 40334,
+          "budget_mib": 40430,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308412.2888763,
+          "free_mib": 41745,
+          "budget_mib": 40334,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308468.8185842,
+          "free_mib": 41098,
+          "budget_mib": 41745,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308679.158864,
+          "free_mib": 41096,
+          "budget_mib": 41098,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308684.9246104,
+          "free_mib": 41745,
+          "budget_mib": 41098,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308713.1081395,
+          "free_mib": 40564,
+          "budget_mib": 41745,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308718.6538246,
+          "free_mib": 40334,
+          "budget_mib": 41745,
           "need_mib": 61042,
           "stage": "waiting_vram"
         }
@@ -895,48 +1119,6 @@
       "oom_detected": false,
       "vram_samples": [
         {
-          "ts": 1796307468.5474174,
-          "free_mib": 50854,
-          "budget_mib": 50850,
-          "need_mib": 47288,
-          "stage": "claimed_rechecking"
-        },
-        {
-          "ts": 1796307471.2075062,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307477.2079933,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "archived"
-        },
-        {
-          "ts": 1796307491.617675,
-          "free_mib": 50854,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307499.9743528,
-          "free_mib": 52265,
-          "budget_mib": 50854,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
-          "ts": 1796307560.18336,
-          "free_mib": 51824,
-          "budget_mib": 52265,
-          "need_mib": 61042,
-          "stage": "waiting_vram"
-        },
-        {
           "ts": 1796307565.5573726,
           "free_mib": 50288,
           "budget_mib": 51824,
@@ -947,6 +1129,272 @@
           "ts": 1796307571.4256759,
           "free_mib": 50192,
           "budget_mib": 51824,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307764.214373,
+          "free_mib": 50190,
+          "budget_mib": 50192,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307804.5636427,
+          "free_mib": 52263,
+          "budget_mib": 50190,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307827.7110462,
+          "free_mib": 51740,
+          "budget_mib": 52263,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307833.6162426,
+          "free_mib": 51492,
+          "budget_mib": 51740,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307873.331692,
+          "free_mib": 53565,
+          "budget_mib": 51492,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307878.3473048,
+          "free_mib": 53046,
+          "budget_mib": 53565,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307883.956277,
+          "free_mib": 52154,
+          "budget_mib": 53565,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307906.764494,
+          "free_mib": 52925,
+          "budget_mib": 52154,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307923.226267,
+          "free_mib": 54998,
+          "budget_mib": 52925,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307939.635003,
+          "free_mib": 54579,
+          "budget_mib": 54998,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307945.394434,
+          "free_mib": 53587,
+          "budget_mib": 54479,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307957.0166304,
+          "free_mib": 53064,
+          "budget_mib": 53587,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307962.475466,
+          "free_mib": 52816,
+          "budget_mib": 53587,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307985.106024,
+          "free_mib": 54227,
+          "budget_mib": 52816,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796307996.6100974,
+          "free_mib": 54225,
+          "budget_mib": 54227,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308007.9637713,
+          "free_mib": 52814,
+          "budget_mib": 54225,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308036.7888327,
+          "free_mib": 54225,
+          "budget_mib": 52814,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308071.393353,
+          "free_mib": 54198,
+          "budget_mib": 54225,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308077.2556624,
+          "free_mib": 52814,
+          "budget_mib": 53706,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308100.5828865,
+          "free_mib": 52794,
+          "budget_mib": 52814,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308105.6256006,
+          "free_mib": 53585,
+          "budget_mib": 52794,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308146.506461,
+          "free_mib": 52174,
+          "budget_mib": 53585,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308170.235037,
+          "free_mib": 58797,
+          "budget_mib": 58797,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308186.5650551,
+          "free_mib": 58380,
+          "budget_mib": 58797,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308206.8860502,
+          "free_mib": 59791,
+          "budget_mib": 59791,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308216.700624,
+          "free_mib": 42749,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308222.479256,
+          "free_mib": 42729,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308228.3911417,
+          "free_mib": 42643,
+          "budget_mib": 42751,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308251.733266,
+          "free_mib": 42407,
+          "budget_mib": 42625,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308257.345797,
+          "free_mib": 43818,
+          "budget_mib": 42625,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308268.1918802,
+          "free_mib": 40430,
+          "budget_mib": 43818,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308290.8234577,
+          "free_mib": 40334,
+          "budget_mib": 40430,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308412.2888763,
+          "free_mib": 41745,
+          "budget_mib": 40334,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308468.8185842,
+          "free_mib": 41098,
+          "budget_mib": 41745,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308679.158864,
+          "free_mib": 41096,
+          "budget_mib": 41098,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308684.9246104,
+          "free_mib": 41745,
+          "budget_mib": 41098,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308713.1081395,
+          "free_mib": 40564,
+          "budget_mib": 41745,
+          "need_mib": 61042,
+          "stage": "waiting_vram"
+        },
+        {
+          "ts": 1796308718.6538246,
+          "free_mib": 40334,
+          "budget_mib": 41745,
           "need_mib": 61042,
           "stage": "waiting_vram"
         }
