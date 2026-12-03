@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-03T06:29:42+00:00",
-  "receipt_read_at": "2026-12-03T06:29:42+00:00",
+  "updated_at": "2026-12-03T06:59:47+00:00",
+  "receipt_read_at": "2026-12-03T06:59:47+00:00",
   "dispatch_halted": true,
   "monitor_apply": {
     "enabled": true,
@@ -24,13 +24,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 6746,
-      "free_mib": 6746,
+      "raw_free_mib": 6758,
+      "free_mib": 6758,
       "shield_mib": 0,
-      "projected_free_mib": 6746,
+      "projected_free_mib": 6758,
       "total_mib": 81920,
       "ours_used_mib": 21714,
-      "budget_mib": 28460,
+      "budget_mib": 28472,
       "budget_floor_mib": null,
       "budget_limit_gib": null,
       "job_need_mib": 28506,
@@ -40,8 +40,8 @@
       "shield_pending_release": false,
       "review_required": false,
       "display_status": "训练运行中",
-      "verdict_reason": "训练运行中：角色 A · P3w1-oos-50-43-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=107557；实测空闲 6,746 MiB，worker 预算 B = 28,460 MiB）",
-      "wait_reason": "训练运行中：角色 A · P3w1-oos-50-43-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=107557；实测空闲 6,746 MiB，worker 预算 B = 28,460 MiB）",
+      "verdict_reason": "训练运行中：角色 A · P3w1-oos-50-43-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=107557；实测空闲 6,758 MiB，worker 预算 B = 28,472 MiB）",
+      "wait_reason": "训练运行中：角色 A · P3w1-oos-50-43-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=107557；实测空闲 6,758 MiB，worker 预算 B = 28,472 MiB）",
       "last_completed_run": {
         "id": "P3w1-oos-50-44-MOGB",
         "method": "MOGB",
@@ -121,10 +121,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T06:29:40+00:00",
-      "vram_sampled_at": "2026-12-03T06:29:40+00:00",
-      "proc_sampled_at": "2026-12-03T06:29:40+00:00",
-      "receipt_read_at": "2026-12-03T06:29:42+00:00",
+      "sampled_at": "2026-12-03T06:59:45+00:00",
+      "vram_sampled_at": "2026-12-03T06:59:45+00:00",
+      "proc_sampled_at": "2026-12-03T06:59:45+00:00",
+      "receipt_read_at": "2026-12-03T06:59:47+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -134,14 +134,14 @@
         "worker_pid": 84466,
         "worker_host": "7joik9d6d7b2d-0",
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
-        "worker_updated_at": "2026-12-03T06:41:09.061706+00:00",
+        "worker_updated_at": "2026-12-03T07:11:23.467939+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -686.1,
+        "worker_stale_age_s": -696.0,
         "worker_estimate_bytes": 25595635303,
         "worker_estimate_mib": 24410,
         "worker_need_mib": 28506,
-        "worker_free_mib": 6746,
-        "worker_budget_mib": 28460,
+        "worker_free_mib": 6758,
+        "worker_budget_mib": 28472,
         "setting_key": [
           "oos",
           50
@@ -398,24 +398,24 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 1196,
-      "free_mib": 1196,
+      "raw_free_mib": 7151,
+      "free_mib": 7151,
       "shield_mib": 0,
-      "projected_free_mib": 1196,
+      "projected_free_mib": 7151,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 1196,
-      "budget_floor_mib": 26624,
+      "budget_mib": 7151,
+      "budget_floor_mib": null,
       "budget_limit_gib": null,
-      "job_need_mib": null,
-      "need_mib": null,
+      "job_need_mib": 44342,
+      "need_mib": 44342,
       "verdict_ok": false,
       "launchable": false,
       "shield_pending_release": false,
       "review_required": false,
-      "display_status": "扫描候选中",
-      "verdict_reason": "扫描候选中（实测空闲 1,196 MiB，本场需求待 worker 报告，worker 预算 B = 1,196 MiB）",
-      "wait_reason": "扫描候选中（实测空闲 1,196 MiB，本场需求待 worker 报告，worker 预算 B = 1,196 MiB）",
+      "display_status": "等待显存",
+      "verdict_reason": "等待显存（worker 报告）：实测空闲 7,151 MiB，本场需 44,342 MiB（worker 预算 B = 7,151 MiB，worker 报空闲 7,151 MiB，已测设置（无 26 GiB 预算下限））",
+      "wait_reason": "等待显存（worker 报告）：实测空闲 7,151 MiB，本场需 44,342 MiB（worker 预算 B = 7,151 MiB，worker 报空闲 7,151 MiB，已测设置（无 26 GiB 预算下限））",
       "last_completed_run": {
         "id": "P3w1-oos-50-42-MOGB",
         "method": "MOGB",
@@ -423,12 +423,19 @@
         "completed_at": "2026-12-02T22:46:06+00:00"
       },
       "last_completed_run_id": "P3w1-oos-50-42-MOGB",
-      "next_candidate_run": null,
-      "next_candidate_run_id": null,
-      "suggested_job_id": null,
+      "next_candidate_run": {
+        "id": "P3w1-banking-75-41-MOGB",
+        "method": "MOGB",
+        "estimate_mib": 40246,
+        "job_need_mib": 44342,
+        "need_mib": 44342,
+        "gate": "MOGB（P3w1-banking-75-41-MOGB｜已测设置·无26GiB下限）：估值 40,246 MiB (39.3 GiB) + 4 GiB 余量"
+      },
+      "next_candidate_run_id": "P3w1-banking-75-41-MOGB",
+      "suggested_job_id": "P3w1-banking-75-41-MOGB",
       "suggested_method": "MOGB",
-      "suggested_estimate_mib": null,
-      "suggested_gate": "MOGB 双卡竞跑",
+      "suggested_estimate_mib": 40246,
+      "suggested_gate": "MOGB（P3w1-banking-75-41-MOGB｜已测设置·无26GiB下限）：估值 40,246 MiB (39.3 GiB) + 4 GiB 余量",
       "running_methods": [],
       "in_flight_jobs": [],
       "current_training_runs": [],
@@ -444,36 +451,39 @@
       "handoff_waiting": false,
       "expected_worker_script": null,
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-empty-child-B.log",
-      "container_state": "扫描候选中",
+      "container_state": "队列存活，当前无训练，等显存",
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T06:29:40+00:00",
-      "vram_sampled_at": "2026-12-03T06:29:40+00:00",
-      "proc_sampled_at": "2026-12-03T06:29:40+00:00",
-      "receipt_read_at": "2026-12-03T06:29:42+00:00",
+      "sampled_at": "2026-12-03T06:59:44+00:00",
+      "vram_sampled_at": "2026-12-03T06:59:44+00:00",
+      "proc_sampled_at": "2026-12-03T06:59:44+00:00",
+      "receipt_read_at": "2026-12-03T06:59:47+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
-        "worker_state": "scanning",
-        "worker_state_zh": "扫描候选中",
-        "worker_run_id": null,
+        "worker_state": "waiting_for_vram",
+        "worker_state_zh": "等待显存",
+        "worker_run_id": "P3w1-banking-75-41-MOGB",
         "worker_pid": 47190,
         "worker_host": "2ltd2kq5slvji-0",
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
-        "worker_updated_at": "2026-12-03T06:41:12.060814+00:00",
+        "worker_updated_at": "2026-12-03T07:11:21.872679+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -689.1,
-        "worker_estimate_bytes": null,
-        "worker_estimate_mib": null,
-        "worker_need_mib": null,
-        "worker_free_mib": 1196,
-        "worker_budget_mib": 1196,
-        "setting_key": null,
-        "measured_setting": null,
+        "worker_stale_age_s": -694.4,
+        "worker_estimate_bytes": 42200360551,
+        "worker_estimate_mib": 40246,
+        "worker_need_mib": 44342,
+        "worker_free_mib": 7151,
+        "worker_budget_mib": 7151,
+        "setting_key": [
+          "banking",
+          75
+        ],
+        "measured_setting": true,
         "is_large_setting": false,
-        "budget_floor_mib": 26624,
-        "same_source_fits": null,
+        "budget_floor_mib": null,
+        "same_source_fits": false,
         "resource_rules_loaded": true,
         "claims": {
           "P3w1-banking-25-41-MOGB": {
@@ -758,8 +768,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T06:29:40+00:00",
-      "proc_sampled_at": "2026-12-03T06:29:40+00:00"
+      "vram_sampled_at": "2026-12-03T06:59:45+00:00",
+      "proc_sampled_at": "2026-12-03T06:59:45+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -781,8 +791,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T06:29:40+00:00",
-      "proc_sampled_at": "2026-12-03T06:29:40+00:00"
+      "vram_sampled_at": "2026-12-03T06:59:44+00:00",
+      "proc_sampled_at": "2026-12-03T06:59:44+00:00"
     }
   },
   "resume": {
@@ -800,7 +810,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-03T06:29:36+00:00",
+    "read_at": "2026-12-03T06:59:47+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -821,14 +831,14 @@
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
         "mogb_empty_child_fix_sha256": "4093948186f3e49b1ec91040f9767481a7e7582f1ee33152b23cb85f111952ad",
-        "updated_at": "2026-12-03T06:41:09.061706+00:00",
+        "updated_at": "2026-12-03T07:11:23.467939+00:00",
         "state": "training",
         "run_id": "P3w1-oos-50-43-MOGB",
         "completed": 30,
-        "free_mib": 6746,
-        "budget_bytes": 29842472960,
+        "free_mib": 6758,
+        "budget_bytes": 29855055872,
         "estimate_bytes": 25595635303,
-        "_mtime": 1796280069.0708902
+        "_mtime": 1796281883.476515
       },
       "B": {
         "deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
@@ -848,14 +858,14 @@
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
         "mogb_empty_child_fix_sha256": "4093948186f3e49b1ec91040f9767481a7e7582f1ee33152b23cb85f111952ad",
-        "updated_at": "2026-12-03T06:41:12.060814+00:00",
-        "state": "scanning",
-        "run_id": null,
+        "updated_at": "2026-12-03T07:11:21.872679+00:00",
+        "state": "waiting_for_vram",
+        "run_id": "P3w1-banking-75-41-MOGB",
         "completed": 30,
-        "free_mib": 1196,
-        "budget_bytes": 1254096896,
-        "estimate_bytes": null,
-        "_mtime": 1796280072.1478794
+        "free_mib": 7151,
+        "budget_bytes": 7498366976,
+        "estimate_bytes": 42200360551,
+        "_mtime": 1796281881.8855205
       }
     },
     "claims": {
@@ -1804,8 +1814,8 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-03T06:40:56.680033+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,6746,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 12776, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 86895, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 100248, \"\"used_mib\"\": 4176, \"\"ours\"\": false, \"\"group\"\": nu",
-      "B": "2026-12-03T06:40:32.980625+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,1196,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 12260, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2612, \"\"ours\"\": false, \"\"group\"\": nul"
+      "A": "2026-12-03T07:10:52.257546+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,6758,\"[{\"\"pid\"\": 60024, \"\"used_mib\"\": 12312, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 100248, \"\"used_mib\"\": 4176, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 88863, \"\"used_mib\"\": 4212, \"\"ours\"\": false, \"\"group\"\": nu",
+      "B": "2026-12-03T07:10:43.015570+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,7151,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 90421, \"\"used_mib\"\": 12260, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 77573, \"\"used_mib\"\": 2612, \"\"ours\"\": false, \"\"group\"\": nul"
     },
     "error": null
   },
@@ -1825,7 +1835,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796279359.152828,
+      "at": 1796281138.6869564,
       "preview": false
     }
   },
@@ -2216,7 +2226,7 @@
       "severity": "critical",
       "code": "code_drift",
       "message": "本机代码与容器版本不一致：20261130002351/wave1_queue.py（本机 4de4c395 ≠ 容器 6132fc58）（若 Codex 刚修了代码，请同步更新集群备份/容器工作区）",
-      "at": "2026-12-03T06:29:44+00:00"
+      "at": "2026-12-03T06:59:48+00:00"
     }
   ]
 }
