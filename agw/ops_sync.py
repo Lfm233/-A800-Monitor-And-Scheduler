@@ -164,6 +164,7 @@ def build_controller_ops_status(
     mogb_race_cfg: Optional[dict] = None,
     mogb_publication: Optional[dict] = None,
     mogb_large_card: Optional[dict] = None,
+    mogb_focus_watch: Optional[dict] = None,
 ) -> dict:
     """由控制器当前状态生成 ops/status.json（兼容单队列与双卡分片模式）。
 
@@ -288,29 +289,34 @@ def build_controller_ops_status(
         race_mode = isinstance(race_meta, dict) and race_meta.get("mode") == "mogb_race"
         if race_mode:
             w_st_code = race_meta.get("worker_state")
-            if race_meta.get("halted") or w_st_code == "halted":
+            stage_code = race_meta.get("stage")
+            if race_meta.get("halted") or w_st_code == "halted" or stage_code == "halted":
                 display_status = "共享队列已暂停"
                 c_state = "共享队列已暂停（HALTED.json）"
-            elif race_meta.get("worker_stale") or review_req:
+            elif race_meta.get("worker_stale") or review_req or stage_code == "stale":
                 display_status = "待复核"
                 c_state = "待复核（状态过期，禁止自动清锁）"
-            elif w_st_code == "claimed_rechecking_vram":
-                display_status = "已认领，二次显存复核中"
+            elif stage_code == "training":
+                display_status = "实际训练"
+                c_state = f"训练运行中（实际训练 · 角色 {race_meta.get('role') or '?'} · {race_meta.get('worker_run_id') or '?'}）"
+            elif stage_code == "archived":
+                arch_id = race_meta.get("archived_run_id") or "?"
+                display_status = "已归档"
+                c_state = f"已归档（{arch_id}）"
+            elif stage_code == "claimed_rechecking" or w_st_code == "claimed_rechecking_vram":
+                display_status = "已认领复核"
                 c_state = "已认领，二次显存复核中"
-            elif w_st_code == "training":
-                display_status = "训练运行中"
-                c_state = f"训练运行中（角色 {race_meta.get('role') or '?'} · {race_meta.get('worker_run_id') or '?'}）"
             elif w_st_code in ("waiting_for_owner", "waiting_for_owner_or_backoff"):
                 display_status = str(race_meta.get("worker_state_zh") or "另一卡已认领")
                 c_state = display_status
-            elif w_st_code == "waiting_for_vram":
+            elif w_st_code == "complete" or stage_code == "complete":
+                display_status = "已归档"
+                c_state = "本批 MOGB 已完成"
+            elif w_st_code == "waiting_for_vram" or stage_code == "waiting_vram":
                 display_status = "等待显存"
                 c_state = "队列存活，当前无训练，等显存" if (w_alive and not train_active) else "等待显存"
-            elif w_st_code == "complete":
-                display_status = "本批 MOGB 已完成"
-                c_state = "本批 MOGB 已完成"
             else:
-                display_status = str(race_meta.get("worker_state_zh") or "扫描候选中")
+                display_status = str(race_meta.get("stage_zh") or race_meta.get("worker_state_zh") or "等待显存")
                 c_state = display_status
             launchable = False
             pend_rel = False
@@ -402,6 +408,11 @@ def build_controller_ops_status(
             "launchable": launchable,
             "shield_pending_release": pend_rel,
             "review_required": review_req,
+            "stage": race_meta.get("stage") if race_mode else None,
+            "stage_zh": race_meta.get("stage_zh") if race_mode else None,
+            "gap_mib": race_meta.get("gap_mib") if race_mode else None,
+            "effective_threshold_mib": race_meta.get("effective_threshold_mib") if race_mode else None,
+            "within_4gib": bool(race_meta.get("within_4gib", False)) if race_mode else False,
             "display_status": display_status,
             "verdict_reason": v.reason if v else "待复核",
             "wait_reason": v.reason if v else "待复核",
@@ -506,6 +517,8 @@ def build_controller_ops_status(
     if mogb_race_active or race_snap is not None:
         race_out = {
             "enabled": mogb_race_active,
+            "worker": (mogb_race_cfg or {}).get("worker"),
+            "launcher": (mogb_race_cfg or {}).get("launcher"),
             "resource_revision": (mogb_race_cfg or {}).get("resource_revision"),
             "concurrent_distinct_runs": bool((mogb_race_cfg or {}).get("concurrent_distinct_runs", False)),
             "legacy_launchers_enabled": bool((mogb_race_cfg or {}).get("legacy_launchers_enabled", False)),
@@ -535,6 +548,7 @@ def build_controller_ops_status(
         "instances": instances_out,
         "resume": dict(resume_state or {}),
         "mogb_race": race_out,
+        "mogb_focus_watch": dict(mogb_focus_watch) if isinstance(mogb_focus_watch, dict) else None,
         "mogb_publication": dict(mogb_publication) if isinstance(mogb_publication, dict) else None,
         "mogb_large_card": dict(mogb_large_card) if isinstance(mogb_large_card, dict) else None,
         "handoff_timeline": {

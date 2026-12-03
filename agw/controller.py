@@ -71,6 +71,7 @@ class Controller:
         self.sample_err: dict[str, str] = {}
         self.next_sample: dict[str, float] = {}
         self.next_shield_touch: dict[str, float] = {}
+        self.last_shield_need: dict[str, int] = {}
         self.bad_since: dict[str, float] = {}
         self.idle_since: dict[str, float] = {}
         self.active_alerts: dict[str, pool_mod.PoolAlert] = {}
@@ -78,6 +79,8 @@ class Controller:
         self.next_ops_push: float = 0.0
         self.last_ops_status_ts: Optional[float] = None
         self.handoff_timeline: list[dict] = handoff_mod.load_handoff_timeline(self._handoff_timeline_path())
+        self.mogb_handoff_tracker = handoff_mod.MogbHandoffTracker()
+        self.mogb_focus_watch: Optional[dict] = None
         self._last_handoff_digest: str = ""
         self.settle_until: float = 0.0
         self.last_release_ts: float = 0.0
@@ -154,6 +157,11 @@ class Controller:
 
     def _check_code_drift(self):
         if not (self.cfg.sync.enabled and self.cfg.sync.repo_dir and self.cfg.sync.check_container_drift):
+            self.unblock("code_drift")
+            self.clear_alert("code_drift")
+            return
+        # MOGB 竞跑且禁用旧启动入口时，旧 /tmp/ndos-p2-newcard/wave1_queue.py 不再参与派发，不因旧目录残留漂移锁死 dispatch_halted
+        if self._mogb_race_active() and self._legacy_actions_disabled():
             self.unblock("code_drift")
             self.clear_alert("code_drift")
             return
@@ -391,6 +399,7 @@ class Controller:
                 self.unblock(k)
                 if k == "login" and was_blocked:
                     self.next_ops_status = min(self.next_ops_status, now)
+                    self.next_ops_push = min(self.next_ops_push, now)
             self.clear_alert("login_expired")
             self.platform_backoff = 0
             self._reconcile(now)
@@ -484,6 +493,24 @@ class Controller:
                     out.append((p, None))
         return out
 
+    def _sample_interval_for_instance(self, inst_name: str, samp: Optional[ContainerSample]) -> float:
+        """按单卡焦点策略动态计算采样间隔：
+        - 焦点卡进入门槛下方 4 GiB 内（或达标/认领复核等待接续）：加密至 2s；
+        - 焦点卡离门槛较远或正在实际训练：保持配置默认间隔（通常 5s）；
+        - 非焦点空闲卡：降频至 15s 慢速巡检，集中带宽与终端吞吐盯住单张焦点卡。
+        """
+        base = float(self.cfg.sampler.interval_s)
+        if not self._mogb_race_active() or not isinstance(self.mogb_focus_watch, dict):
+            return base
+        f_inst = self.mogb_focus_watch.get("focus_instance")
+        if not f_inst:
+            return base
+        if inst_name == f_inst:
+            return float(self.mogb_focus_watch.get("sample_interval_s") or base)
+        if samp is not None and race_mod.has_live_train_subprocess(samp):
+            return base
+        return float(self.mogb_focus_watch.get("non_focus_sample_interval_s") or max(base, 15.0))
+
     def _refresh_targets(self, now):
         for p, t in self.targets():
             if now < self.next_sample.get(p.name, 0):
@@ -500,7 +527,7 @@ class Controller:
                 self.st.last_ok[f"sample:{p.name}"] = now
                 self.unblock(f"sample:{p.name}")
                 self.sample_err.pop(p.name, None)
-                self.next_sample[p.name] = now + self.cfg.sampler.interval_s
+                self.next_sample[p.name] = now + self._sample_interval_for_instance(p.name, s)
                 if t and s.visible_uuids:
                     new_u = s.visible_uuids[0]
                     if t.card_uuid is None:
@@ -570,17 +597,34 @@ class Controller:
                     self.peaks = PeakStatus(False, error="暂无运行中的实例可读取共享盘", read_at=None, source="共享盘")
                 self.next_peaks = now + 30
                 return
-            try:
-                cmd = peaks_mod.remote_command(
-                    pc.root, pc.globs,
-                    getattr(pc, "local_work_dir", "/tmp/ndos-p2-newcard"),
-                    shard_manifest=shard_name,
-                )
-                rc, out = self.sampler.run(tg[0], rs.tagged(cmd, "peaks"), 60)
-                scan = peaks_mod.parse_remote(out)
-            except Exception as e:  # noqa: BLE001
-                scan = {"readable": False, "error": f"读取失败：{type(e).__name__}"}
-            self.peaks = peaks_mod.to_status(scan, f"共享盘（经 {tg[0].name}）", self.manifest, now, precomp)
+            cmd = peaks_mod.remote_command(
+                pc.root, pc.globs,
+                getattr(pc, "local_work_dir", "/tmp/ndos-p2-newcard"),
+                shard_manifest=shard_name,
+            )
+            scan = None
+            used_name = tg[0].name
+            last_err = "读取失败"
+            for cand_p in tg:
+                used_name = cand_p.name
+                try:
+                    rc, out = self.sampler.run(cand_p, rs.tagged(cmd, "peaks"), 60)
+                    cand_scan = peaks_mod.parse_remote(out)
+                    if cand_scan.get("readable"):
+                        scan = cand_scan
+                        break
+                    last_err = str(cand_scan.get("error") or f"退出码 {rc}")
+                except Exception as e:  # noqa: BLE001
+                    last_err = f"读取失败：{type(e).__name__}"
+            if scan is None:
+                scan = {"readable": False, "error": last_err}
+            new_peaks = peaks_mod.to_status(scan, f"共享盘（经 {used_name}）", self.manifest, now, precomp)
+            # 若本次临时采样失败但此前已成功读到回执，保留上次有效回执快照不回零，并 15s 快速重试
+            if (not new_peaks.readable) and self.peaks is not None and self.peaks.readable:
+                self.block("peaks", f"测峰刷新失败（沿用上次成功快照）：{new_peaks.error}（{self.last_ok_txt('peaks')}）")
+                self.next_peaks = now + 15
+                return
+            self.peaks = new_peaks
         if self.peaks.readable:
             was_first_peaks = "peaks" not in self.st.last_ok or self.last_ops_status_ts is None
             self.st.last_ok["peaks"] = now
@@ -596,9 +640,11 @@ class Controller:
             self._refresh_shards_from_peaks(now)
             if was_first_peaks:
                 self.next_ops_status = min(self.next_ops_status, now)
+                self.next_ops_push = min(self.next_ops_push, now)
+            self.next_peaks = now + pc.refresh_s
         else:
             self.block("peaks", f"测峰状态未知：{self.peaks.error}（{self.last_ok_txt('peaks')}）")
-        self.next_peaks = now + pc.refresh_s
+            self.next_peaks = now + min(15, pc.refresh_s)
 
     # ------------------------------------------------------------------ 卡况合并与判断
     def _mogb_race_active(self) -> bool:
@@ -624,8 +670,17 @@ class Controller:
                 if rc == 0 and race_mod.RACE_MARKER in out:
                     snap = race_mod.parse_race_state(out, read_at=now)
                     snap.source = f"共享盘竞跑（经 {p.name}）"
+                    prev_readable = bool(self.race_snap and self.race_snap.readable)
+                    prev_halted = bool(self.race_snap and self.race_snap.halted)
                     self.race_snap = snap
-                    self.next_race_poll = now + 10
+                    fast_focus = bool(
+                        isinstance(self.mogb_focus_watch, dict)
+                        and self.mogb_focus_watch.get("sampling_mode") in ("fast_near_threshold", "handoff_verify")
+                    )
+                    self.next_race_poll = now + (3.0 if fast_focus else 10.0)
+                    if (not prev_readable and snap.readable) or (prev_halted != bool(snap.halted)):
+                        self.next_ops_status = min(self.next_ops_status, now)
+                        self.next_ops_push = min(self.next_ops_push, now)
                     if snap.halted:
                         self.block("mogb_halted", f"MOGB 共享队列已暂停（HALTED.json）：{snap.halted.get('reason', '')[:120]}")
                     else:
@@ -657,7 +712,15 @@ class Controller:
         race_cfg = self.repo_sync.state.mogb_race_cfg()
         if not (race_cfg.get("enabled") or self.repo_sync.state.is_unknown_schema_version()):
             return None
-        mogb_done = self.peaks.mogb_completed_count() if (self.peaks and self.peaks.readable) else 0
+        if self.peaks and self.peaks.readable:
+            mogb_done = self.peaks.mogb_completed_count()
+        elif self.race_snap and self.race_snap.readable and self.race_snap.statuses:
+            mogb_done = max(
+                (int(st.get("completed") or 0) for st in self.race_snap.statuses.values() if isinstance(st, dict)),
+                default=0,
+            )
+        else:
+            mogb_done = 0
         mogb_total = int(race_cfg.get("unique_runs") or 45)
         return race_mod.inspect_publication_state(
             self.cfg.sync.repo_dir,
@@ -874,8 +937,14 @@ class Controller:
                     now=now,
                     peaks=self.peaks,
                     repo_dir=self.cfg.sync.repo_dir,
+                    archived_info=self.mogb_handoff_tracker.recent_archived_for(role, now),
                 )
                 row.race_meta = r_meta
+                if isinstance(row.race_meta, dict):
+                    _sid_e = role or row.shard_id
+                    _inst_e = sorted(row.instances)[0] if row.instances else None
+                    _sc_e = self.cfg.shield.for_target(shard_id=_sid_e, gpu_uuid=row.reading.uuid, instance_name=_inst_e)
+                    row.race_meta["shield_allowed"] = self._shield_allowed_now(_sc_e)
             else:
                 v = self._verdict(row.reading, now)
             inst_errs = [self.sample_err[nm] for nm in sorted(row.instances) if nm in self.sample_err]
@@ -903,6 +972,73 @@ class Controller:
         self.cards = cards
         if (not had_cards) and self.cards:
             self.next_ops_status = min(self.next_ops_status, now)
+        if race_active:
+            obs = self.mogb_handoff_tracker.observe(now, self.cards, peaks=self.peaks, race_snap=self.race_snap)
+            if obs.get("need_refresh_receipts"):
+                self.next_peaks = min(self.next_peaks, now)
+                self.next_race_poll = min(self.next_race_poll, now)
+            # 若刚检测到归档，立刻刷新该卡的 race_meta 以便同拍即显示“已归档”及下一候选重评
+            if obs.get("archived_roles"):
+                for row in self.cards.values():
+                    rm = getattr(row, "race_meta", None)
+                    r_role = rm.get("role") if isinstance(rm, dict) else None
+                    if r_role in obs["archived_roles"]:
+                        v2, rm2 = race_mod.build_race_verdict(
+                            r_role,
+                            row.reading,
+                            self.race_snap,
+                            race_cfg,
+                            admission_cfg=ad_cfg,
+                            samp=row.sample,
+                            now=now,
+                            peaks=self.peaks,
+                            repo_dir=self.cfg.sync.repo_dir,
+                            archived_info=self.mogb_handoff_tracker.recent_archived_for(r_role, now),
+                        )
+                        row.race_meta = rm2
+                        row.verdict = v2
+            # 同一时刻只盯一张在线、空闲、无本项目训练进程的卡（带 512 MiB 防抖滞回与门槛下 4 GiB 加密采样）
+            focus_inputs: dict[str, dict] = {}
+            for row in self.cards.values():
+                rm = getattr(row, "race_meta", None)
+                if not (isinstance(rm, dict) and rm.get("mode") == "mogb_race"):
+                    continue
+                r_role = rm.get("role") or getattr(row, "shard_id", None)
+                if not r_role:
+                    continue
+                insts = sorted(row.instances)
+                focus_inputs[r_role] = {
+                    "instance": insts[0] if insts else None,
+                    "gpu_uuid": row.reading.uuid,
+                    "raw_free_mib": row.reading.free_mib,
+                    "budget_mib": row.verdict.budget_mib if (row.verdict and row.verdict.budget_mib is not None) else rm.get("worker_budget_mib"),
+                    "train_active": bool(rm.get("live_train_subprocess")),
+                    "halted": bool(rm.get("halted")),
+                    "worker_online": bool(getattr(row.sample, "worker_alive", False)) if row.sample else bool(rm.get("worker_pid")),
+                    "worker_stale": bool(rm.get("worker_stale")),
+                    "stage": rm.get("stage"),
+                    "candidate_run_id": rm.get("worker_run_id"),
+                    "candidate_estimate_mib": rm.get("worker_estimate_mib"),
+                    "candidate_need_mib": rm.get("worker_need_mib"),
+                    "effective_threshold_mib": rm.get("effective_threshold_mib"),
+                }
+            prev_f = self.mogb_focus_watch.get("focus_role") if isinstance(self.mogb_focus_watch, dict) else None
+            self.mogb_focus_watch = race_mod.select_focus_card(
+                focus_inputs,
+                prev_focus_role=prev_f,
+                normal_interval_s=float(self.cfg.sampler.interval_s),
+                fast_interval_s=min(2.0, float(self.cfg.sampler.interval_s)),
+                non_focus_interval_s=max(15.0, float(self.cfg.sampler.interval_s) * 3.0),
+            )
+            # 若新焦点进入门槛下方 4 GiB 加密区，立即收紧其下次采样与竞跑状态轮询时间
+            f_inst = self.mogb_focus_watch.get("focus_instance")
+            if f_inst and self.mogb_focus_watch.get("sampling_mode") in ("fast_near_threshold", "handoff_verify"):
+                fast_s = float(self.mogb_focus_watch.get("sample_interval_s") or 2.0)
+                if f_inst in self.next_sample:
+                    self.next_sample[f_inst] = min(self.next_sample[f_inst], now + fast_s)
+                self.next_race_poll = min(self.next_race_poll, now + 3.0)
+        else:
+            self.mogb_focus_watch = None
         self._sync_handoff_timeline(now)
 
     def target_verdict(self, name: str, now) -> tuple[Optional[GpuReading], Verdict]:
@@ -992,40 +1128,58 @@ class Controller:
         except Exception:  # noqa: BLE001
             pass
 
+    def _shield_cfg_for(self, p: RequestInfo, r: Optional[GpuReading], v: Optional[Verdict]):
+        card_shard = (
+            (v.shard_id if v else None)
+            or (self.shard_plan.shard_id_for_gpu(r.uuid) if (r and self.shard_plan and self.shard_plan.valid) else None)
+        )
+        return card_shard, self.cfg.shield.for_target(shard_id=card_shard, gpu_uuid=(r.uuid if r else None), instance_name=p.name)
+
+    def _shield_allowed_now(self, sc) -> bool:
+        if self.repo_sync.state.is_unknown_schema_version():
+            return False
+        if self._mogb_race_active():
+            return bool(sc.enabled and getattr(sc, "allow_in_mogb_race", False))
+        return bool(sc.enabled)
+
     def _manage_shield(self, p: RequestInfo, r: Optional[GpuReading], v: Verdict, is_dup: bool, now: float,
                        force_observe_only: bool = False):
         if r is None:
             return
-        # MOGB 竞跑期间或未知契约只读模式下：两张卡均不启用显存护航占位，若已有占位立即释放！
-        if self._mogb_race_active() or self.repo_sync.state.is_unknown_schema_version():
+        card_shard, sc = self._shield_cfg_for(p, r, v)
+        # 未知契约只读模式下或 MOGB 竞跑未显式开启 allow_in_mogb_race 的卡：严格禁止护航并释放残留占位！
+        if not self._shield_allowed_now(sc) or is_dup:
             if getattr(r, "shield_mib", 0) > 0 or p.name in self.next_shield_touch:
                 self._stop_shield_if_any(p, r, keep_observer=False)
             return
-        card_shard = v.shard_id or (self.shard_plan.shard_id_for_gpu(r.uuid) if (self.shard_plan and self.shard_plan.valid) else None)
-        sc = self.cfg.shield.for_target(shard_id=card_shard, gpu_uuid=r.uuid, instance_name=p.name)
         cur_s = self.samples.get(p.name)
-        is_training_here = bool(cur_s and cur_s.work_state == "训练运行中")
-        if not sc.enabled or is_dup:
-            if getattr(r, "shield_mib", 0) > 0:
-                self._stop_shield_if_any(p, r, keep_observer=False)
-            return
+        is_training_here = bool(cur_s and race_mod.has_live_train_subprocess(cur_s))
         if is_training_here and not sc.handoff_observer:
             if getattr(r, "shield_mib", 0) > 0:
                 self._stop_shield_if_any(p, r, keep_observer=False)
             return
-        observe_only = bool(is_training_here or force_observe_only)
+        # 开启 handoff_observer 时，shield.py 自身在检测到训练进程时保证 0 MiB 占卡，无需设 observe_only=True，
+        # 这样当前场次一退出即可在 0.5s 内立刻锁住释放出来的显存，不必等 25s 下次续租！
+        need_mib = int(v.need_mib or 26624)
+        next_need_mib = int(max(26624, getattr(v, "job_need_mib", None) or need_mib))
+        eff_free = r.projected_free_mib() or 0
+        # 若在竞跑模式下预计可用已达本场门槛，强制仅观察不占位，把显存让给 race.py 派发！
+        if self._mogb_race_active() and eff_free >= next_need_mib:
+            force_observe_only = True
+            if getattr(r, "shield_mib", 0) > 0:
+                self._stop_shield_if_any(p, r, keep_observer=bool(sc.handoff_observer))
+        observe_only = bool(force_observe_only) if sc.handoff_observer else bool(is_training_here or force_observe_only)
         if is_training_here and getattr(r, "shield_mib", 0) > 0:
             self._stop_shield_if_any(p, r, keep_observer=True)
 
         # 0 显存观察模式（如分片 A MOGB）在训练运行期与等待期持续续租观察进程；普通模式仅在预计可用达触发水位时启动护航
         ext_procs = r.procs if (r.procs is not None and r.procs_trusted is not False) else 999
-        eff_free = r.projected_free_mib() or 0
         should_touch = bool(sc.handoff_observer) or (eff_free >= sc.trigger_free_mib and ext_procs <= sc.max_ext_procs)
         if should_touch:
-            if now < self.next_shield_touch.get(p.name, 0):
+            need_changed = self.last_shield_need.get(p.name) != next_need_mib
+            if (not need_changed) and now < self.next_shield_touch.get(p.name, 0):
                 return
-            need_mib = int(v.need_mib or 26624)
-            next_need_mib = int(max(26624, getattr(v, "job_need_mib", None) or need_mib))
+            self.last_shield_need[p.name] = next_need_mib
             params = {
                 "need_mib": need_mib,
                 "next_need_mib": next_need_mib,
@@ -1082,9 +1236,18 @@ class Controller:
         winner_name: Optional[str] = None
         for p, t in self.targets():
             r, v = self.target_verdict(p.name, now)
+            race_shield_released = False
             if (self._mogb_race_active() or self.repo_sync.state.is_unknown_schema_version()) and r is not None:
-                if getattr(r, "shield_mib", 0) > 0 or p.name in self.next_shield_touch:
-                    self._stop_shield_if_any(p, r, keep_observer=False)
+                _sid_m, sc_m = self._shield_cfg_for(p, r, v)
+                if not self._shield_allowed_now(sc_m):
+                    if getattr(r, "shield_mib", 0) > 0 or p.name in self.next_shield_touch:
+                        self._stop_shield_if_any(p, r, keep_observer=False)
+                elif getattr(r, "shield_mib", 0) > 0:
+                    # 竞跑单卡护航双保险：预计可用已达当前候选门槛时，控制器也立即释放占位子进程（保留 0 显存观察器）
+                    target_need = int(getattr(v, "job_need_mib", None) or v.need_mib or 26624)
+                    if (r.projected_free_mib() or 0) >= target_need:
+                        self._stop_shield_if_any(p, r, keep_observer=bool(sc_m.handoff_observer))
+                        race_shield_released = True
             is_dup = False
             if t is not None and r is not None and self.cfg.apply.avoid_duplicate_uuid:
                 prev_holder = seen_running_uuids.get(r.uuid)
@@ -1185,10 +1348,13 @@ class Controller:
                     c_sid_st = v.shard_id or (self.shard_plan.shard_id_for_gpu(r.uuid) if (r and self.shard_plan and self.shard_plan.valid) else None)
                     sc_st = self.cfg.shield.for_target(shard_id=c_sid_st, gpu_uuid=(r.uuid if r else None), instance_name=p.name)
                     if sc_st.enabled and sc_st.handoff_observer and t is None:
-                        self._manage_shield(p, r, v, is_dup=is_dup, now=now, force_observe_only=True)
+                        self._manage_shield(
+                            p, r, v, is_dup=is_dup, now=now,
+                            force_observe_only=not bool(getattr(sc_st, "allow_in_mogb_race", False)),
+                        )
                     else:
                         self._stop_shield_if_any(p, r)
-                else:
+                elif not race_shield_released:
                     self._manage_shield(p, r, v, is_dup=is_dup, now=now)
 
             if t is not None and v.ok is False and not self._legacy_actions_disabled():
@@ -1809,6 +1975,11 @@ class Controller:
             self.large_card_hunt_state = state_base
             self.phase = "严重告警已停止派发，暂停新申请"
             return
+        if self.peaks is None or not self.peaks.readable:
+            reason = "完成回执暂不可读，等待回执恢复后再核对大设置/75%剩余场次"
+            state_base.update(status="peaks_unknown", large_remaining_total=None, reason=reason)
+            self.large_card_hunt_state = state_base
+            return
         if not large_rem:
             state_base.update(status="completed", reason="OOS 50%/75% 与 StackOverflow 75% 全部 15 场已完成，无需申请新整卡")
             self.large_card_hunt_state = state_base
@@ -1934,6 +2105,8 @@ class Controller:
             eps = getattr(s, "handoff_episodes", None)
             if eps:
                 incoming.extend(eps)
+        if self._mogb_race_active():
+            incoming.extend(self.mogb_handoff_tracker.episodes())
         if not incoming:
             return
         merged = handoff_mod.merge_episodes(self.handoff_timeline, incoming)
@@ -2017,6 +2190,7 @@ class Controller:
                         mogb_race_cfg=self.repo_sync.state.mogb_race_cfg(),
                         mogb_publication=self._publication_state(),
                         mogb_large_card=self._large_card_summary(),
+                        mogb_focus_watch=self.mogb_focus_watch,
                     )
                 ops_mod.write_ops_status(status_path, payload)
                 self.last_ops_status_ts = now
@@ -2048,6 +2222,7 @@ class Controller:
             "race_snap": self.race_snap,
             "mogb_publication": self._publication_state(),
             "mogb_large_card": self._large_card_summary(),
+            "mogb_focus_watch": dict(self.mogb_focus_watch) if isinstance(self.mogb_focus_watch, dict) else None,
             "unknown_schema_readonly": self.repo_sync.state.is_unknown_schema_version(),
             "apply": self.cfg.apply.enabled, "window": self.window, "in_window": self.in_window,
             "pre": self.pre, "cards": self.cards, "requests": self.st.active_requests(),

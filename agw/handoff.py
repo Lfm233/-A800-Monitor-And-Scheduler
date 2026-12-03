@@ -123,6 +123,19 @@ def classify_episode(ep: dict) -> dict:
     }
     out["diagnosis"] = diag
     out["diagnosis_zh"] = DIAGNOSIS_LABELS[diag]
+    if not out.get("uncontinued_reason"):
+        if diag == "crowded_after_spawn":
+            out["uncontinued_reason"] = f"下场子进程启动后被外部挤占/OOM（{out.get('oom_detail') or '冷启动显存突降'}）"
+        elif diag == "sufficient_then_missed_dispatch":
+            out["uncontinued_reason"] = (
+                f"曾达启动门槛（需 {need} MiB）但在 worker 接续派发前又失去显存"
+                if need is not None else "曾达启动门槛但在交接派发前又失去显存"
+            )
+        elif diag == "insufficient_after_exit":
+            def_s = f"，差 {max(0, need - int(f_after))} MiB" if (need is not None and f_after is not None) else ""
+            out["uncontinued_reason"] = f"归档/退出后容量不足（空闲 {f_after} MiB < 门槛 {need} MiB{def_s}）"
+        elif diag == "smooth_handoff":
+            out["uncontinued_reason"] = None
     if not out.get("prev_exit_iso") and prev_exit:
         out["prev_exit_iso"] = _iso(prev_exit)
     if not out.get("first_reached_need_iso") and first_need:
@@ -308,6 +321,227 @@ def write_handoff_timeline(path: str | Path, episodes: list[dict]) -> Path:
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, p)
     return p
+
+
+class MogbHandoffTracker:
+    """零侵入监控端 MOGB 双卡交接追踪器（不依赖容器内 shield 进程）。
+
+    以训练子进程（live_train_subprocess）为“实际训练”唯一判据，自动记录每张卡从一场结束/归档到
+    下一场启动之间的耗时、显存变化轨迹、是否曾达门槛、以及未接续根因（容量不足 vs 达标后交接失显存）。
+    """
+
+    def __init__(self, archived_banner_s: float = 20.0, max_episodes: int = 50):
+        self.archived_banner_s = max(5.0, float(archived_banner_s))
+        self.max_episodes = max(10, int(max_episodes))
+        self._last_training: dict[str, dict] = {}
+        self._open_episode: dict[str, dict] = {}
+        self._closed_episodes: list[dict] = []
+        self._recent_archived: dict[str, dict] = {}
+        self._known_completed: set[str] = set()
+
+    def recent_archived_for(self, role: Optional[str], now: float) -> Optional[dict]:
+        if not role:
+            return None
+        info = self._recent_archived.get(role)
+        if not info:
+            return None
+        if now - float(info.get("detected_at", 0.0)) > self.archived_banner_s:
+            self._recent_archived.pop(role, None)
+            return None
+        return dict(info)
+
+    def observe(self, now: float, cards: dict, peaks=None, race_snap=None) -> dict:
+        """在每轮 _evaluate 后调用；返回 {'need_refresh_receipts': bool, 'archived_roles': list[str]}。"""
+        done_ids = (
+            set(getattr(peaks, "completed_ids", None) or set())
+            if (peaks is not None and getattr(peaks, "readable", False))
+            else set()
+        )
+        newly_done = done_ids - self._known_completed if self._known_completed else set()
+        if done_ids:
+            self._known_completed |= done_ids
+
+        need_refresh = False
+        archived_roles: list[str] = []
+
+        for row in (cards or {}).values():
+            rm = getattr(row, "race_meta", None)
+            if not (isinstance(rm, dict) and rm.get("mode") == "mogb_race"):
+                continue
+            role = rm.get("role") or getattr(row, "shard_id", None)
+            if not role:
+                continue
+            r = row.reading
+            samp = getattr(row, "sample", None)
+            live_train = bool(rm.get("live_train_subprocess"))
+            t_pids = list(getattr(samp, "train_pids", []) or []) if samp else []
+            run_id = rm.get("worker_run_id") or (row.verdict.job_id if row.verdict else None) or None
+            free_m = r.free_mib
+            bud_m = row.verdict.budget_mib if (row.verdict and row.verdict.budget_mib is not None) else rm.get("worker_budget_mib")
+            eff_avail = min(free_m, bud_m) if (free_m is not None and bud_m is not None) else free_m
+            eff_thr = rm.get("effective_threshold_mib") or rm.get("worker_need_mib")
+            ours_m = int(getattr(r, "ours_used_mib", 0) or 0)
+            stage = rm.get("stage")
+
+            prev_tr = self._last_training.get(role)
+            open_ep = self._open_episode.get(role)
+
+            if live_train:
+                # 若此卡之前有未闭环的交接 episode，且现在拉起了新训练子进程 -> 记录下场启动！
+                if open_ep is not None and open_ep.get("next_spawn_at") is None:
+                    open_ep["next_spawn_at"] = now
+                    open_ep["next_run_id"] = run_id
+                    open_ep["next_pid"] = t_pids[0] if t_pids else None
+                    open_ep["free_at_next_spawn_mib"] = free_m
+                    if ours_m > 0:
+                        open_ep["next_first_gpu_at"] = now
+                        open_ep["next_first_gpu_mib"] = ours_m
+                    open_ep.setdefault("events", []).append({
+                        "ts": now,
+                        "type": "next_spawn",
+                        "run_id": run_id,
+                        "pid": open_ep["next_pid"],
+                        "free_mib": free_m,
+                        "budget_mib": bud_m,
+                    })
+                    self._closed_episodes.append(classify_episode(open_ep))
+                    self._closed_episodes = self._closed_episodes[-self.max_episodes:]
+                    self._open_episode.pop(role, None)
+                    self._recent_archived.pop(role, None)
+                self._last_training[role] = {
+                    "run_id": run_id,
+                    "gpu_uuid": r.uuid,
+                    "free_mib": free_m,
+                    "ours_used_mib": ours_m,
+                    "last_seen_at": now,
+                }
+                continue
+
+            # 当前无实际训练子进程：若上一拍还在训练 -> 捕获“一场结束”并开启新交接 episode
+            if prev_tr is not None:
+                prev_rid = prev_tr.get("run_id") or "unknown"
+                ep_id = f"mogb-{role}-{prev_rid}-{int(now)}"
+                ep = {
+                    "episode_id": ep_id,
+                    "source": "mogb_race_monitor",
+                    "role": role,
+                    "gpu_uuid": r.uuid or prev_tr.get("gpu_uuid"),
+                    "prev_run_id": prev_rid,
+                    "prev_exit_at": now,
+                    "prev_archived_at": now if (prev_rid in done_ids) else None,
+                    "free_before_exit_mib": prev_tr.get("free_mib"),
+                    "free_after_exit_mib": free_m,
+                    "budget_after_exit_mib": bud_m,
+                    "need_mib": eff_thr if (run_id and run_id != prev_rid) else None,
+                    "next_candidate_run_id": run_id if (run_id and run_id != prev_rid) else None,
+                    "first_reached_need_at": None,
+                    "dropped_below_need_before_spawn_at": None,
+                    "next_claim_at": None,
+                    "next_spawn_at": None,
+                    "next_run_id": None,
+                    "next_pid": None,
+                    "next_first_gpu_at": None,
+                    "next_first_gpu_mib": None,
+                    "oom_detected": False,
+                    "vram_samples": [{
+                        "ts": now,
+                        "free_mib": free_m,
+                        "budget_mib": bud_m,
+                        "need_mib": eff_thr,
+                        "stage": stage,
+                    }],
+                    "events": [{
+                        "ts": now,
+                        "type": "prev_exit",
+                        "run_id": prev_rid,
+                        "free_mib": free_m,
+                        "budget_mib": bud_m,
+                    }],
+                }
+                if ep["need_mib"] is not None and eff_avail is not None and eff_avail >= ep["need_mib"]:
+                    ep["first_reached_need_at"] = now
+                if open_ep is not None:
+                    self._closed_episodes.append(classify_episode(open_ep))
+                    self._closed_episodes = self._closed_episodes[-self.max_episodes:]
+                self._open_episode[role] = ep
+                self._last_training.pop(role, None)
+                need_refresh = True
+                if prev_rid in done_ids:
+                    self._recent_archived[role] = {"run_id": prev_rid, "archived_at": _iso(now), "detected_at": now}
+                    archived_roles.append(role)
+                open_ep = ep
+
+            # 更新当前开放的交接 episode（跟踪归档确认、下一候选门槛重读、是否曾达标后失显存、认领复核）
+            if open_ep is not None:
+                prev_rid = open_ep.get("prev_run_id")
+                if prev_rid and prev_rid in done_ids and open_ep.get("prev_archived_at") is None:
+                    open_ep["prev_archived_at"] = now
+                    open_ep.setdefault("events", []).append({"ts": now, "type": "archived", "run_id": prev_rid, "free_mib": free_m})
+                    self._recent_archived[role] = {"run_id": prev_rid, "archived_at": _iso(now), "detected_at": now}
+                    archived_roles.append(role)
+                    need_refresh = True
+                if run_id and run_id != prev_rid:
+                    open_ep["next_candidate_run_id"] = run_id
+                    if eff_thr is not None:
+                        open_ep["need_mib"] = int(eff_thr)
+                        if open_ep.get("free_after_exit_mib") is not None:
+                            open_ep["deficit_after_exit_mib"] = max(0, int(eff_thr) - int(open_ep["free_after_exit_mib"]))
+                cur_need = open_ep.get("need_mib")
+                if cur_need is not None and eff_avail is not None:
+                    if eff_avail >= cur_need:
+                        if open_ep.get("first_reached_need_at") is None:
+                            open_ep["first_reached_need_at"] = now
+                            open_ep.setdefault("events", []).append({
+                                "ts": now,
+                                "type": "reached_threshold",
+                                "run_id": open_ep.get("next_candidate_run_id"),
+                                "free_mib": free_m,
+                                "budget_mib": bud_m,
+                                "need_mib": cur_need,
+                            })
+                    elif open_ep.get("first_reached_need_at") is not None and open_ep.get("dropped_below_need_before_spawn_at") is None:
+                        open_ep["dropped_below_need_before_spawn_at"] = now
+                        open_ep["uncontinued_reason"] = (
+                            f"曾达启动门槛（需 {cur_need:,} MiB），但在交接派发前失去显存（跌至空闲 {free_m} MiB / 预算 {bud_m} MiB，差 {cur_need - eff_avail:,} MiB）"
+                        )
+                        open_ep.setdefault("events", []).append({
+                            "ts": now,
+                            "type": "lost_vram_before_spawn",
+                            "run_id": open_ep.get("next_candidate_run_id"),
+                            "free_mib": free_m,
+                            "budget_mib": bud_m,
+                            "need_mib": cur_need,
+                        })
+                if stage == "claimed_rechecking" and open_ep.get("next_claim_at") is None:
+                    open_ep["next_claim_at"] = now
+                    open_ep.setdefault("events", []).append({
+                        "ts": now,
+                        "type": "claimed_rechecking",
+                        "run_id": run_id,
+                        "free_mib": free_m,
+                    })
+                # 记录关键显存变化轨迹（避免重复写相同值）
+                vs = open_ep.setdefault("vram_samples", [])
+                if not vs or vs[-1].get("free_mib") != free_m or vs[-1].get("stage") != stage:
+                    vs.append({"ts": now, "free_mib": free_m, "budget_mib": bud_m, "need_mib": cur_need, "stage": stage})
+                    if len(vs) > 40:
+                        del vs[:-40]
+            elif newly_done:
+                # 兜底：若某场在本工具刚重启前完成并被本次新扫描到归档，也触发一次“已归档”提示
+                for rid in sorted(newly_done):
+                    rec = (getattr(peaks, "completed_records", None) or {}).get(rid) or {}
+                    if rec.get("gpu_uuid") and rec.get("gpu_uuid") == r.uuid:
+                        self._recent_archived[role] = {"run_id": rid, "archived_at": _iso(now), "detected_at": now}
+                        archived_roles.append(role)
+
+        return {"need_refresh_receipts": need_refresh, "archived_roles": archived_roles}
+
+    def episodes(self) -> list[dict]:
+        out = list(self._closed_episodes)
+        for ep in self._open_episode.values():
+            out.append(classify_episode(ep))
+        out.sort(key=lambda x: (float(x.get("prev_exit_at") or 0.0), str(x.get("episode_id") or "")))
+        return out[-self.max_episodes:]
 
 
 if __name__ == "__main__":

@@ -229,14 +229,219 @@ def large_settings_from_cfg(race_cfg: dict) -> list[tuple[str, int]]:
 
 def remaining_large_runs(peaks: Any, race_cfg: dict) -> list[Any]:
     large_set = set(large_settings_from_cfg(race_cfg))
+    done_ids = getattr(peaks, "completed_ids", None) or set()
     out = []
     for j in (getattr(peaks, "pending", None) or []):
         if getattr(j, "method", None) != "MOGB":
+            continue
+        if getattr(j, "id", None) in done_ids:
             continue
         sk = parse_mogb_setting(getattr(j, "id", ""))
         if sk in large_set:
             out.append(j)
     return out
+
+
+def remaining_75_runs(peaks: Any) -> list[Any]:
+    """返回尚未完成的全部 75% 比例 MOGB 场次（BANKING 75% / OOS 75% / StackOverflow 75%）。"""
+    done_ids = getattr(peaks, "completed_ids", None) or set()
+    out = []
+    for j in (getattr(peaks, "pending", None) or []):
+        if getattr(j, "method", None) != "MOGB":
+            continue
+        if getattr(j, "id", None) in done_ids:
+            continue
+        sk = parse_mogb_setting(getattr(j, "id", ""))
+        if sk and sk[1] == 75:
+            out.append(j)
+    return out
+
+
+def has_live_train_subprocess(samp: Any) -> bool:
+    """“正在训练”严格以容器内是否存在实际训练子进程为准。"""
+    if samp is None:
+        return False
+    return bool(getattr(samp, "train_pids", None)) or bool(getattr(samp, "in_flight_jobs", None)) or (
+        getattr(samp, "work_state", "") == "训练运行中"
+    )
+
+
+def active_uncompleted_claims(race_snap: Optional["MogbRaceSnapshot"], peaks: Any = None) -> dict[str, dict]:
+    """返回尚未归档完成的活跃认领（排除已完成历史 owner.json）。"""
+    if not (race_snap and race_snap.readable):
+        return {}
+    done_ids = (getattr(peaks, "completed_ids", None) or set()) if (peaks and getattr(peaks, "readable", False)) else set()
+    return {
+        rid: dict(c)
+        for rid, c in sorted((race_snap.claims or {}).items())
+        if rid not in done_ids and isinstance(c, dict)
+    }
+
+
+def nearest_claimable_candidate(
+    peaks: Any,
+    race_cfg: dict,
+    race_snap: Optional["MogbRaceSnapshot"] = None,
+    repo_dir: Optional[str | Path] = None,
+    margin_gib: int = 4,
+    unknown_floor_gib: int = 26,
+    now: Optional[float] = None,
+) -> Optional[dict]:
+    """计算队列中当前可认领（未完成、未活跃认领、未在活跃退避中）的最易达标候选及其最新估值 + 4 GiB 门槛。"""
+    if peaks is None or not getattr(peaks, "readable", False):
+        return None
+    t = time.time() if now is None else now
+    done_ids = getattr(peaks, "completed_ids", None) or set()
+    act_claims = set(active_uncompleted_claims(race_snap, peaks).keys())
+    act_bo = set(race_snap.active_backoffs(t).keys()) if (race_snap and race_snap.readable) else set()
+    ests = compute_setting_estimates_bytes(peaks, race_cfg, race_snap=race_snap, repo_dir=repo_dir)
+    cands: list[dict] = []
+    for j in (getattr(peaks, "pending", None) or []):
+        if getattr(j, "method", None) != "MOGB":
+            continue
+        rid = getattr(j, "id", "")
+        if not rid or rid in done_ids or rid in act_claims or rid in act_bo:
+            continue
+        pair = ests.get(rid)
+        if pair is None:
+            continue
+        est_b, is_meas = pair
+        est_mib = ceil_div(est_b, MIB)
+        need_mib = est_mib + int(margin_gib) * GIB_MIB
+        eff_thr = need_mib if is_meas else max(need_mib, int(unknown_floor_gib) * GIB_MIB)
+        cands.append({
+            "run_id": rid,
+            "estimate_bytes": est_b,
+            "estimate_mib": est_mib,
+            "need_mib": need_mib,
+            "effective_threshold_mib": eff_thr,
+            "measured_setting": bool(is_meas),
+        })
+    if not cands:
+        return None
+    cands.sort(key=lambda x: (x["effective_threshold_mib"], x["need_mib"], x["run_id"]))
+    return cands[0]
+
+
+def select_focus_card(
+    cards_by_role: dict[str, dict],
+    prev_focus_role: Optional[str] = None,
+    hysteresis_mib: int = 512,
+    near_threshold_mib: int = 4096,
+    normal_interval_s: float = 5.0,
+    fast_interval_s: float = 2.0,
+    non_focus_interval_s: float = 15.0,
+) -> dict:
+    """同一时刻只盯一张在线、空闲、无本项目训练进程的卡（优先实际空闲显存较高者，带 512 MiB 防抖滞回）。
+    离门槛较远保持观察；进入门槛下方 4 GiB 内（含已达门槛待接续）对该焦点卡加密采样。
+    """
+    eligible: list[dict] = []
+    for role, info in sorted((cards_by_role or {}).items()):
+        if not isinstance(info, dict):
+            continue
+        free_m = info.get("raw_free_mib")
+        if free_m is None:
+            continue
+        if info.get("train_active"):
+            continue
+        if info.get("halted"):
+            continue
+        eligible.append(dict(info, role=role))
+
+    if not eligible:
+        return {
+            "focus_role": None,
+            "focus_instance": None,
+            "focus_gpu_uuid": None,
+            "focus_free_mib": None,
+            "focus_budget_mib": None,
+            "candidate_run_id": None,
+            "candidate_estimate_mib": None,
+            "candidate_need_mib": None,
+            "effective_threshold_mib": None,
+            "gap_mib": None,
+            "within_4gib": False,
+            "threshold_met": False,
+            "sampling_mode": "no_idle_card",
+            "sample_interval_s": float(normal_interval_s),
+            "non_focus_sample_interval_s": float(normal_interval_s),
+            "hysteresis_mib": int(hysteresis_mib),
+            "near_threshold_mib": int(near_threshold_mib),
+            "reason": "当前无在线且空闲（无本项目训练进程）的可盯候选卡",
+        }
+
+    # 优先从 worker 在线且未过期的空闲卡中选；若均暂未确认，则回退到全部在线空闲卡
+    healthy = [x for x in eligible if x.get("worker_online") and not x.get("worker_stale")]
+    pool = healthy if healthy else eligible
+    pool.sort(key=lambda x: (int(x.get("raw_free_mib") or -1), int(x.get("budget_mib") or -1), -ord(str(x["role"])[0])), reverse=True)
+    best = pool[0]
+
+    chosen = best
+    if prev_focus_role:
+        prev_item = next((x for x in pool if x["role"] == prev_focus_role), None)
+        if prev_item is not None and prev_item["role"] != best["role"]:
+            if int(best.get("raw_free_mib") or 0) < int(prev_item.get("raw_free_mib") or 0) + int(hysteresis_mib):
+                chosen = prev_item
+
+    free_m = int(chosen["raw_free_mib"])
+    bud_m = int(chosen["budget_mib"]) if chosen.get("budget_mib") is not None else free_m
+    eff_avail = min(free_m, bud_m)
+    cand_id = chosen.get("candidate_run_id")
+    est_m = chosen.get("candidate_estimate_mib")
+    need_m = chosen.get("candidate_need_mib")
+    eff_thr = chosen.get("effective_threshold_mib")
+    if eff_thr is None:
+        eff_thr = need_m
+    gap_m = max(0, int(eff_thr) - eff_avail) if eff_thr is not None else None
+    threshold_met = bool(gap_m is not None and gap_m == 0)
+    within_4g = bool(gap_m is not None and gap_m <= int(near_threshold_mib))
+
+    if chosen.get("stage") == "claimed_rechecking":
+        s_mode = "handoff_verify"
+        s_int = float(fast_interval_s)
+        reason = (
+            f"焦点卡 {chosen['role']} 已认领复核 {cand_id or '?'}（空闲 {free_m:,} MiB / 预算 {bud_m:,} MiB），加密采样确认训练子进程与心跳"
+        )
+    elif threshold_met:
+        s_mode = "handoff_verify"
+        s_int = float(fast_interval_s)
+        reason = (
+            f"焦点卡 {chosen['role']} 已达启动门槛（空闲 {free_m:,} MiB / 预算 {bud_m:,} MiB ≥ 门槛 {int(eff_thr):,} MiB，候选 {cand_id or '?'}），交由现有 worker 派发并加密验证接续"
+        )
+    elif within_4g:
+        s_mode = "fast_near_threshold"
+        s_int = float(fast_interval_s)
+        reason = (
+            f"焦点卡 {chosen['role']} 进入门槛下方 4 GiB 区间（空闲 {free_m:,} MiB / 预算 {bud_m:,} MiB，候选 {cand_id or '?'} 需 {int(eff_thr):,} MiB，差 {gap_m:,} MiB），加密至每 {s_int:g}s 采样"
+        )
+    else:
+        s_mode = "observe"
+        s_int = float(normal_interval_s)
+        gap_txt = f"差 {gap_m:,} MiB（门槛 {int(eff_thr):,} MiB）" if (gap_m is not None and eff_thr is not None) else "等待候选门槛"
+        reason = (
+            f"焦点卡 {chosen['role']} 离门槛较远保持观察（空闲 {free_m:,} MiB / 预算 {bud_m:,} MiB，候选 {cand_id or '?'}，{gap_txt}）"
+        )
+
+    return {
+        "focus_role": chosen["role"],
+        "focus_instance": chosen.get("instance"),
+        "focus_gpu_uuid": chosen.get("gpu_uuid"),
+        "focus_free_mib": free_m,
+        "focus_budget_mib": bud_m,
+        "candidate_run_id": cand_id,
+        "candidate_estimate_mib": est_m,
+        "candidate_need_mib": need_m,
+        "effective_threshold_mib": int(eff_thr) if eff_thr is not None else None,
+        "gap_mib": gap_m,
+        "within_4gib": within_4g,
+        "threshold_met": threshold_met,
+        "sampling_mode": s_mode,
+        "sample_interval_s": s_int,
+        "non_focus_sample_interval_s": float(non_focus_interval_s),
+        "hysteresis_mib": int(hysteresis_mib),
+        "near_threshold_mib": int(near_threshold_mib),
+        "reason": reason,
+    }
 
 
 def verify_large_card_candidate(
@@ -307,6 +512,39 @@ def verify_large_card_candidate(
         else:
             unfit_runs.append(rec)
 
+    runs_75 = remaining_75_runs(peaks)
+    fits_75: list[dict] = []
+    unfit_75: list[dict] = []
+    for j in runs_75:
+        est_pair = ests.get(j.id)
+        if est_pair is None:
+            continue
+        est_b, is_meas = est_pair
+        need_mib = ceil_div(est_b, MIB) + margin_gib * GIB_MIB
+        ok = False
+        if free_mib is not None and budget_mib is not None:
+            ok = same_source_fits(
+                est_b,
+                is_meas,
+                free_mib * MIB,
+                budget_mib * MIB,
+                unknown_floor_gib=unknown_floor_gib,
+                margin_gib=margin_gib,
+                rules_mod=rules_mod,
+            )
+        rec = {
+            "run_id": j.id,
+            "estimate_bytes": est_b,
+            "estimate_mib": ceil_div(est_b, MIB),
+            "need_with_margin_mib": need_mib,
+            "measured_setting": is_meas,
+            "fits": ok,
+        }
+        if ok:
+            fits_75.append(rec)
+        else:
+            unfit_75.append(rec)
+
     env_ok = bool(
         isinstance(env_info, dict)
         and env_info.get("shared_dir")
@@ -318,17 +556,24 @@ def verify_large_card_candidate(
         and free_mib is not None
         and budget_mib is not None
         and env_ok
-        and len(fits_runs) > 0
+        and (len(fits_runs) > 0 or len(fits_75) > 0)
     )
     if ready_for_codex:
-        handoff_status = f"已核验（可放 {len(fits_runs)}/{len(large_runs)} 场大设置，待训练端登记及部署）"
+        handoff_status = (
+            f"已核验（可放 {len(fits_75)}/{len(runs_75)} 场 75% 场次；"
+            f"大设置 {len(fits_runs)}/{len(large_runs)} 场，待训练端登记及部署）"
+        )
     elif not env_ok:
         handoff_status = "待环境核验（共享盘或 CUDA 环境未确认）"
     else:
-        handoff_status = f"显存暂未满足大设置估值+4GiB余量（实测空闲 {free_mib} MiB，预算 {budget_mib} MiB）"
+        handoff_status = f"显存暂未满足大设置/75%估值+4GiB余量（实测空闲 {free_mib} MiB，预算 {budget_mib} MiB）"
 
     fits_all_ids: list[str] = [x["run_id"] for x in fits_runs]
     seen_fit_ids = set(fits_all_ids)
+    for x in fits_75:
+        if x["run_id"] not in seen_fit_ids:
+            fits_all_ids.append(x["run_id"])
+            seen_fit_ids.add(x["run_id"])
     for j in (getattr(peaks, "pending", None) or []):
         if getattr(j, "method", None) != "MOGB" or j.id in seen_fit_ids:
             continue
@@ -362,10 +607,17 @@ def verify_large_card_candidate(
         "verified_at": datetime.fromtimestamp(t, tz=timezone.utc).astimezone().isoformat(timespec="seconds"),
         "planning_range_gib": [int(planning_range_gib[0]), int(planning_range_gib[1])],
         "margin_gib": int(margin_gib),
+        "reservation_preference": "platform_reservation_or_dedicated_instance",
         "large_remaining_total": len(large_runs),
         "large_remaining_by_setting": by_setting_rem,
         "fits_large_count": len(fits_runs),
         "fits_large_run_ids": [x["run_id"] for x in fits_runs],
+        "remaining_75_total": len(runs_75),
+        "fits_75_count": len(fits_75),
+        "fits_75_run_ids": [x["run_id"] for x in fits_75],
+        "fits_75_runs": fits_75[:15],
+        "unfit_75_count": len(unfit_75),
+        "unfit_75_runs": unfit_75[:15],
         "runnable_run_ids": fits_all_ids,
         "fits_large_runs": fits_runs[:15],
         "unfit_large_count": len(unfit_runs),
@@ -598,9 +850,12 @@ def build_race_verdict(
     stale_s: float = 90.0,
     peaks: Any = None,
     repo_dir: Optional[str | Path] = None,
+    archived_info: Optional[dict] = None,
+    near_threshold_mib: int = 4096,
 ) -> tuple[Verdict, dict]:
     """优先消费共享盘 status-{ROLE}.json + claims + backoff + HALTED.json，并按 ops/mogb/resource_rules.py 同源公式展示准入。
-    26 GiB 预算下限仅适用于没有同设置实测值的首场；已测设置（如 BANKING 25%）不设 26 GiB 下限。
+    严格区分四态（等待显存 / 已认领复核 / 实际训练 / 已归档），“正在训练”严格以容器内训练子进程为准，
+    并计算距离可认领候选启动门槛的显存缺口与门槛下方 4 GiB 加密采样标记。
     """
     t = time.time() if now is None else now
     ad = admission_cfg or {}
@@ -614,23 +869,42 @@ def build_race_verdict(
     rules_mod = load_resource_rules(repo_dir, str(race_cfg.get("estimate_module") or "ops/mogb/resource_rules.py"))
     measured_map = measured_settings_from_peaks(peaks)
     large_set = set(large_settings_from_cfg(race_cfg))
+    live_train_proc = has_live_train_subprocess(samp)
+    t_pids = list(getattr(samp, "train_pids", []) or []) if samp else []
+    done_ids = (getattr(peaks, "completed_ids", None) or set()) if (peaks and getattr(peaks, "readable", False)) else set()
 
     meta: dict[str, Any] = {
         "mode": "mogb_race",
         "role": role,
+        "stage": "waiting_vram",
+        "stage_zh": "等待显存",
         "worker_state": None,
         "worker_state_zh": "待复核",
         "worker_run_id": None,
         "worker_pid": None,
         "worker_host": None,
+        "worker_deployment_commit": None,
         "worker_updated_at": None,
         "worker_stale": False,
         "worker_stale_age_s": None,
         "worker_estimate_bytes": None,
         "worker_estimate_mib": None,
         "worker_need_mib": None,
+        "effective_threshold_mib": None,
+        "gap_mib": None,
+        "within_4gib": False,
+        "threshold_met": False,
         "worker_free_mib": None,
         "worker_budget_mib": None,
+        "live_train_subprocess": live_train_proc,
+        "handoff_confirmed": {
+            "claim_ok": False,
+            "train_pid_ok": live_train_proc,
+            "heartbeat_fresh": False,
+            "all_confirmed": False,
+        },
+        "archived_run_id": (archived_info or {}).get("run_id") if isinstance(archived_info, dict) else None,
+        "archived_at": (archived_info or {}).get("archived_at") if isinstance(archived_info, dict) else None,
         "setting_key": None,
         "measured_setting": None,
         "is_large_setting": False,
@@ -638,6 +912,7 @@ def build_race_verdict(
         "same_source_fits": None,
         "resource_rules_loaded": rules_mod is not None,
         "claims": {},
+        "active_claims": {},
         "active_backoffs": {},
         "fallbacks": {},
         "halted": None,
@@ -649,6 +924,8 @@ def build_race_verdict(
 
     if race_snap is None or not race_snap.readable:
         err = race_snap.error if race_snap else "尚未读取共享盘竞跑状态"
+        meta["stage"] = "stale"
+        meta["stage_zh"] = "待复核"
         v = Verdict(
             None,
             f"待复核：未读到 MOGB 竞跑状态（{err}）",
@@ -673,6 +950,16 @@ def build_race_verdict(
         }
         for rid, c in sorted((race_snap.claims or {}).items())
     }
+    act_claims = active_uncompleted_claims(race_snap, peaks)
+    meta["active_claims"] = {
+        rid: {
+            "role": c.get("role"),
+            "gpu_uuid": c.get("gpu_uuid"),
+            "pid": c.get("pid"),
+            "at": c.get("at"),
+        }
+        for rid, c in act_claims.items()
+    }
     act_bo = race_snap.active_backoffs(t)
     meta["active_backoffs"] = {
         rid: {
@@ -691,6 +978,8 @@ def build_race_verdict(
     if not isinstance(st, dict):
         reason = f"待复核：缺少 status-{role or '?'}.json（请核实 worker 进程与子进程，禁止自动清锁）"
         meta["worker_stale"] = True
+        meta["stage"] = "stale"
+        meta["stage_zh"] = "待复核"
         v = Verdict(
             None,
             reason,
@@ -714,11 +1003,23 @@ def build_race_verdict(
     age_s = (t - w_updated_ts) if w_updated_ts is not None else None
     is_stale = bool(age_s is not None and age_s > stale_s and w_state != "complete")
 
-    setting_key = parse_mogb_setting(w_run_id)
+    nearest_cand = nearest_claimable_candidate(
+        peaks,
+        race_cfg,
+        race_snap=race_snap,
+        repo_dir=repo_dir,
+        margin_gib=margin_gib,
+        unknown_floor_gib=unknown_floor_gib,
+        now=t,
+    )
+    eff_run_id = w_run_id or (nearest_cand["run_id"] if nearest_cand else None)
+    setting_key = parse_mogb_setting(eff_run_id)
     if isinstance(st.get("measured_setting"), bool):
         is_measured = bool(st["measured_setting"])
     elif setting_key is not None:
         is_measured = setting_key in measured_map
+    elif nearest_cand is not None:
+        is_measured = bool(nearest_cand["measured_setting"])
     else:
         is_measured = False
     is_large = bool(setting_key and setting_key in large_set)
@@ -731,6 +1032,8 @@ def build_race_verdict(
 
     est_bytes = st.get("estimate_bytes")
     est_bytes_i = int(est_bytes) if isinstance(est_bytes, (int, float)) and est_bytes > 0 else None
+    if est_bytes_i is None and nearest_cand is not None and (w_run_id is None or w_run_id == nearest_cand["run_id"]):
+        est_bytes_i = int(nearest_cand["estimate_bytes"])
     est_mib = ceil_div(est_bytes_i, MIB) if est_bytes_i is not None else None
     # 若未来 worker 直接在 status-{ROLE}.json 给出 need_mib / required_free_mib / need_bytes，优先直接透传！
     w_explicit_need = st.get("need_mib") or st.get("required_free_mib")
@@ -768,20 +1071,57 @@ def build_race_verdict(
             rules_mod=rules_mod,
         )
 
+    eff_threshold_mib: Optional[int] = None
+    if job_need_mib is not None:
+        eff_threshold_mib = max(job_need_mib, floor_mib) if floor_mib is not None else job_need_mib
+    elif floor_mib is not None:
+        eff_threshold_mib = floor_mib
+
+    avail_for_gap: Optional[int] = None
+    if raw_free is not None and eff_budget_mib is not None:
+        avail_for_gap = min(raw_free, eff_budget_mib)
+    elif raw_free is not None:
+        avail_for_gap = raw_free
+    elif eff_budget_mib is not None:
+        avail_for_gap = eff_budget_mib
+    gap_mib = max(0, eff_threshold_mib - avail_for_gap) if (eff_threshold_mib is not None and avail_for_gap is not None) else None
+    threshold_met = bool(gap_mib is not None and gap_mib == 0)
+    within_4gib = bool(gap_mib is not None and gap_mib <= int(near_threshold_mib))
+
+    claim_doc = (race_snap.claims or {}).get(str(w_run_id or "")) if w_run_id else None
+    claim_ok = bool(
+        isinstance(claim_doc, dict)
+        and (claim_doc.get("role") == role or (r.uuid and claim_doc.get("gpu_uuid") == r.uuid))
+    )
+    hb_fresh = bool(not is_stale and w_updated_ts is not None)
+    handoff_conf = {
+        "claim_ok": claim_ok,
+        "train_pid_ok": live_train_proc,
+        "heartbeat_fresh": hb_fresh,
+        "all_confirmed": bool(claim_ok and live_train_proc and hb_fresh),
+    }
+
     meta.update({
         "worker_state": w_state,
         "worker_state_zh": WORKER_STATE_ZH.get(w_state, f"worker:{w_state}"),
-        "worker_run_id": w_run_id,
+        "worker_run_id": eff_run_id,
         "worker_pid": w_pid,
         "worker_host": w_host,
+        "worker_deployment_commit": st.get("deployment_commit"),
         "worker_updated_at": w_updated_raw,
         "worker_stale": is_stale,
         "worker_stale_age_s": round(age_s, 1) if age_s is not None else None,
         "worker_estimate_bytes": est_bytes_i,
         "worker_estimate_mib": est_mib,
         "worker_need_mib": job_need_mib,
+        "effective_threshold_mib": eff_threshold_mib,
+        "gap_mib": gap_mib,
+        "within_4gib": within_4gib,
+        "threshold_met": threshold_met,
         "worker_free_mib": w_free_mib,
         "worker_budget_mib": w_budget_mib,
+        "live_train_subprocess": live_train_proc,
+        "handoff_confirmed": handoff_conf,
         "setting_key": list(setting_key) if setting_key else None,
         "measured_setting": is_measured if setting_key is not None or isinstance(st.get("measured_setting"), bool) else None,
         "is_large_setting": is_large,
@@ -791,10 +1131,10 @@ def build_race_verdict(
 
     # 候选门槛描述完全取自 worker 上报的 run_id 与 estimate_bytes，并标注已测/未测语义
     meas_tag = "已测设置·无26GiB下限" if is_measured else f"未测设置首场·需预算≥{unknown_floor_gib}GiB"
-    if w_run_id and est_mib is not None:
-        gate = f"MOGB（{w_run_id}｜{meas_tag}）：估值 {est_mib:,} MiB ({gib_str(est_mib)}) + {margin_gib} GiB 余量"
-    elif w_run_id:
-        gate = f"MOGB（{w_run_id}｜{meas_tag}）"
+    if eff_run_id and est_mib is not None:
+        gate = f"MOGB（{eff_run_id}｜{meas_tag}）：估值 {est_mib:,} MiB ({gib_str(est_mib)}) + {margin_gib} GiB 余量"
+    elif eff_run_id:
+        gate = f"MOGB（{eff_run_id}｜{meas_tag}）"
     else:
         gate = "MOGB 双卡竞跑"
 
@@ -806,12 +1146,19 @@ def build_race_verdict(
         if floor_mib is None
         else f"未测设置首场须预算 ≥{floor_mib:,} MiB"
     )
+    gap_part = (
+        "已达启动门槛（可由 worker 派发）"
+        if threshold_met
+        else (f"差 {gap_mib:,} MiB" + ("（进入门槛下方 4 GiB 加密区）" if within_4gib else "") if gap_mib is not None else "")
+    )
 
     # 1) 共享队列 HALTED.json
     if race_snap.halted is not None or w_state == "halted":
         h_doc = race_snap.halted or {}
         h_reason = str(h_doc.get("reason") or w_reason_extra or "见 HALTED.json")[:140]
-        h_run = h_doc.get("run_id") or w_run_id or ""
+        h_run = h_doc.get("run_id") or eff_run_id or ""
+        meta["stage"] = "halted"
+        meta["stage_zh"] = "共享队列已暂停"
         meta["worker_state_zh"] = "共享队列已暂停（HALTED.json）"
         v = Verdict(
             False,
@@ -821,7 +1168,7 @@ def build_race_verdict(
             need_mib=job_need_mib,
             budget_mib=eff_budget_mib,
             estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
+            job_id=str(eff_run_id or ""),
             shard_id=role,
             job_need_mib=job_need_mib,
             budget_floor_mib=floor_mib,
@@ -832,8 +1179,9 @@ def build_race_verdict(
     # 2) 状态文件过期 -> 待复核（显示上次更新时间，核实 PID 和子进程，严禁自动清锁）
     if is_stale:
         ts_lbl = str(w_updated_raw or "未知")
+        meta["stage"] = "stale"
+        meta["stage_zh"] = "待复核"
         meta["worker_state_zh"] = "状态过期（待复核）"
-        t_pids = list(getattr(samp, "train_pids", []) or []) if samp else []
         v = Verdict(
             None,
             f"待复核：status-{role}.json 已过期 {int(age_s or 0)}s（上次更新 {ts_lbl}；worker PID={w_pid}，容器训练子进程={t_pids or '无'}；请核实 PID 与子进程后再处理，禁止自动清锁）",
@@ -842,7 +1190,7 @@ def build_race_verdict(
             need_mib=job_need_mib,
             budget_mib=eff_budget_mib,
             estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
+            job_id=str(eff_run_id or ""),
             shard_id=role,
             job_need_mib=job_need_mib,
             budget_floor_mib=floor_mib,
@@ -851,17 +1199,30 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 3) 认领后二次显存检查（严禁显示为“正在训练”！）
-    if w_state == "claimed_rechecking_vram":
+    # 3) 实际训练：严格以容器内存在实际训练子进程为准（并附带认领记录 + 心跳三要素确认）
+    if live_train_proc:
+        gpu_actual = st.get("gpu_uuid") or r.uuid or "未知"
+        pid_hint = f"，PID={','.join(str(x) for x in t_pids)}" if t_pids else ""
+        in_flight = list(getattr(samp, "in_flight_jobs", []) or []) if samp else []
+        run_actual = eff_run_id or (in_flight[0].get("id") if in_flight else None) or "?"
+        meta["stage"] = "training"
+        meta["stage_zh"] = "实际训练"
+        meta["worker_state_zh"] = "实际训练"
+        meta["worker_run_id"] = run_actual
+        conf_txt = (
+            "认领+子进程+心跳已确认"
+            if handoff_conf["all_confirmed"]
+            else ("子进程+心跳已确认" if hb_fresh else "子进程存活")
+        )
         v = Verdict(
             False,
-            f"已认领 {w_run_id or '?'}，正在执行二次显存复核（尚未开始训练；实测空闲 {raw_free_s} MiB，{need_part}，{bud_part}）",
+            f"训练运行中（实际训练）：角色 {role} · {run_actual}（实际卡 {gpu_actual}{pid_hint}；{conf_txt}；实测空闲 {raw_free_s} MiB，{bud_part}）",
             gate,
             "MOGB",
             need_mib=job_need_mib,
             budget_mib=eff_budget_mib,
             estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
+            job_id=str(run_actual),
             shard_id=role,
             job_need_mib=job_need_mib,
             budget_floor_mib=floor_mib,
@@ -869,11 +1230,69 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 4) 另一卡已认领 / 退避等待
+    # 4) 已归档：刚完成上一场并写入共享盘回执（或 worker 仍停在刚完成的 run_id 上但子进程已退出且回执已归档）
+    arch_run = (archived_info or {}).get("run_id") if isinstance(archived_info, dict) else None
+    if not arch_run and w_state == "training" and w_run_id and w_run_id in done_ids:
+        arch_run = w_run_id
+    if arch_run and w_state != "complete":
+        meta["stage"] = "archived"
+        meta["stage_zh"] = "已归档"
+        meta["worker_state_zh"] = "已归档"
+        meta["archived_run_id"] = arch_run
+        next_hint = f"下一候选 {eff_run_id}" if (eff_run_id and eff_run_id != arch_run) else "待重读下一候选"
+        if threshold_met and eff_run_id and eff_run_id != arch_run:
+            tail = f"{next_hint} 门槛仍满足（{need_part}），继续交由现有 worker 派发"
+        elif gap_mib is not None and eff_run_id and eff_run_id != arch_run:
+            tail = f"{next_hint} 容量不足（{need_part}，差 {gap_mib:,} MiB），回到等待显存"
+        else:
+            tail = f"{next_hint}，重读门槛中"
+        v = Verdict(
+            False,
+            f"已归档：{arch_run} 完成回执已入库（实测空闲 {raw_free_s} MiB，{bud_part}；{tail}）",
+            gate,
+            "MOGB",
+            need_mib=job_need_mib,
+            budget_mib=eff_budget_mib,
+            estimate_mib=est_mib,
+            job_id=str(eff_run_id or ""),
+            shard_id=role,
+            job_need_mib=job_need_mib,
+            budget_floor_mib=floor_mib,
+            raw_free_mib=raw_free,
+        )
+        return v, meta
+
+    # 5) 认领后二次显存复核（或 worker 标 training 但尚无训练子进程——严格以训练子进程为准，绝不误报“实际训练”！）
+    if w_state in ("claimed_rechecking_vram", "training"):
+        meta["stage"] = "claimed_rechecking"
+        meta["stage_zh"] = "已认领复核"
+        meta["worker_state_zh"] = "已认领复核"
+        sub_note = (
+            "worker 标 training 但尚未检测到训练子进程，以子进程为准暂显示已认领复核"
+            if w_state == "training"
+            else "正在执行二次显存复核（尚未开始训练）"
+        )
+        v = Verdict(
+            False,
+            f"已认领复核 {eff_run_id or '?'}：{sub_note}（实测空闲 {raw_free_s} MiB，{need_part}，{bud_part}）",
+            gate,
+            "MOGB",
+            need_mib=job_need_mib,
+            budget_mib=eff_budget_mib,
+            estimate_mib=est_mib,
+            job_id=str(eff_run_id or ""),
+            shard_id=role,
+            job_need_mib=job_need_mib,
+            budget_floor_mib=floor_mib,
+            raw_free_mib=raw_free,
+        )
+        return v, meta
+
+    # 6) 另一卡已认领 / 退避等待
     if w_state in ("waiting_for_owner", "waiting_for_owner_or_backoff"):
         c_desc = [
             f"{rid}(角色 {c.get('role') or '?'} / {str(c.get('gpu_uuid') or '')[:14]})"
-            for rid, c in sorted((race_snap.claims or {}).items())
+            for rid, c in sorted((act_claims or race_snap.claims or {}).items())
         ]
         bo_desc = [
             f"{rid}(退避至 {int(max(0, float(bo['retry_after']) - t))}s 后)"
@@ -888,6 +1307,8 @@ def build_race_verdict(
             detail_parts.append(w_reason_extra)
         detail = "；".join(detail_parts) or "等待其他卡释放认领或退避结束"
         lbl = "另一卡已认领" if (c_desc and not bo_desc) else "另一卡已认领 / 退避等待"
+        meta["stage"] = "waiting_vram"
+        meta["stage_zh"] = "等待显存"
         meta["worker_state_zh"] = lbl
         v = Verdict(
             False,
@@ -897,7 +1318,7 @@ def build_race_verdict(
             need_mib=job_need_mib,
             budget_mib=eff_budget_mib,
             estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
+            job_id=str(eff_run_id or ""),
             shard_id=role,
             job_need_mib=job_need_mib,
             budget_floor_mib=floor_mib,
@@ -905,40 +1326,22 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 5) 正在训练（直接显示实际 GPU UUID、角色和 run_id）
-    if w_state == "training":
-        gpu_actual = st.get("gpu_uuid") or r.uuid or "未知"
-        t_pids = list(getattr(samp, "train_pids", []) or []) if samp else []
-        pid_hint = f"，PID={','.join(str(x) for x in t_pids)}" if t_pids else ""
-        v = Verdict(
-            False,
-            f"训练运行中：角色 {role} · {w_run_id or '?'}（实际卡 {gpu_actual}{pid_hint}；实测空闲 {raw_free_s} MiB，{bud_part}）",
-            gate,
-            "MOGB",
-            need_mib=job_need_mib,
-            budget_mib=eff_budget_mib,
-            estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
-            shard_id=role,
-            job_need_mib=job_need_mib,
-            budget_floor_mib=floor_mib,
-            raw_free_mib=raw_free,
-        )
-        return v, meta
-
-    # 6) 等待显存（直接展示 worker 上报的本场需求、实测空闲与预算；26 GiB 下限仅约束未测设置首场）
+    # 7) 等待显存（直接展示 worker 上报的本场需求、实测空闲、预算与距离启动差额）
     if w_state == "waiting_for_vram":
+        meta["stage"] = "waiting_vram"
+        meta["stage_zh"] = "等待显存"
         extra_s = f"；{w_reason_extra}" if w_reason_extra else ""
         wf_s = f"，{w_free_part}" if w_free_part else ""
+        gap_s = f"，{gap_part}" if gap_part else ""
         v = Verdict(
             False,
-            f"等待显存（worker 报告）：实测空闲 {raw_free_s} MiB，{need_part}（{bud_part}{wf_s}，{floor_part}{extra_s}）",
+            f"等待显存（worker 报告）：实测空闲 {raw_free_s} MiB，{need_part}{gap_s}（{bud_part}{wf_s}，{floor_part}{extra_s}）",
             gate,
             "MOGB",
             need_mib=job_need_mib,
             budget_mib=eff_budget_mib,
             estimate_mib=est_mib,
-            job_id=str(w_run_id or ""),
+            job_id=str(eff_run_id or ""),
             shard_id=role,
             job_need_mib=job_need_mib,
             budget_floor_mib=floor_mib,
@@ -946,9 +1349,11 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 7) 全部完成
+    # 8) 全部完成
     if w_state == "complete":
         comp_n = st.get("completed", race_cfg.get("unique_runs", 45))
+        meta["stage"] = "complete"
+        meta["stage_zh"] = "已归档"
         v = Verdict(
             False,
             f"本批 MOGB 已全部完成（{comp_n}/{race_cfg.get('unique_runs', 45)}）",
@@ -962,17 +1367,20 @@ def build_race_verdict(
         )
         return v, meta
 
-    # 8) scanning 或 Codex 未来新增的任意状态：无损透传展示！
+    # 9) scanning 或 Codex 未来新增的任意状态：无损透传展示！
     extra_s = f"：{w_reason_extra}" if w_reason_extra else ""
+    gap_s = f"，{gap_part}" if gap_part else ""
+    meta["stage"] = "waiting_vram"
+    meta["stage_zh"] = "等待显存"
     v = Verdict(
         False,
-        f"{meta['worker_state_zh']}{extra_s}（实测空闲 {raw_free_s} MiB，{need_part}，{bud_part}）",
+        f"{meta['worker_state_zh']}{extra_s}（实测空闲 {raw_free_s} MiB，{need_part}{gap_s}，{bud_part}）",
         gate,
         "MOGB",
         need_mib=job_need_mib,
         budget_mib=eff_budget_mib,
         estimate_mib=est_mib,
-        job_id=str(w_run_id or ""),
+        job_id=str(eff_run_id or ""),
         shard_id=role,
         job_need_mib=job_need_mib,
         budget_floor_mib=floor_mib,

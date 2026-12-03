@@ -63,7 +63,7 @@ def _run_loop(cfg: Config, once: bool = False, max_ticks: int = 0, config_path: 
             ctrl.tick()
             console.print(build_view(ctrl.snapshot()))
             return 0
-        with Live(build_view(ctrl.snapshot()), console=console, refresh_per_second=1, screen=True) as live:
+        with Live(build_view(ctrl.snapshot()), console=console, refresh_per_second=1, screen=False, vertical_overflow="visible") as live:
             while True:
                 res = ctrl.tick()
                 live.update(build_view(ctrl.snapshot()))

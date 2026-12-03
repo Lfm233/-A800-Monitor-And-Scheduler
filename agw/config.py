@@ -106,6 +106,7 @@ class ShieldCfg:
     handoff_observer: bool = False        # 开启后在容器内常驻 0 显存观察进程（训练期只观察不占显存），记录连续交接时间线并 0.5s 快反
     watch_interval_s: float = 0.5         # 观察进程轮询间隔（秒）
     worker_priority_grace_s: float = 10.0 # 上场退出或释放护航后已达标时，让现有 worker 优先派发的保护窗（不抢占）
+    allow_in_mogb_race: bool = False      # 默认 MOGB 竞跑期禁用护航；仅当操作者显式为指定卡设为 true 时允许该卡柔性护航
     shard_overrides: dict = field(default_factory=dict)  # 按分片 ID（如 "A"）、物理卡 UUID 或实例名单独覆写护航参数
 
     def for_target(self, shard_id: Optional[str] = None, gpu_uuid: Optional[str] = None,
@@ -135,6 +136,7 @@ class ShieldCfg:
             "handoff_observer": self.handoff_observer,
             "watch_interval_s": self.watch_interval_s,
             "worker_priority_grace_s": self.worker_priority_grace_s,
+            "allow_in_mogb_race": self.allow_in_mogb_race,
             "shard_overrides": self.shard_overrides,
         }
         for k, v in merged.items():

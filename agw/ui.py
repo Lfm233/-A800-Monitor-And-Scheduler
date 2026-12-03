@@ -20,6 +20,27 @@ def _fmt_ts(ts: Optional[float], tz) -> str:
     return datetime.fromtimestamp(ts, tz).strftime("%H:%M:%S")
 
 
+def _fmt_iso_hms(raw: Optional[str], tz) -> str:
+    if not raw:
+        return "未知"
+    s = str(raw).strip()
+    try:
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        return datetime.fromisoformat(s).astimezone(tz).strftime("%H:%M:%S")
+    except Exception:
+        return s[11:19] if len(s) >= 19 else s
+
+
+def _short_log_name(path_s: Optional[str]) -> str:
+    if not path_s:
+        return ""
+    s = str(path_s).strip()
+    if len(s) <= 32:
+        return s
+    return s.replace("\\", "/").rsplit("/", 1)[-1]
+
+
 def _container_state_label(s, launchable: bool = False) -> tuple[str, str]:
     """返回 (展示文字, rich 样式)。"""
     if s is None:
@@ -75,7 +96,8 @@ def build_view(snap: dict):
     hdr.add_column(style="bold cyan")
     hdr.add_column()
     hdr.add_row("任务 / 模式", f"{snap['task']} / {mode_badge}", "当前时间", fmt(now))
-    hdr.add_row("工作窗口", win_str, "下次平台检查", fmt(snap["next_platform"]))
+    if not mogb_race_on:
+        hdr.add_row("工作窗口", win_str, "下次平台检查", fmt(snap["next_platform"]))
 
     # 监控端申请状态 vs 容器端训练状态分开呈现；平台 CPU 配额满单列为“新申请受限”
     quota_restr = snap.get("quota_restricted_reason")
@@ -100,7 +122,7 @@ def build_view(snap: dict):
         c_parts_summary.append(f"{iname}:{st_lbl}")
     container_train_txt = "；".join(c_parts_summary) if c_parts_summary else (snap["resume"].get("phase") or "等待采样")
     hdr.add_row("监控端申请状态", monitor_apply_txt, "容器端训练状态", container_train_txt)
-    if quota_restr:
+    if quota_restr and not mogb_race_on:
         hdr.add_row("新申请受限", quota_restr, "说明", "平台配额满仅限制新开实例，不影响现有容器内队列运行")
 
     swap_str = "—"
@@ -112,27 +134,34 @@ def build_view(snap: dict):
             swap_str += f" · 日 {snap.get('swaps_24h', 0)}/{snap['swaps_24h_max']}"
         if snap.get("sticky_streak", 0) >= 2 and snap.get("sticky_uuid"):
             swap_str += f"（连续 {snap['sticky_streak']} 次同卡 {snap['sticky_uuid'][:12]}…）"
-    hdr.add_row(
-        "采样频率",
-        f"容器显存每 {snap.get('sample_s', 5)}s / 平台每 {snap.get('poll_s', 30)}s / 容器CSV每 60s",
-        "换卡配额",
-        swap_str,
-    )
+    if not mogb_race_on:
+        hdr.add_row(
+            "采样频率",
+            f"容器显存每 {snap.get('sample_s', 5)}s / 平台每 {snap.get('poll_s', 30)}s / 容器CSV每 60s",
+            "换卡配额",
+            swap_str,
+        )
 
     pre = snap["pre"]
-    if pre is None:
-        hdr.add_row("平台申请前可见", "尚未读取", "配额状态", "未知")
-    else:
-        lvl_map = {
-            "per_card": "逐卡显存可见",
-            "count_only": "仅卡数/配额可见（申请前显存未知、进程未知）",
-            "quota_only": "仅配额可见（申请前显存未知、逐卡未知）",
-            "unknown": "未知",
-        }
-        q_parts = [f"{k}: {u}/{l}" for k, (u, l) in pre.quotas.items()]
-        c_parts = [f"{k}: {v}" for k, v in pre.free_counts.items()]
-        quota_txt = "；".join(q_parts + c_parts) if (q_parts or c_parts) else "无配额数据"
-        hdr.add_row("平台申请前可见", lvl_map.get(pre.level, pre.level), "配额与池状态", quota_txt)
+    if not mogb_race_on:
+        if pre is None:
+            hdr.add_row("平台申请前可见", "尚未读取", "配额状态", "未知")
+        else:
+            lvl_map = {
+                "per_card": "逐卡显存可见",
+                "count_only": "仅卡数/配额可见（申请前显存未知、进程未知）",
+                "quota_only": "仅配额可见（申请前显存未知、逐卡未知）",
+                "unknown": "未知",
+            }
+            q_parts = [f"{k}: {u}/{l}" for k, (u, l) in pre.quotas.items()]
+            c_parts = [f"{k}: {v}" for k, v in pre.free_counts.items()]
+            quota_txt = "；".join(q_parts + c_parts) if (q_parts or c_parts) else "无配额数据"
+            hdr.add_row("平台申请前可见", lvl_map.get(pre.level, pre.level), "配额与池状态", quota_txt)
+    elif pre is not None:
+        q_parts = [f"{k}:{u}/{l}" for k, (u, l) in pre.quotas.items()]
+        c_parts = [f"{k}:{v}" for k, v in pre.free_counts.items()]
+        quota_txt = "；".join(q_parts + c_parts) if (q_parts or c_parts) else "—"
+        hdr.add_row("配额与池状态", quota_txt, "下次平台检查", fmt(snap["next_platform"]))
 
     ps = snap["peaks"]
     if ps is not None:
@@ -166,6 +195,21 @@ def build_view(snap: dict):
         inbox_txt = pub.get("inbox_dir") or "—"
         hdr.add_row("MOGB 交付三态", pub_txt, "本机收件箱(支持手工)", inbox_txt)
 
+    fw = snap.get("mogb_focus_watch")
+    if isinstance(fw, dict):
+        f_role = fw.get("focus_role")
+        if f_role:
+            gap_v = fw.get("gap_mib")
+            gap_lbl = "已达启动门槛" if fw.get("threshold_met") else (f"差 {gap_v:,} MiB" if gap_v is not None else "待计算")
+            cad_lbl = f"加密 {fw.get('sample_interval_s', 2):g}s（门槛下4GiB内）" if fw.get("within_4gib") else f"观察 {fw.get('sample_interval_s', 5):g}s"
+            fw_txt = (
+                f"盯守卡 {f_role}（空闲 {fw.get('focus_free_mib')} MiB / 预算 {fw.get('focus_budget_mib')} MiB）"
+                f" | 候选 {fw.get('candidate_run_id') or '—'} | {gap_lbl}"
+            )
+            hdr.add_row("单卡焦点盯守", fw_txt, "采样节奏", f"{cad_lbl} / 非焦点 {fw.get('non_focus_sample_interval_s', 15):g}s")
+        else:
+            hdr.add_row("单卡焦点盯守", fw.get("reason") or "当前无空闲候选卡", "采样节奏", "正常巡检")
+
     lc_info = snap.get("mogb_large_card")
     if isinstance(lc_info, dict):
         hunt = lc_info.get("hunt") or {}
@@ -193,14 +237,28 @@ def build_view(snap: dict):
         rcpt_ts = _fmt_ts(getattr(ps, "read_at", None), tz) if (ps is not None and getattr(ps, "read_at", None)) else "未知"
         hdr.add_row("契约与分片版本", f"{ver_txt}（{snap.get('sync_summary') or '—'}）", "漂移 / 时间戳", f"{drift_txt} · status@{ops_ts} · 回执@{rcpt_ts}")
 
-    # 2. 物理卡表（分列：实测空闲/护航实占/释放后预计、三类采样时间、最近完成/下一候选、当前训练与PID、worker/子进程/暂停派发与等待原因）
-    card_tbl = Table(title="物理卡视图（分片映射 · 三类显存与采样时间 · 最近完成 / 当前训练与PID / 下一候选 / 等待原因）", expand=True, show_lines=False)
-    for col in ("分片 / 关联实例", "采样 / 回执时间", "UUID / 型号", "显存（实测 / 护航 / 预计）", "预算 B / 外部进程", "最近完成 / 下一候选", "当前训练(PID) / 队列状态", "判断与等待原因"):
-        card_tbl.add_column(col, overflow="fold")
+    # 2. 物理卡表（MOGB 竞跑模式使用紧凑 6 列减少换行，确保整屏同时显示下方交接时间线与最近事件）
+    if mogb_race_on:
+        card_tbl = Table(title="物理卡视图（MOGB 双卡竞跑 · 四态：等待显存 / 已认领复核 / 实际训练 / 已归档）", expand=True, show_lines=False)
+        for col, ratio in (
+            ("卡 / 实例 / 时间", 2),
+            ("显存 / 预算 / 外部", 3),
+            ("最近完成 / 候选", 3),
+            ("Worker / 训练(PID)", 3),
+            ("四态判断与等待/缺口", 5),
+        ):
+            card_tbl.add_column(col, overflow="fold", ratio=ratio)
+    else:
+        card_tbl = Table(title="物理卡视图（分片映射 · 三类显存与采样时间 · 最近完成 / 当前训练与PID / 下一候选 / 等待原因）", expand=True, show_lines=False)
+        for col in ("分片 / 关联实例", "采样 / 回执时间", "UUID / 型号", "显存（实测 / 护航 / 预计）", "预算 B / 外部进程", "最近完成 / 下一候选", "当前训练(PID) / 队列状态", "判断与等待原因"):
+            card_tbl.add_column(col, overflow="fold")
 
     if not cards:
         unknown_reason = "申请前显存未知（需进入已分配实例后通过 nvidia-smi 检测）" if (pre and pre.level in ("quota_only", "count_only")) else "暂无已分配卡或候选卡读数"
-        card_tbl.add_row("—", "—", "未知", "未知 / 未知", "未知", "—", "—", unknown_reason)
+        if mogb_race_on:
+            card_tbl.add_row("—", "未知", "—", "—", unknown_reason)
+        else:
+            card_tbl.add_row("—", "—", "未知", "未知 / 未知", "未知", "—", "—", unknown_reason)
     else:
         receipt_ts_str = _fmt_ts(getattr(ps, "read_at", None), tz) if (ps is not None and getattr(ps, "read_at", None)) else "未知"
         sorted_rows = sorted(
@@ -220,19 +278,27 @@ def build_view(snap: dict):
             proc_ts_str = _fmt_ts(getattr(r, "proc_sampled_at", None), tz)
             ts_txt = f"显存: {vram_ts_str}\n进程: {proc_ts_str}\n回执: {receipt_ts_str}"
             if race_mode and r_meta.get("worker_updated_at"):
-                ts_txt += f"\nworker: {str(r_meta['worker_updated_at'])[11:19]}"
+                ts_txt += f"\nworker: {_fmt_iso_hms(r_meta['worker_updated_at'], tz)}"
 
             shield_m = int(getattr(r, "shield_mib", 0) or 0)
             proj_m = r.projected_free_mib()
-            mem_txt = (
-                f"实测空闲:\n{r.free_mib if r.free_mib is not None else '未知'} / {r.total_mib if r.total_mib is not None else '未知'} MiB "
-                f"({gib_str(r.free_mib)} / {gib_str(r.total_mib)})\n"
-                f"护航实占: {shield_m} MiB" + ("（竞跑禁护航）" if race_mode else "") + "\n"
-                f"释放后预计 {proj_m if proj_m is not None else '未知'} MiB"
-            )
+            if race_mode and shield_m == 0:
+                mem_txt = (
+                    f"实测空闲: {r.free_mib if r.free_mib is not None else '未知'} MiB ({gib_str(r.free_mib)} / {gib_str(r.total_mib)})\n"
+                    f"护航: 0 MiB（竞跑禁护航）"
+                )
+            else:
+                mem_txt = (
+                    f"实测空闲:\n{r.free_mib if r.free_mib is not None else '未知'} / {r.total_mib if r.total_mib is not None else '未知'} MiB "
+                    f"({gib_str(r.free_mib)} / {gib_str(r.total_mib)})\n"
+                    f"护航实占: {shield_m} MiB" + ("（竞跑禁护航）" if race_mode else "") + "\n"
+                    f"释放后预计 {proj_m if proj_m is not None else '未知'} MiB"
+                )
             b_mib = v.budget_mib if (v and v.budget_mib is not None) else None
+            b_floor = getattr(v, "budget_floor_mib", None) if v else None
             if b_mib is not None:
-                budget_txt = f"预算 B: {b_mib} MiB ({gib_str(b_mib)})\n下限 ≥26,624 MiB"
+                floor_lbl = f"下限 ≥{b_floor:,} MiB" if b_floor is not None else "已测无26G下限"
+                budget_txt = f"预算 B: {b_mib} MiB ({gib_str(b_mib)})\n{floor_lbl}"
                 if getattr(r, "ours_used_mib", 0) > 0:
                     budget_txt += f"\n[含本队实占 {r.ours_used_mib} MiB]"
                 if r.budget_limit_gib is not None:
@@ -333,9 +399,9 @@ def build_view(snap: dict):
                 else:
                     run_parts.append("状态: 无队列")
                 if getattr(samp, "worker_log", None):
-                    run_parts.append(f"日志: {samp.worker_log}")
+                    run_parts.append(f"日志: {_short_log_name(samp.worker_log) if race_mode else samp.worker_log}")
                 h_ids = list(l_info.get("held_run_ids") or []) if isinstance(l_info, dict) else []
-                if h_ids:
+                if h_ids and not race_mode:
                     run_parts.append(f"隔离: {', '.join(h_ids)}")
             else:
                 run_parts.append("—")
@@ -343,19 +409,20 @@ def build_view(snap: dict):
 
             if race_mode:
                 w_st_code = r_meta.get("worker_state")
-                w_zh = str(r_meta.get("worker_state_zh") or "待复核")
-                if r_meta.get("halted") or w_st_code == "halted":
-                    verdict_txt = Text(f"共享队列已暂停：{v.reason}", style="bold red")
-                elif review_req or r_meta.get("worker_stale"):
+                stage_c = r_meta.get("stage")
+                stage_zh = str(r_meta.get("stage_zh") or r_meta.get("worker_state_zh") or "待复核")
+                if r_meta.get("halted") or w_st_code == "halted" or stage_c == "halted":
+                    verdict_txt = Text(f"[共享队列已暂停] {v.reason}", style="bold red")
+                elif review_req or r_meta.get("worker_stale") or stage_c == "stale":
                     verdict_txt = Text(v.reason, style="yellow")
-                elif w_st_code == "training":
-                    verdict_txt = Text(v.reason, style="bold green")
-                elif w_st_code == "complete":
-                    verdict_txt = Text(v.reason, style="bold green")
-                elif w_st_code in ("claimed_rechecking_vram", "waiting_for_owner", "waiting_for_owner_or_backoff", "scanning"):
-                    verdict_txt = Text(v.reason, style="bold yellow")
+                elif stage_c == "training":
+                    verdict_txt = Text(f"[实际训练] {v.reason}", style="bold green")
+                elif stage_c == "archived" or w_st_code == "complete":
+                    verdict_txt = Text(f"[已归档] {v.reason}", style="bold cyan")
+                elif stage_c == "claimed_rechecking" or w_st_code in ("claimed_rechecking_vram", "waiting_for_owner", "waiting_for_owner_or_backoff", "scanning"):
+                    verdict_txt = Text(f"[{stage_zh}] {v.reason}", style="bold yellow")
                 else:
-                    verdict_txt = Text(f"{w_zh}：{v.reason}" if not v.reason.startswith(w_zh) else v.reason, style="bold red")
+                    verdict_txt = Text(f"[{stage_zh}] {v.reason}", style="bold red")
             elif review_req:
                 r_msg = v.reason if (v and v.reason) else "待复核"
                 if not r_msg.startswith("待复核"):
@@ -368,16 +435,31 @@ def build_view(snap: dict):
             else:
                 verdict_txt = Text(f"等待显存：{v.reason}", style="bold red")
 
-            card_tbl.add_row(
-                shard_inst,
-                ts_txt,
-                uuid_model,
-                mem_txt,
-                budget_proc_txt,
-                run_cand_txt,
-                run_txt,
-                verdict_txt,
-            )
+            if mogb_race_on:
+                uuid_short = (r.uuid[:18] + "…") if (r.uuid and len(r.uuid) > 19) else (r.uuid or "未知")
+                wk_hms = _fmt_iso_hms(r_meta["worker_updated_at"], tz) if (race_mode and r_meta.get("worker_updated_at")) else "—"
+                col_card = f"卡 {sid or '?'} ({inst_txt})\n{uuid_short}\n采:{vram_ts_str} 心跳:{wk_hms}"
+                sh_allowed = bool(race_mode and r_meta.get("shield_allowed"))
+                if sh_allowed:
+                    sh_lbl = f"护航:{shield_m} MiB(柔性锁)" if shield_m > 0 else "护航:0(柔性观察)"
+                else:
+                    sh_lbl = f"护航:{shield_m}(竞跑禁护航)"
+                col_mem = f"空闲:{r.free_mib if r.free_mib is not None else '?'} MiB ({gib_str(r.free_mib)})\n{budget_txt.replace(chr(10), ' · ')}\n{sh_lbl} | {proc_txt}"
+                col_cand = f"近完:{last_comp['id'] if last_comp else '无'}\n候选:{v.job_id if (v and v.job_id) else '—'}"
+                if v and v.estimate_mib:
+                    col_cand += f"\n估值:{v.estimate_mib:,}+4G={v.job_need_mib or '?'} MiB"
+                card_tbl.add_row(col_card, col_mem, col_cand, run_txt, verdict_txt)
+            else:
+                card_tbl.add_row(
+                    shard_inst,
+                    ts_txt,
+                    uuid_model,
+                    mem_txt,
+                    budget_proc_txt,
+                    run_cand_txt,
+                    run_txt,
+                    verdict_txt,
+                )
 
     # 3. 申请与实例跟踪表（按实例展示 worker、训练状态与日志路径）
     req_tbl = Table(title="平台申请与本账号实例状态（按实例识别 worker、训练子进程与日志）", expand=True)
@@ -425,20 +507,23 @@ def build_view(snap: dict):
         for t in snap["closed"]:
             req_tbl.add_row(t.name, t.window_id, f"{t.state}（{t.close_reason}）", "—", "—", t.card_uuid or "—")
 
-    parts = [Panel(hdr, title="AIStation A800 显存监控与双卡分片调度（AGW v2）", border_style="cyan"), card_tbl, req_tbl]
+    # MOGB 竞跑且无在途新申请时，物理卡表已完整覆盖 A/B 双卡，省略冗余实例与历史已释放表，让下方阻塞/交接时间线/最近事件一屏可见
+    parts = [Panel(hdr, title="AIStation A800 显存监控与双卡分片调度（AGW v2）", border_style="cyan"), card_tbl]
+    if (not mogb_race_on) or reqs:
+        parts.append(req_tbl)
 
     # 4. 阻塞与告警面板
     if snap["blockers"]:
         b_lines = "\n".join(f"• {v}" for v in snap["blockers"].values())
         parts.append(Panel(b_lines, title="当前阻塞 / 严重告警", border_style="yellow"))
 
-    # 5. 续跑与分片衔接面板
-    if inst_res:
+    # 5. 续跑与分片衔接面板（MOGB 竞跑模式单行精简）
+    if inst_res and not mogb_race_on:
         lines = []
         for iname, info in sorted(inst_res.items()):
             lines.append(f"• {iname} | 阶段：{info.get('phase', '—')} | 说明：{info.get('detail', '')}" + (f" | 日志：{info['log']}" if info.get("log") else ""))
         parts.append(Panel("\n".join(lines), title="NDOS 分片/实例衔接", border_style="magenta"))
-    else:
+    elif not mogb_race_on:
         rsd = snap["resume"]
         if rsd.get("phase") and rsd.get("phase") != "未启用":
             r_txt = f"阶段：{rsd.get('phase')} | 实例：{rsd.get('instance', '—')} | 说明：{rsd.get('detail', '')}"
@@ -479,7 +564,8 @@ def build_view(snap: dict):
 
     # 6. 最近事件
     if snap["events"]:
-        ev_lines = "\n".join(f"[{_fmt_ts(ts, tz)}] {msg}" for ts, msg in snap["events"])
+        evs = snap["events"][-4:] if mogb_race_on else snap["events"]
+        ev_lines = "\n".join(f"[{_fmt_ts(ts, tz)}] {msg}" for ts, msg in evs)
         parts.append(Panel(ev_lines, title="最近事件", border_style="dim"))
 
     return Group(*parts)
