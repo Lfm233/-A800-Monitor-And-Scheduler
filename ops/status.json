@@ -2,13 +2,13 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-03T13:21:50+00:00",
-  "receipt_read_at": "2026-12-03T13:20:30+00:00",
+  "updated_at": "2026-12-03T13:49:58+00:00",
+  "receipt_read_at": "2026-12-03T13:47:24+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
     "dispatch_halted": false,
-    "phase": "非低峰时段（低峰窗 00:00–08:00），暂不申请大设置整卡（剩余 8 场）",
+    "phase": "MOGB 大设置 15 场已全部完成",
     "new_apply_restricted": true,
     "new_apply_status": "新申请受限（个人CPU配额已满（2/2），等待配额变化或手动处理）",
     "new_apply_reason": "个人CPU配额已满（2/2），等待配额变化或手动处理",
@@ -22,14 +22,14 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 10770,
-      "free_mib": 10770,
+      "raw_free_mib": 9656,
+      "free_mib": 9656,
       "shield_mib": 0,
-      "projected_free_mib": 10770,
+      "projected_free_mib": 9656,
       "total_mib": 81920,
       "ours_used_mib": 38068,
-      "budget_mib": 48838,
-      "budget_floor_mib": null,
+      "budget_mib": 47724,
+      "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": 47288,
       "need_mib": 47288,
@@ -39,32 +39,27 @@
       "review_required": false,
       "stage": "training",
       "stage_zh": "实际训练",
-      "gap_mib": 36518,
+      "gap_mib": 37632,
       "effective_threshold_mib": 47288,
       "within_4gib": false,
       "display_status": "实际训练",
-      "verdict_reason": "训练运行中（实际训练）：角色 A · P3w1-stackoverflow-75-42-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=55438；认领+子进程+心跳已确认；实测空闲 10,770 MiB，worker 预算 B = 48,838 MiB）",
-      "wait_reason": "训练运行中（实际训练）：角色 A · P3w1-stackoverflow-75-42-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=55438；认领+子进程+心跳已确认；实测空闲 10,770 MiB，worker 预算 B = 48,838 MiB）",
-      "last_completed_run": {
-        "id": "P3w1-stackoverflow-75-41-MOGB",
-        "method": "MOGB",
-        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "completed_at": "2026-12-03T12:37:31+00:00"
-      },
-      "last_completed_run_id": "P3w1-stackoverflow-75-41-MOGB",
+      "verdict_reason": "训练运行中（实际训练）：角色 A · P3w1-stackoverflow-75-42-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=55438；认领+子进程+心跳已确认；实测空闲 9,656 MiB，worker 预算 B = 47,724 MiB）",
+      "wait_reason": "训练运行中（实际训练）：角色 A · P3w1-stackoverflow-75-42-MOGB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=55438；认领+子进程+心跳已确认；实测空闲 9,656 MiB，worker 预算 B = 47,724 MiB）",
+      "last_completed_run": null,
+      "last_completed_run_id": null,
       "next_candidate_run": {
         "id": "P3w1-stackoverflow-75-42-MOGB",
         "method": "MOGB",
         "estimate_mib": 43192,
         "job_need_mib": 47288,
         "need_mib": 47288,
-        "gate": "MOGB（P3w1-stackoverflow-75-42-MOGB｜已测设置·无26GiB下限）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量"
+        "gate": "MOGB（P3w1-stackoverflow-75-42-MOGB｜未测设置首场·需预算≥26GiB）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量"
       },
       "next_candidate_run_id": "P3w1-stackoverflow-75-42-MOGB",
       "suggested_job_id": "P3w1-stackoverflow-75-42-MOGB",
       "suggested_method": "MOGB",
       "suggested_estimate_mib": 43192,
-      "suggested_gate": "MOGB（P3w1-stackoverflow-75-42-MOGB｜已测设置·无26GiB下限）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量",
+      "suggested_gate": "MOGB（P3w1-stackoverflow-75-42-MOGB｜未测设置首场·需预算≥26GiB）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量",
       "running_methods": [
         "MOGB"
       ],
@@ -124,10 +119,10 @@
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T13:21:50+00:00",
-      "vram_sampled_at": "2026-12-03T13:21:50+00:00",
-      "proc_sampled_at": "2026-12-03T13:21:50+00:00",
-      "receipt_read_at": "2026-12-03T13:20:30+00:00",
+      "sampled_at": "2026-12-03T13:49:59+00:00",
+      "vram_sampled_at": "2026-12-03T13:49:59+00:00",
+      "proc_sampled_at": "2026-12-03T13:49:59+00:00",
+      "receipt_read_at": "2026-12-03T13:47:24+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -139,18 +134,18 @@
         "worker_pid": 84466,
         "worker_host": "7joik9d6d7b2d-0",
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
-        "worker_updated_at": "2026-12-03T13:33:15.665105+00:00",
+        "worker_updated_at": "2026-12-03T14:01:34.950441+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -685.3,
+        "worker_stale_age_s": -696.6,
         "worker_estimate_bytes": 45289780020,
         "worker_estimate_mib": 43192,
         "worker_need_mib": 47288,
         "effective_threshold_mib": 47288,
-        "gap_mib": 36518,
+        "gap_mib": 37632,
         "within_4gib": false,
         "threshold_met": false,
-        "worker_free_mib": 10770,
-        "worker_budget_mib": 48838,
+        "worker_free_mib": 9656,
+        "worker_budget_mib": 47724,
         "live_train_subprocess": true,
         "handoff_confirmed": {
           "claim_ok": true,
@@ -164,9 +159,9 @@
           "stackoverflow",
           75
         ],
-        "measured_setting": true,
+        "measured_setting": false,
         "is_large_setting": true,
-        "budget_floor_mib": null,
+        "budget_floor_mib": 26624,
         "same_source_fits": false,
         "resource_rules_loaded": true,
         "claims": {
@@ -457,14 +452,238 @@
             "host": "7joik9d6d7b2d-0",
             "at": "2026-12-03T12:38:44.352025+00:00",
             "estimate_bytes": 45289780020
+          },
+          "P3w1-stackoverflow-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-03T14:01:20.195229+00:00",
+            "estimate_bytes": 45289780020
           }
         },
         "active_claims": {
+          "P3w1-banking-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:08:56.398953+00:00"
+          },
+          "P3w1-banking-25-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T07:21:25.170739+00:00"
+          },
+          "P3w1-banking-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:32:07.435155+00:00"
+          },
+          "P3w1-banking-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T08:14:59.054611+00:00"
+          },
+          "P3w1-banking-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T13:19:41.504116+00:00"
+          },
+          "P3w1-banking-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:38:17.717546+00:00"
+          },
+          "P3w1-banking-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T20:41:12.021214+00:00"
+          },
+          "P3w1-banking-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:57:45.928851+00:00"
+          },
+          "P3w1-banking-50-44-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:18:34.775028+00:00"
+          },
+          "P3w1-banking-75-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T08:39:41.454492+00:00"
+          },
+          "P3w1-banking-75-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T09:25:10.371066+00:00"
+          },
+          "P3w1-banking-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T11:22:38.078980+00:00"
+          },
+          "P3w1-banking-75-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T12:12:42.674799+00:00"
+          },
+          "P3w1-oos-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:18:21.430114+00:00"
+          },
+          "P3w1-oos-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:36:32.643045+00:00"
+          },
+          "P3w1-oos-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:28:34.327884+00:00"
+          },
+          "P3w1-oos-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:45:10.326255+00:00"
+          },
+          "P3w1-oos-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T08:02:07.433728+00:00"
+          },
+          "P3w1-oos-50-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T21:21:50.125373+00:00"
+          },
+          "P3w1-oos-50-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T21:58:09.039807+00:00"
+          },
+          "P3w1-oos-50-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T22:22:51.026249+00:00"
+          },
+          "P3w1-oos-50-43-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T06:12:13.296659+00:00"
+          },
+          "P3w1-oos-50-44-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T03:57:20.736689+00:00"
+          },
+          "P3w1-stackoverflow-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:00:14.081486+00:00"
+          },
+          "P3w1-stackoverflow-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:07:47.329407+00:00"
+          },
+          "P3w1-stackoverflow-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:58:41.301319+00:00"
+          },
+          "P3w1-stackoverflow-25-43-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:59:15.294747+00:00"
+          },
+          "P3w1-stackoverflow-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:17:29.959057+00:00"
+          },
+          "P3w1-stackoverflow-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T16:24:41.952180+00:00"
+          },
+          "P3w1-stackoverflow-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T19:46:39.888079+00:00"
+          },
+          "P3w1-stackoverflow-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T20:13:44.479864+00:00"
+          },
+          "P3w1-stackoverflow-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:15:04.334574+00:00"
+          },
+          "P3w1-stackoverflow-50-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:35:17.549367+00:00"
+          },
+          "P3w1-stackoverflow-75-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T10:29:51.516410+00:00"
+          },
+          "P3w1-stackoverflow-75-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T11:48:35.288497+00:00"
+          },
           "P3w1-stackoverflow-75-42-MOGB": {
             "role": "A",
             "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
             "pid": 84466,
             "at": "2026-12-03T12:38:44.352025+00:00"
+          },
+          "P3w1-stackoverflow-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T14:01:20.195229+00:00"
           }
         },
         "active_backoffs": {},
@@ -480,14 +699,14 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 4258,
-      "free_mib": 4258,
+      "raw_free_mib": 53792,
+      "free_mib": 53792,
       "shield_mib": 0,
-      "projected_free_mib": 4258,
+      "projected_free_mib": 53792,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 10898,
-      "budget_floor_mib": null,
+      "budget_mib": 54233,
+      "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": 47288,
       "need_mib": 47288,
@@ -495,86 +714,119 @@
       "launchable": false,
       "shield_pending_release": false,
       "review_required": false,
-      "stage": "waiting_vram",
-      "stage_zh": "等待显存",
-      "gap_mib": 43030,
+      "stage": "training",
+      "stage_zh": "实际训练",
+      "gap_mib": 0,
       "effective_threshold_mib": 47288,
-      "within_4gib": false,
-      "display_status": "等待显存",
-      "verdict_reason": "等待显存（worker 报告）：实测空闲 4,258 MiB，本场需 47,288 MiB，差 43,030 MiB（worker 预算 B = 10,898 MiB，worker 报空闲 10,898 MiB，已测设置（无 26 GiB 预算下限））",
-      "wait_reason": "等待显存（worker 报告）：实测空闲 4,258 MiB，本场需 47,288 MiB，差 43,030 MiB（worker 预算 B = 10,898 MiB，worker 报空闲 10,898 MiB，已测设置（无 26 GiB 预算下限））",
-      "last_completed_run": {
-        "id": "P3w1-banking-75-44-MOGB",
-        "method": "MOGB",
-        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-        "completed_at": "2026-12-03T12:46:51+00:00"
-      },
-      "last_completed_run_id": "P3w1-banking-75-44-MOGB",
+      "within_4gib": true,
+      "display_status": "实际训练",
+      "verdict_reason": "训练运行中（实际训练）：角色 B · P3w1-stackoverflow-75-43-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=49140；认领+子进程+心跳已确认；实测空闲 53,792 MiB，worker 预算 B = 54,233 MiB）",
+      "wait_reason": "训练运行中（实际训练）：角色 B · P3w1-stackoverflow-75-43-MOGB（实际卡 GPU-548931f5-05d0-d7c8-b652-0f1823907758，PID=49140；认领+子进程+心跳已确认；实测空闲 53,792 MiB，worker 预算 B = 54,233 MiB）",
+      "last_completed_run": null,
+      "last_completed_run_id": null,
       "next_candidate_run": {
         "id": "P3w1-stackoverflow-75-43-MOGB",
         "method": "MOGB",
         "estimate_mib": 43192,
         "job_need_mib": 47288,
         "need_mib": 47288,
-        "gate": "MOGB（P3w1-stackoverflow-75-43-MOGB｜已测设置·无26GiB下限）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量"
+        "gate": "MOGB（P3w1-stackoverflow-75-43-MOGB｜未测设置首场·需预算≥26GiB）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量"
       },
       "next_candidate_run_id": "P3w1-stackoverflow-75-43-MOGB",
       "suggested_job_id": "P3w1-stackoverflow-75-43-MOGB",
       "suggested_method": "MOGB",
       "suggested_estimate_mib": 43192,
-      "suggested_gate": "MOGB（P3w1-stackoverflow-75-43-MOGB｜已测设置·无26GiB下限）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量",
-      "running_methods": [],
-      "in_flight_jobs": [],
-      "current_training_runs": [],
+      "suggested_gate": "MOGB（P3w1-stackoverflow-75-43-MOGB｜未测设置首场·需预算≥26GiB）：估值 43,192 MiB (42.2 GiB) + 4 GiB 余量",
+      "running_methods": [
+        "MOGB"
+      ],
+      "in_flight_jobs": [
+        {
+          "id": "P3w1-stackoverflow-75-43-MOGB",
+          "method": "MOGB",
+          "pid": 49140,
+          "pilot": false,
+          "estimate_bytes": 45289780020,
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "shard": "A",
+          "in_shard": false,
+          "case": [
+            "stackoverflow",
+            75,
+            43,
+            "MOGB"
+          ]
+        }
+      ],
+      "current_training_runs": [
+        {
+          "id": "P3w1-stackoverflow-75-43-MOGB",
+          "method": "MOGB",
+          "pid": 49140,
+          "pilot": false,
+          "estimate_bytes": 45289780020,
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "shard": "A",
+          "in_shard": false,
+          "case": [
+            "stackoverflow",
+            75,
+            43,
+            "MOGB"
+          ]
+        }
+      ],
       "held_run_ids": [],
       "worker_kind": "mogb_race",
       "worker_id": "B",
       "worker_alive": true,
-      "train_active": false,
-      "train_pids": [],
+      "train_active": true,
+      "train_pids": [
+        49140
+      ],
       "dispatch_paused": false,
       "dispatch_pause_reason": null,
       "new_worker_alive": false,
       "handoff_waiting": false,
       "expected_worker_script": null,
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-empty-child-B.log",
-      "container_state": "队列存活，当前无训练，等显存",
+      "container_state": "训练运行中（实际训练 · 角色 B · P3w1-stackoverflow-75-43-MOGB）",
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T13:21:50+00:00",
-      "vram_sampled_at": "2026-12-03T13:21:50+00:00",
-      "proc_sampled_at": "2026-12-03T13:21:50+00:00",
-      "receipt_read_at": "2026-12-03T13:20:30+00:00",
+      "sampled_at": "2026-12-03T13:49:58+00:00",
+      "vram_sampled_at": "2026-12-03T13:49:58+00:00",
+      "proc_sampled_at": "2026-12-03T13:49:58+00:00",
+      "receipt_read_at": "2026-12-03T13:47:24+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
-        "stage": "waiting_vram",
-        "stage_zh": "等待显存",
-        "worker_state": "waiting_for_vram",
-        "worker_state_zh": "等待显存",
+        "stage": "training",
+        "stage_zh": "实际训练",
+        "worker_state": "training",
+        "worker_state_zh": "实际训练",
         "worker_run_id": "P3w1-stackoverflow-75-43-MOGB",
         "worker_pid": 47190,
         "worker_host": "2ltd2kq5slvji-0",
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
-        "worker_updated_at": "2026-12-03T13:33:15.716629+00:00",
+        "worker_updated_at": "2026-12-03T14:01:33.255962+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": -685.3,
+        "worker_stale_age_s": -695.0,
         "worker_estimate_bytes": 45289780020,
         "worker_estimate_mib": 43192,
         "worker_need_mib": 47288,
         "effective_threshold_mib": 47288,
-        "gap_mib": 43030,
-        "within_4gib": false,
-        "threshold_met": false,
-        "worker_free_mib": 10898,
-        "worker_budget_mib": 10898,
-        "live_train_subprocess": false,
+        "gap_mib": 0,
+        "within_4gib": true,
+        "threshold_met": true,
+        "worker_free_mib": 54233,
+        "worker_budget_mib": 54233,
+        "live_train_subprocess": true,
         "handoff_confirmed": {
-          "claim_ok": false,
-          "train_pid_ok": false,
+          "claim_ok": true,
+          "train_pid_ok": true,
           "heartbeat_fresh": true,
-          "all_confirmed": false
+          "all_confirmed": true
         },
         "archived_run_id": null,
         "archived_at": null,
@@ -582,10 +834,10 @@
           "stackoverflow",
           75
         ],
-        "measured_setting": true,
+        "measured_setting": false,
         "is_large_setting": true,
-        "budget_floor_mib": null,
-        "same_source_fits": false,
+        "budget_floor_mib": 26624,
+        "same_source_fits": true,
         "resource_rules_loaded": true,
         "claims": {
           "P3w1-banking-25-41-MOGB": {
@@ -875,14 +1127,238 @@
             "host": "7joik9d6d7b2d-0",
             "at": "2026-12-03T12:38:44.352025+00:00",
             "estimate_bytes": 45289780020
+          },
+          "P3w1-stackoverflow-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "host": "2ltd2kq5slvji-0",
+            "at": "2026-12-03T14:01:20.195229+00:00",
+            "estimate_bytes": 45289780020
           }
         },
         "active_claims": {
+          "P3w1-banking-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:08:56.398953+00:00"
+          },
+          "P3w1-banking-25-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T07:21:25.170739+00:00"
+          },
+          "P3w1-banking-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:32:07.435155+00:00"
+          },
+          "P3w1-banking-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T08:14:59.054611+00:00"
+          },
+          "P3w1-banking-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T13:19:41.504116+00:00"
+          },
+          "P3w1-banking-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:38:17.717546+00:00"
+          },
+          "P3w1-banking-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T20:41:12.021214+00:00"
+          },
+          "P3w1-banking-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:57:45.928851+00:00"
+          },
+          "P3w1-banking-50-44-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:18:34.775028+00:00"
+          },
+          "P3w1-banking-75-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T08:39:41.454492+00:00"
+          },
+          "P3w1-banking-75-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T09:25:10.371066+00:00"
+          },
+          "P3w1-banking-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T11:22:38.078980+00:00"
+          },
+          "P3w1-banking-75-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T12:12:42.674799+00:00"
+          },
+          "P3w1-oos-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:18:21.430114+00:00"
+          },
+          "P3w1-oos-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T05:36:32.643045+00:00"
+          },
+          "P3w1-oos-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:28:34.327884+00:00"
+          },
+          "P3w1-oos-25-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:45:10.326255+00:00"
+          },
+          "P3w1-oos-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T08:02:07.433728+00:00"
+          },
+          "P3w1-oos-50-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T21:21:50.125373+00:00"
+          },
+          "P3w1-oos-50-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T21:58:09.039807+00:00"
+          },
+          "P3w1-oos-50-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T22:22:51.026249+00:00"
+          },
+          "P3w1-oos-50-43-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T06:12:13.296659+00:00"
+          },
+          "P3w1-oos-50-44-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T03:57:20.736689+00:00"
+          },
+          "P3w1-stackoverflow-25-40-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:00:14.081486+00:00"
+          },
+          "P3w1-stackoverflow-25-41-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:07:47.329407+00:00"
+          },
+          "P3w1-stackoverflow-25-42-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T06:58:41.301319+00:00"
+          },
+          "P3w1-stackoverflow-25-43-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T06:59:15.294747+00:00"
+          },
+          "P3w1-stackoverflow-25-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T07:17:29.959057+00:00"
+          },
+          "P3w1-stackoverflow-50-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T16:24:41.952180+00:00"
+          },
+          "P3w1-stackoverflow-50-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T19:46:39.888079+00:00"
+          },
+          "P3w1-stackoverflow-50-42-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 11048,
+            "at": "2026-12-02T20:13:44.479864+00:00"
+          },
+          "P3w1-stackoverflow-50-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:15:04.334574+00:00"
+          },
+          "P3w1-stackoverflow-50-44-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 49299,
+            "at": "2026-12-02T20:35:17.549367+00:00"
+          },
+          "P3w1-stackoverflow-75-40-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T10:29:51.516410+00:00"
+          },
+          "P3w1-stackoverflow-75-41-MOGB": {
+            "role": "A",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "pid": 84466,
+            "at": "2026-12-03T11:48:35.288497+00:00"
+          },
           "P3w1-stackoverflow-75-42-MOGB": {
             "role": "A",
             "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
             "pid": 84466,
             "at": "2026-12-03T12:38:44.352025+00:00"
+          },
+          "P3w1-stackoverflow-75-43-MOGB": {
+            "role": "B",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "pid": 47190,
+            "at": "2026-12-03T14:01:20.195229+00:00"
           }
         },
         "active_backoffs": {},
@@ -934,8 +1410,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T13:21:50+00:00",
-      "proc_sampled_at": "2026-12-03T13:21:50+00:00"
+      "vram_sampled_at": "2026-12-03T13:49:59+00:00",
+      "proc_sampled_at": "2026-12-03T13:49:59+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -943,22 +1419,43 @@
       "worker_kind": "mogb_race",
       "worker_id": "B",
       "worker_alive": true,
-      "train_active": false,
+      "train_active": true,
       "dispatch_paused": false,
       "dispatch_pause_reason": null,
       "new_worker_alive": false,
       "handoff_waiting": false,
       "worker_log": "/stu26-1085/ndos-p3-fast-resume/wave1-109/mogb-race-v1/deploy-empty-child-B.log",
-      "train_pids": [],
-      "running_methods": [],
-      "in_flight_jobs": [],
-      "container_state": "队列存活，当前无训练，等显存",
+      "train_pids": [
+        49140
+      ],
+      "running_methods": [
+        "MOGB"
+      ],
+      "in_flight_jobs": [
+        {
+          "id": "P3w1-stackoverflow-75-43-MOGB",
+          "method": "MOGB",
+          "pid": 49140,
+          "pilot": false,
+          "estimate_bytes": 45289780020,
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "shard": "A",
+          "in_shard": false,
+          "case": [
+            "stackoverflow",
+            75,
+            43,
+            "MOGB"
+          ]
+        }
+      ],
+      "container_state": "训练运行中",
       "queue_dispatching": true,
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T13:21:50+00:00",
-      "proc_sampled_at": "2026-12-03T13:21:50+00:00"
+      "vram_sampled_at": "2026-12-03T13:49:58+00:00",
+      "proc_sampled_at": "2026-12-03T13:49:58+00:00"
     }
   },
   "resume": {
@@ -976,7 +1473,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-03T13:21:41+00:00",
+    "read_at": "2026-12-03T13:49:58+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -997,14 +1494,14 @@
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
         "mogb_empty_child_fix_sha256": "4093948186f3e49b1ec91040f9767481a7e7582f1ee33152b23cb85f111952ad",
-        "updated_at": "2026-12-03T13:33:15.665105+00:00",
+        "updated_at": "2026-12-03T14:01:34.950441+00:00",
         "state": "training",
         "run_id": "P3w1-stackoverflow-75-42-MOGB",
         "completed": 36,
-        "free_mib": 10770,
-        "budget_bytes": 51210354688,
+        "free_mib": 9656,
+        "budget_bytes": 50042241024,
         "estimate_bytes": 45289780020,
-        "_mtime": 1796304795.6980083
+        "_mtime": 1796306494.9770377
       },
       "B": {
         "deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
@@ -1024,14 +1521,14 @@
           "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
         },
         "mogb_empty_child_fix_sha256": "4093948186f3e49b1ec91040f9767481a7e7582f1ee33152b23cb85f111952ad",
-        "updated_at": "2026-12-03T13:33:15.716629+00:00",
-        "state": "waiting_for_vram",
+        "updated_at": "2026-12-03T14:01:33.255962+00:00",
+        "state": "training",
         "run_id": "P3w1-stackoverflow-75-43-MOGB",
         "completed": 37,
-        "free_mib": 10898,
-        "budget_bytes": 11427381248,
+        "free_mib": 54233,
+        "budget_bytes": 56867422208,
         "estimate_bytes": 45289780020,
-        "_mtime": 1796304795.810008
+        "_mtime": 1796306493.3380435
       }
     },
     "claims": {
@@ -1835,6 +2332,29 @@
         "at": "2026-12-03T12:38:44.352025+00:00",
         "estimate_bytes": 45289780020,
         "_mtime": 1796301524.377503
+      },
+      "P3w1-stackoverflow-75-43-MOGB": {
+        "deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
+        "resource_revision": 4,
+        "role": "B",
+        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+        "host": "2ltd2kq5slvji-0",
+        "pid": 47190,
+        "commit": "8ad8f8c0672484b942f31d3261a99e558b1d4b74",
+        "config_sha256": "62457b162bbb977ccae3645c9162b2b9bbab8a58dd3e07019818d74d03018725",
+        "scheduler_sha256": "7ae2f763ddc44923394c70058a7ecbc4b4bac89619bd3832c24cb5279ce584ba",
+        "resource_sha256": "53cd2d9260b91db3f20ccc726fffae89a91a868369971a23bc4c422c6ae8363c",
+        "probe_sha256": "8a3a3175e0e22e9f4637e8f4cf8a2c729729c73102e1c408f0003cdd895ad153",
+        "legacy_weights": {
+          "bert_config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+          "pytorch_model.bin": "15a2d06108746b3ffdb74a9764d38bdbbeecab0481726c353ebcad4130eb4669",
+          "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        },
+        "mogb_empty_child_fix_sha256": "4093948186f3e49b1ec91040f9767481a7e7582f1ee33152b23cb85f111952ad",
+        "run_id": "P3w1-stackoverflow-75-43-MOGB",
+        "at": "2026-12-03T14:01:20.195229+00:00",
+        "estimate_bytes": 45289780020,
+        "_mtime": 1796306482.4190817
       }
     },
     "backoffs": {
@@ -2151,36 +2671,36 @@
       }
     ],
     "monitor_csv": {
-      "A": "2026-12-03T13:32:27.149108+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,10770,\"[{\"\"pid\"\": 87993, \"\"used_mib\"\": 19422, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 51476, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 22488, \"\"used_mib\"\": 6616, \"\"ours\"\": false, \"\"group\"\": nu",
-      "B": "2026-12-03T13:32:55.210122+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,19924,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 58926, \"\"used_mib\"\": 11392, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 100413, \"\"used_mib\"\": 6614, \"\"ours\"\": false, \"\"group\"\": n"
+      "A": "2026-12-03T14:01:22.753077+00:00,GPU-3259566f-b826-3027-b886-c37ffc6f6702,81920,9656,\"[{\"\"pid\"\": 87993, \"\"used_mib\"\": 19870, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 51476, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 22488, \"\"used_mib\"\": 6620, \"\"ours\"\": false, \"\"group\"\": nul",
+      "B": "2026-12-03T14:01:28.697886+00:00,GPU-548931f5-05d0-d7c8-b652-0f1823907758,81920,54233,\"[{\"\"pid\"\": 7402, \"\"used_mib\"\": 16764, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 86510, \"\"used_mib\"\": 6612, \"\"ours\"\": false, \"\"group\"\": null}, {\"\"pid\"\": 6003, \"\"used_mib\"\": 1408, \"\"ours\"\": false, \"\"group\"\": null"
     },
     "error": null
   },
   "mogb_focus_watch": {
-    "focus_role": "B",
-    "focus_instance": "20261130193419",
-    "focus_gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-    "focus_free_mib": 4258,
-    "focus_budget_mib": 10898,
-    "candidate_run_id": "P3w1-stackoverflow-75-43-MOGB",
-    "candidate_estimate_mib": 43192,
-    "candidate_need_mib": 47288,
-    "effective_threshold_mib": 47288,
-    "gap_mib": 43030,
+    "focus_role": null,
+    "focus_instance": null,
+    "focus_gpu_uuid": null,
+    "focus_free_mib": null,
+    "focus_budget_mib": null,
+    "candidate_run_id": null,
+    "candidate_estimate_mib": null,
+    "candidate_need_mib": null,
+    "effective_threshold_mib": null,
+    "gap_mib": null,
     "within_4gib": false,
     "threshold_met": false,
-    "sampling_mode": "observe",
+    "sampling_mode": "no_idle_card",
     "sample_interval_s": 5.0,
-    "non_focus_sample_interval_s": 15.0,
+    "non_focus_sample_interval_s": 5.0,
     "hysteresis_mib": 512,
     "near_threshold_mib": 4096,
-    "reason": "焦点卡 B 离门槛较远保持观察（空闲 4,258 MiB / 预算 10,898 MiB，候选 P3w1-stackoverflow-75-43-MOGB，差 43,030 MiB（门槛 47,288 MiB））"
+    "reason": "当前无在线且空闲（无本项目训练进程）的可盯候选卡"
   },
   "mogb_publication": {
     "inbox_dir": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox",
-    "trained_completed": 37,
+    "trained_completed": 0,
     "trained_total": 45,
-    "trained_status": "37/45",
+    "trained_status": "0/45",
     "received_full": null,
     "received_preview": null,
     "manual_zips": [],
@@ -2192,7 +2712,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796304107.2581573,
+      "at": 1796305767.5771363,
       "preview": false
     }
   },
@@ -2206,10 +2726,10 @@
         67
       ],
       "margin_gib": 4,
-      "large_remaining_total": 8,
+      "large_remaining_total": 0,
       "active_candidates": [],
-      "status": "outside_low_peak",
-      "reason": "非低峰时段（低峰窗 00:00–08:00），暂不申请大设置整卡（剩余 8 场）"
+      "status": "completed",
+      "reason": "OOS 50%/75% 与 StackOverflow 75% 全部 15 场已完成，无需申请新整卡"
     },
     "candidate_report": null
   },
@@ -2229,7 +2749,7 @@
         "crowded_after_spawn": 0,
         "oom_detected": 0
       },
-      "avg_exit_to_spawn_s": 132.39,
+      "avg_exit_to_spawn_s": 1219.3,
       "avg_cold_start_s": 0.0,
       "conclusion": "已捕获 4 次交接：均为「释放后本来就不够」（3 次），说明上场退出后卡上总空闲仍低于本场准入门槛。",
       "latest_episode": {
@@ -2248,237 +2768,13 @@
         "first_reached_need_at": null,
         "dropped_below_need_before_spawn_at": null,
         "next_claim_at": 1796301318.2703319,
-        "next_spawn_at": null,
-        "next_run_id": null,
-        "next_pid": null,
+        "next_spawn_at": 1796305798.3051474,
+        "next_run_id": "P3w1-stackoverflow-75-43-MOGB",
+        "next_pid": 49140,
         "next_first_gpu_at": null,
         "next_first_gpu_mib": null,
         "oom_detected": false,
         "vram_samples": [
-          {
-            "ts": 1796303660.4430504,
-            "free_mib": 39108,
-            "budget_mib": 39482,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303671.6322742,
-            "free_mib": 41182,
-            "budget_mib": 39108,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303710.699747,
-            "free_mib": 40410,
-            "budget_mib": 41182,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303816.6476953,
-            "free_mib": 41182,
-            "budget_mib": 40402,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303856.4213946,
-            "free_mib": 36140,
-            "budget_mib": 41182,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303862.2352617,
-            "free_mib": 29846,
-            "budget_mib": 38382,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303868.0430224,
-            "free_mib": 29818,
-            "budget_mib": 38382,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303873.8976572,
-            "free_mib": 27536,
-            "budget_mib": 29818,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303885.089321,
-            "free_mib": 13192,
-            "budget_mib": 26896,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303890.6344578,
-            "free_mib": 29110,
-            "budget_mib": 26896,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303895.8149223,
-            "free_mib": 28234,
-            "budget_mib": 332,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303901.2190907,
-            "free_mib": 24404,
-            "budget_mib": 332,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303906.9076643,
-            "free_mib": 18924,
-            "budget_mib": 22884,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303912.3584628,
-            "free_mib": 13364,
-            "budget_mib": 22884,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303918.0041127,
-            "free_mib": 7444,
-            "budget_mib": 14204,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303924.0283084,
-            "free_mib": 764,
-            "budget_mib": 14204,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303930.1640718,
-            "free_mib": 29344,
-            "budget_mib": 624,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303935.6384797,
-            "free_mib": 29324,
-            "budget_mib": 624,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303941.2588966,
-            "free_mib": 29304,
-            "budget_mib": 29304,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303946.7316937,
-            "free_mib": 29284,
-            "budget_mib": 29304,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303951.9612343,
-            "free_mib": 29244,
-            "budget_mib": 29284,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303957.7684636,
-            "free_mib": 28453,
-            "budget_mib": 29284,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303969.2471855,
-            "free_mib": 28413,
-            "budget_mib": 28453,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303974.7404466,
-            "free_mib": 28393,
-            "budget_mib": 28433,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303980.3080392,
-            "free_mib": 28353,
-            "budget_mib": 28433,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303986.204587,
-            "free_mib": 28333,
-            "budget_mib": 28373,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303991.974347,
-            "free_mib": 28281,
-            "budget_mib": 28373,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303998.28942,
-            "free_mib": 28267,
-            "budget_mib": 28279,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304004.1725674,
-            "free_mib": 28251,
-            "budget_mib": 28261,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304010.2301042,
-            "free_mib": 28245,
-            "budget_mib": 28261,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304028.5796945,
-            "free_mib": 30318,
-            "budget_mib": 28245,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304062.1211703,
-            "free_mib": 30038,
-            "budget_mib": 30318,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
           {
             "ts": 1796304068.3785346,
             "free_mib": 26458,
@@ -2534,6 +2830,230 @@
             "budget_mib": 10898,
             "need_mib": 47288,
             "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304118.5635848,
+            "free_mib": 30406,
+            "budget_mib": 5038,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304124.6227279,
+            "free_mib": 30366,
+            "budget_mib": 30386,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304130.315882,
+            "free_mib": 29885,
+            "budget_mib": 30386,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304135.8859315,
+            "free_mib": 28895,
+            "budget_mib": 29887,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304140.9276586,
+            "free_mib": 28835,
+            "budget_mib": 29887,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304146.9568894,
+            "free_mib": 28815,
+            "budget_mib": 28835,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304158.896226,
+            "free_mib": 28795,
+            "budget_mib": 28815,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304164.8377466,
+            "free_mib": 26115,
+            "budget_mib": 28815,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304171.2752838,
+            "free_mib": 23215,
+            "budget_mib": 26455,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304177.119777,
+            "free_mib": 20815,
+            "budget_mib": 20875,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304183.2580411,
+            "free_mib": 17855,
+            "budget_mib": 20875,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305344.5992868,
+            "free_mib": 16209,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305452.4372435,
+            "free_mib": 17620,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305463.5287633,
+            "free_mib": 17101,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305469.9641573,
+            "free_mib": 16209,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305481.5014486,
+            "free_mib": 16201,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305487.1273777,
+            "free_mib": 16189,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305492.366436,
+            "free_mib": 16980,
+            "budget_mib": 16189,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305502.9335957,
+            "free_mib": 16972,
+            "budget_mib": 16980,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305508.2315743,
+            "free_mib": 16960,
+            "budget_mib": 16980,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305514.0992515,
+            "free_mib": 17752,
+            "budget_mib": 16960,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305530.048256,
+            "free_mib": 15784,
+            "budget_mib": 17752,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305541.8721244,
+            "free_mib": 15011,
+            "budget_mib": 15784,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305563.861502,
+            "free_mib": 26682,
+            "budget_mib": 15011,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305705.7154295,
+            "free_mib": 28838,
+            "budget_mib": 28838,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305735.7028148,
+            "free_mib": 28804,
+            "budget_mib": 28804,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305741.1903222,
+            "free_mib": 24944,
+            "budget_mib": 28804,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305746.7020757,
+            "free_mib": 19364,
+            "budget_mib": 23224,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305761.02325,
+            "free_mib": 3824,
+            "budget_mib": 5624,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305767.5771363,
+            "free_mib": 42466,
+            "budget_mib": 5624,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305774.559652,
+            "free_mib": 42442,
+            "budget_mib": 42466,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305780.0607982,
+            "free_mib": 54233,
+            "budget_mib": 42466,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
           }
         ],
         "events": [
@@ -2555,6 +3075,14 @@
             "type": "archived",
             "run_id": "P3w1-banking-75-44-MOGB",
             "free_mib": 41296
+          },
+          {
+            "ts": 1796305798.3051474,
+            "type": "next_spawn",
+            "run_id": "P3w1-stackoverflow-75-43-MOGB",
+            "pid": 49140,
+            "free_mib": 53792,
+            "budget_mib": 54233
           }
         ],
         "flags": {
@@ -2566,7 +3094,10 @@
         "diagnosis_zh": "释放后本来就不够",
         "prev_exit_iso": "2026-12-03T12:35:18.270+00:00",
         "deficit_after_exit_mib": 5992,
-        "uncontinued_reason": "归档/退出后容量不足（空闲 41296 MiB < 门槛 47288 MiB，差 5992 MiB）"
+        "uncontinued_reason": "归档/退出后容量不足（空闲 41296 MiB < 门槛 47288 MiB，差 5992 MiB）",
+        "free_at_next_spawn_mib": 53792,
+        "exit_to_spawn_s": 4480.03,
+        "next_spawn_iso": "2026-12-03T13:49:58.305+00:00"
       }
     },
     "episodes": [
@@ -2912,237 +3443,13 @@
         "first_reached_need_at": null,
         "dropped_below_need_before_spawn_at": null,
         "next_claim_at": 1796301318.2703319,
-        "next_spawn_at": null,
-        "next_run_id": null,
-        "next_pid": null,
+        "next_spawn_at": 1796305798.3051474,
+        "next_run_id": "P3w1-stackoverflow-75-43-MOGB",
+        "next_pid": 49140,
         "next_first_gpu_at": null,
         "next_first_gpu_mib": null,
         "oom_detected": false,
         "vram_samples": [
-          {
-            "ts": 1796303660.4430504,
-            "free_mib": 39108,
-            "budget_mib": 39482,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303671.6322742,
-            "free_mib": 41182,
-            "budget_mib": 39108,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303710.699747,
-            "free_mib": 40410,
-            "budget_mib": 41182,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303816.6476953,
-            "free_mib": 41182,
-            "budget_mib": 40402,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303856.4213946,
-            "free_mib": 36140,
-            "budget_mib": 41182,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303862.2352617,
-            "free_mib": 29846,
-            "budget_mib": 38382,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303868.0430224,
-            "free_mib": 29818,
-            "budget_mib": 38382,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303873.8976572,
-            "free_mib": 27536,
-            "budget_mib": 29818,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303885.089321,
-            "free_mib": 13192,
-            "budget_mib": 26896,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303890.6344578,
-            "free_mib": 29110,
-            "budget_mib": 26896,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303895.8149223,
-            "free_mib": 28234,
-            "budget_mib": 332,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303901.2190907,
-            "free_mib": 24404,
-            "budget_mib": 332,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303906.9076643,
-            "free_mib": 18924,
-            "budget_mib": 22884,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303912.3584628,
-            "free_mib": 13364,
-            "budget_mib": 22884,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303918.0041127,
-            "free_mib": 7444,
-            "budget_mib": 14204,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303924.0283084,
-            "free_mib": 764,
-            "budget_mib": 14204,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303930.1640718,
-            "free_mib": 29344,
-            "budget_mib": 624,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303935.6384797,
-            "free_mib": 29324,
-            "budget_mib": 624,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303941.2588966,
-            "free_mib": 29304,
-            "budget_mib": 29304,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303946.7316937,
-            "free_mib": 29284,
-            "budget_mib": 29304,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303951.9612343,
-            "free_mib": 29244,
-            "budget_mib": 29284,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303957.7684636,
-            "free_mib": 28453,
-            "budget_mib": 29284,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303969.2471855,
-            "free_mib": 28413,
-            "budget_mib": 28453,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303974.7404466,
-            "free_mib": 28393,
-            "budget_mib": 28433,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303980.3080392,
-            "free_mib": 28353,
-            "budget_mib": 28433,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303986.204587,
-            "free_mib": 28333,
-            "budget_mib": 28373,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303991.974347,
-            "free_mib": 28281,
-            "budget_mib": 28373,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796303998.28942,
-            "free_mib": 28267,
-            "budget_mib": 28279,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304004.1725674,
-            "free_mib": 28251,
-            "budget_mib": 28261,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304010.2301042,
-            "free_mib": 28245,
-            "budget_mib": 28261,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304028.5796945,
-            "free_mib": 30318,
-            "budget_mib": 28245,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
-          {
-            "ts": 1796304062.1211703,
-            "free_mib": 30038,
-            "budget_mib": 30318,
-            "need_mib": 47288,
-            "stage": "waiting_vram"
-          },
           {
             "ts": 1796304068.3785346,
             "free_mib": 26458,
@@ -3198,6 +3505,230 @@
             "budget_mib": 10898,
             "need_mib": 47288,
             "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304118.5635848,
+            "free_mib": 30406,
+            "budget_mib": 5038,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304124.6227279,
+            "free_mib": 30366,
+            "budget_mib": 30386,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304130.315882,
+            "free_mib": 29885,
+            "budget_mib": 30386,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304135.8859315,
+            "free_mib": 28895,
+            "budget_mib": 29887,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304140.9276586,
+            "free_mib": 28835,
+            "budget_mib": 29887,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304146.9568894,
+            "free_mib": 28815,
+            "budget_mib": 28835,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304158.896226,
+            "free_mib": 28795,
+            "budget_mib": 28815,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304164.8377466,
+            "free_mib": 26115,
+            "budget_mib": 28815,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304171.2752838,
+            "free_mib": 23215,
+            "budget_mib": 26455,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304177.119777,
+            "free_mib": 20815,
+            "budget_mib": 20875,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796304183.2580411,
+            "free_mib": 17855,
+            "budget_mib": 20875,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305344.5992868,
+            "free_mib": 16209,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305452.4372435,
+            "free_mib": 17620,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305463.5287633,
+            "free_mib": 17101,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305469.9641573,
+            "free_mib": 16209,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305481.5014486,
+            "free_mib": 16201,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305487.1273777,
+            "free_mib": 16189,
+            "budget_mib": 16209,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305492.366436,
+            "free_mib": 16980,
+            "budget_mib": 16189,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305502.9335957,
+            "free_mib": 16972,
+            "budget_mib": 16980,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305508.2315743,
+            "free_mib": 16960,
+            "budget_mib": 16980,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305514.0992515,
+            "free_mib": 17752,
+            "budget_mib": 16960,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305530.048256,
+            "free_mib": 15784,
+            "budget_mib": 17752,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305541.8721244,
+            "free_mib": 15011,
+            "budget_mib": 15784,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305563.861502,
+            "free_mib": 26682,
+            "budget_mib": 15011,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305705.7154295,
+            "free_mib": 28838,
+            "budget_mib": 28838,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305735.7028148,
+            "free_mib": 28804,
+            "budget_mib": 28804,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305741.1903222,
+            "free_mib": 24944,
+            "budget_mib": 28804,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305746.7020757,
+            "free_mib": 19364,
+            "budget_mib": 23224,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305761.02325,
+            "free_mib": 3824,
+            "budget_mib": 5624,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305767.5771363,
+            "free_mib": 42466,
+            "budget_mib": 5624,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305774.559652,
+            "free_mib": 42442,
+            "budget_mib": 42466,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
+          },
+          {
+            "ts": 1796305780.0607982,
+            "free_mib": 54233,
+            "budget_mib": 42466,
+            "need_mib": 47288,
+            "stage": "waiting_vram"
           }
         ],
         "events": [
@@ -3219,6 +3750,14 @@
             "type": "archived",
             "run_id": "P3w1-banking-75-44-MOGB",
             "free_mib": 41296
+          },
+          {
+            "ts": 1796305798.3051474,
+            "type": "next_spawn",
+            "run_id": "P3w1-stackoverflow-75-43-MOGB",
+            "pid": 49140,
+            "free_mib": 53792,
+            "budget_mib": 54233
           }
         ],
         "flags": {
@@ -3230,308 +3769,29 @@
         "diagnosis_zh": "释放后本来就不够",
         "prev_exit_iso": "2026-12-03T12:35:18.270+00:00",
         "deficit_after_exit_mib": 5992,
-        "uncontinued_reason": "归档/退出后容量不足（空闲 41296 MiB < 门槛 47288 MiB，差 5992 MiB）"
+        "uncontinued_reason": "归档/退出后容量不足（空闲 41296 MiB < 门槛 47288 MiB，差 5992 MiB）",
+        "free_at_next_spawn_mib": 53792,
+        "exit_to_spawn_s": 4480.03,
+        "next_spawn_iso": "2026-12-03T13:49:58.305+00:00"
       }
     ]
   },
-  "wave_total": 244,
-  "wave_completed": 235,
-  "wave_remaining": 9,
-  "wave_progress": "235/244",
-  "completed_total": 235,
-  "completed_run_keys": [
-    "P2-fix-banking-25-41-SLMM",
-    "P2-fix-banking-25-44-SLMM",
-    "P2-regen-banking-25-40-NDOS",
-    "P2-regen-oos-25-40-NDOS",
-    "P2-regen-oos-25-40-NDOS-random",
-    "P2-regen-oos-25-40-SLMM",
-    "P2-regen-oos-25-40-reference",
-    "P2-regen-oos-25-41-NDOS",
-    "P2-regen-oos-25-41-NDOS-random",
-    "P2-regen-oos-25-41-SLMM",
-    "P2-regen-oos-25-42-NDOS",
-    "P2-regen-oos-25-42-NDOS-random",
-    "P2-regen-oos-25-42-SLMM",
-    "P2-regen-oos-25-43-NDOS",
-    "P2-regen-oos-25-43-NDOS-random",
-    "P2-regen-oos-25-43-SLMM",
-    "P2-regen-oos-25-44-NDOS",
-    "P2-regen-oos-25-44-NDOS-random",
-    "P2-regen-oos-25-44-SLMM",
-    "P3w1-banking-25-40-ADB",
-    "P3w1-banking-25-40-DA-ADB",
-    "P3w1-banking-25-40-MOGB",
-    "P3w1-banking-25-40-NDOS-farthest",
-    "P3w1-banking-25-40-SLMM-plus-nearest",
-    "P3w1-banking-25-41-ADB",
-    "P3w1-banking-25-41-DA-ADB",
-    "P3w1-banking-25-41-MOGB",
-    "P3w1-banking-25-41-NDOS-farthest",
-    "P3w1-banking-25-41-SLMM-plus-nearest",
-    "P3w1-banking-25-42-ADB",
-    "P3w1-banking-25-42-DA-ADB",
-    "P3w1-banking-25-42-MOGB",
-    "P3w1-banking-25-42-NDOS-farthest",
-    "P3w1-banking-25-42-SLMM-plus-nearest",
-    "P3w1-banking-25-43-ADB",
-    "P3w1-banking-25-43-DA-ADB",
-    "P3w1-banking-25-43-MOGB",
-    "P3w1-banking-25-43-NDOS-farthest",
-    "P3w1-banking-25-43-SLMM-plus-nearest",
-    "P3w1-banking-25-44-ADB",
-    "P3w1-banking-25-44-DA-ADB",
-    "P3w1-banking-25-44-MOGB",
-    "P3w1-banking-25-44-NDOS-farthest",
-    "P3w1-banking-25-44-SLMM-plus-nearest",
-    "P3w1-banking-50-40-ADB",
-    "P3w1-banking-50-40-DA-ADB",
-    "P3w1-banking-50-40-MOGB",
-    "P3w1-banking-50-40-NDOS-farthest",
-    "P3w1-banking-50-40-SLMM-plus-nearest",
-    "P3w1-banking-50-41-ADB",
-    "P3w1-banking-50-41-DA-ADB",
-    "P3w1-banking-50-41-MOGB",
-    "P3w1-banking-50-41-NDOS-farthest",
-    "P3w1-banking-50-41-SLMM-plus-nearest",
-    "P3w1-banking-50-42-ADB",
-    "P3w1-banking-50-42-DA-ADB",
-    "P3w1-banking-50-42-MOGB",
-    "P3w1-banking-50-42-NDOS-farthest",
-    "P3w1-banking-50-42-SLMM-plus-nearest",
-    "P3w1-banking-50-43-ADB",
-    "P3w1-banking-50-43-DA-ADB",
-    "P3w1-banking-50-43-MOGB",
-    "P3w1-banking-50-43-NDOS-farthest",
-    "P3w1-banking-50-43-SLMM-plus-nearest",
-    "P3w1-banking-50-44-ADB",
-    "P3w1-banking-50-44-DA-ADB",
-    "P3w1-banking-50-44-MOGB",
-    "P3w1-banking-50-44-NDOS-farthest",
-    "P3w1-banking-50-44-SLMM-plus-nearest",
-    "P3w1-banking-75-40-ADB",
-    "P3w1-banking-75-40-DA-ADB",
-    "P3w1-banking-75-40-MOGB",
-    "P3w1-banking-75-40-NDOS-farthest",
-    "P3w1-banking-75-40-SLMM-plus-nearest",
-    "P3w1-banking-75-41-ADB",
-    "P3w1-banking-75-41-DA-ADB",
-    "P3w1-banking-75-41-MOGB",
-    "P3w1-banking-75-41-NDOS-farthest",
-    "P3w1-banking-75-41-SLMM-plus-nearest",
-    "P3w1-banking-75-42-ADB",
-    "P3w1-banking-75-42-DA-ADB",
-    "P3w1-banking-75-42-MOGB",
-    "P3w1-banking-75-42-NDOS-farthest",
-    "P3w1-banking-75-42-SLMM-plus-nearest",
-    "P3w1-banking-75-43-ADB",
-    "P3w1-banking-75-43-DA-ADB",
-    "P3w1-banking-75-43-MOGB",
-    "P3w1-banking-75-43-NDOS-farthest",
-    "P3w1-banking-75-43-SLMM-plus-nearest",
-    "P3w1-banking-75-44-ADB",
-    "P3w1-banking-75-44-DA-ADB",
-    "P3w1-banking-75-44-MOGB",
-    "P3w1-banking-75-44-NDOS-farthest",
-    "P3w1-banking-75-44-SLMM-plus-nearest",
-    "P3w1-oos-25-40-ADB",
-    "P3w1-oos-25-40-DA-ADB",
-    "P3w1-oos-25-40-MOGB",
-    "P3w1-oos-25-40-NDOS-farthest",
-    "P3w1-oos-25-40-SLMM-plus-nearest",
-    "P3w1-oos-25-41-ADB",
-    "P3w1-oos-25-41-DA-ADB",
-    "P3w1-oos-25-41-MOGB",
-    "P3w1-oos-25-41-NDOS-farthest",
-    "P3w1-oos-25-41-SLMM-plus-nearest",
-    "P3w1-oos-25-42-ADB",
-    "P3w1-oos-25-42-DA-ADB",
-    "P3w1-oos-25-42-MOGB",
-    "P3w1-oos-25-42-NDOS-farthest",
-    "P3w1-oos-25-42-SLMM-plus-nearest",
-    "P3w1-oos-25-43-ADB",
-    "P3w1-oos-25-43-DA-ADB",
-    "P3w1-oos-25-43-MOGB",
-    "P3w1-oos-25-43-NDOS-farthest",
-    "P3w1-oos-25-43-SLMM-plus-nearest",
-    "P3w1-oos-25-44-ADB",
-    "P3w1-oos-25-44-DA-ADB",
-    "P3w1-oos-25-44-MOGB",
-    "P3w1-oos-25-44-NDOS-farthest",
-    "P3w1-oos-25-44-SLMM-plus-nearest",
-    "P3w1-oos-50-40-ADB",
-    "P3w1-oos-50-40-DA-ADB",
-    "P3w1-oos-50-40-MOGB",
-    "P3w1-oos-50-40-NDOS-farthest",
-    "P3w1-oos-50-40-SLMM-plus-nearest",
-    "P3w1-oos-50-41-ADB",
-    "P3w1-oos-50-41-DA-ADB",
-    "P3w1-oos-50-41-MOGB",
-    "P3w1-oos-50-41-NDOS-farthest",
-    "P3w1-oos-50-41-SLMM-plus-nearest",
-    "P3w1-oos-50-42-ADB",
-    "P3w1-oos-50-42-DA-ADB",
-    "P3w1-oos-50-42-MOGB",
-    "P3w1-oos-50-42-NDOS-farthest",
-    "P3w1-oos-50-42-SLMM-plus-nearest",
-    "P3w1-oos-50-43-ADB",
-    "P3w1-oos-50-43-MOGB",
-    "P3w1-oos-50-43-NDOS-farthest",
-    "P3w1-oos-50-43-SLMM-plus-nearest",
-    "P3w1-oos-50-44-ADB",
-    "P3w1-oos-50-44-DA-ADB",
-    "P3w1-oos-50-44-MOGB",
-    "P3w1-oos-50-44-NDOS-farthest",
-    "P3w1-oos-50-44-SLMM-plus-nearest",
-    "P3w1-oos-75-40-ADB",
-    "P3w1-oos-75-40-DA-ADB",
-    "P3w1-oos-75-40-NDOS-farthest",
-    "P3w1-oos-75-40-SLMM-plus-nearest",
-    "P3w1-oos-75-41-ADB",
-    "P3w1-oos-75-41-DA-ADB",
-    "P3w1-oos-75-41-NDOS-farthest",
-    "P3w1-oos-75-41-SLMM-plus-nearest",
-    "P3w1-oos-75-42-ADB",
-    "P3w1-oos-75-42-DA-ADB",
-    "P3w1-oos-75-42-NDOS-farthest",
-    "P3w1-oos-75-42-SLMM-plus-nearest",
-    "P3w1-oos-75-43-ADB",
-    "P3w1-oos-75-43-DA-ADB",
-    "P3w1-oos-75-43-NDOS-farthest",
-    "P3w1-oos-75-43-SLMM-plus-nearest",
-    "P3w1-oos-75-44-ADB",
-    "P3w1-oos-75-44-DA-ADB",
-    "P3w1-oos-75-44-NDOS-farthest",
-    "P3w1-oos-75-44-SLMM-plus-nearest",
-    "P3w1-stackoverflow-25-40-ADB",
-    "P3w1-stackoverflow-25-40-DA-ADB",
-    "P3w1-stackoverflow-25-40-MOGB",
-    "P3w1-stackoverflow-25-40-NDOS-farthest",
-    "P3w1-stackoverflow-25-40-SLMM-plus-nearest",
-    "P3w1-stackoverflow-25-41-ADB",
-    "P3w1-stackoverflow-25-41-DA-ADB",
-    "P3w1-stackoverflow-25-41-MOGB",
-    "P3w1-stackoverflow-25-41-NDOS-farthest",
-    "P3w1-stackoverflow-25-41-SLMM-plus-nearest",
-    "P3w1-stackoverflow-25-42-ADB",
-    "P3w1-stackoverflow-25-42-DA-ADB",
-    "P3w1-stackoverflow-25-42-MOGB",
-    "P3w1-stackoverflow-25-42-NDOS-farthest",
-    "P3w1-stackoverflow-25-42-SLMM-plus-nearest",
-    "P3w1-stackoverflow-25-43-ADB",
-    "P3w1-stackoverflow-25-43-DA-ADB",
-    "P3w1-stackoverflow-25-43-MOGB",
-    "P3w1-stackoverflow-25-43-NDOS-farthest",
-    "P3w1-stackoverflow-25-43-SLMM-plus-nearest",
-    "P3w1-stackoverflow-25-44-ADB",
-    "P3w1-stackoverflow-25-44-DA-ADB",
-    "P3w1-stackoverflow-25-44-MOGB",
-    "P3w1-stackoverflow-25-44-NDOS-farthest",
-    "P3w1-stackoverflow-25-44-SLMM-plus-nearest",
-    "P3w1-stackoverflow-50-40-ADB",
-    "P3w1-stackoverflow-50-40-DA-ADB",
-    "P3w1-stackoverflow-50-40-MOGB",
-    "P3w1-stackoverflow-50-40-NDOS-farthest",
-    "P3w1-stackoverflow-50-40-SLMM-plus-nearest",
-    "P3w1-stackoverflow-50-41-ADB",
-    "P3w1-stackoverflow-50-41-DA-ADB",
-    "P3w1-stackoverflow-50-41-MOGB",
-    "P3w1-stackoverflow-50-41-NDOS-farthest",
-    "P3w1-stackoverflow-50-41-SLMM-plus-nearest",
-    "P3w1-stackoverflow-50-42-ADB",
-    "P3w1-stackoverflow-50-42-DA-ADB",
-    "P3w1-stackoverflow-50-42-MOGB",
-    "P3w1-stackoverflow-50-42-NDOS-farthest",
-    "P3w1-stackoverflow-50-42-SLMM-plus-nearest",
-    "P3w1-stackoverflow-50-43-ADB",
-    "P3w1-stackoverflow-50-43-DA-ADB",
-    "P3w1-stackoverflow-50-43-MOGB",
-    "P3w1-stackoverflow-50-43-NDOS-farthest",
-    "P3w1-stackoverflow-50-43-SLMM-plus-nearest",
-    "P3w1-stackoverflow-50-44-ADB",
-    "P3w1-stackoverflow-50-44-DA-ADB",
-    "P3w1-stackoverflow-50-44-MOGB",
-    "P3w1-stackoverflow-50-44-NDOS-farthest",
-    "P3w1-stackoverflow-50-44-SLMM-plus-nearest",
-    "P3w1-stackoverflow-75-40-ADB",
-    "P3w1-stackoverflow-75-40-DA-ADB",
-    "P3w1-stackoverflow-75-40-MOGB",
-    "P3w1-stackoverflow-75-40-NDOS-farthest",
-    "P3w1-stackoverflow-75-40-SLMM-plus-nearest",
-    "P3w1-stackoverflow-75-41-ADB",
-    "P3w1-stackoverflow-75-41-DA-ADB",
-    "P3w1-stackoverflow-75-41-MOGB",
-    "P3w1-stackoverflow-75-41-NDOS-farthest",
-    "P3w1-stackoverflow-75-41-SLMM-plus-nearest",
-    "P3w1-stackoverflow-75-42-ADB",
-    "P3w1-stackoverflow-75-42-DA-ADB",
-    "P3w1-stackoverflow-75-42-NDOS-farthest",
-    "P3w1-stackoverflow-75-42-SLMM-plus-nearest",
-    "P3w1-stackoverflow-75-43-ADB",
-    "P3w1-stackoverflow-75-43-DA-ADB",
-    "P3w1-stackoverflow-75-43-NDOS-farthest",
-    "P3w1-stackoverflow-75-43-SLMM-plus-nearest",
-    "P3w1-stackoverflow-75-44-ADB",
-    "P3w1-stackoverflow-75-44-DA-ADB",
-    "P3w1-stackoverflow-75-44-NDOS-farthest",
-    "P3w1-stackoverflow-75-44-SLMM-plus-nearest"
-  ],
-  "remaining_total": 9,
-  "scanned_receipts_total": 431,
-  "duplicate_receipt_count": 516,
+  "wave_total": 0,
+  "wave_completed": 0,
+  "wave_remaining": 0,
+  "wave_progress": "0",
+  "completed_total": 0,
+  "completed_run_keys": [],
+  "remaining_total": 0,
+  "scanned_receipts_total": 0,
+  "duplicate_receipt_count": 0,
   "receipt_conflicts": [],
   "e5_summary": {
-    "ADB": 45,
-    "DA-ADB": 44,
-    "MOGB": 37
+    "ADB": 0,
+    "DA-ADB": 0,
+    "MOGB": 0
   },
-  "by_method": {
-    "SLMM": {
-      "completed": 7,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "ADB": {
-      "completed": 45,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "DA-ADB": {
-      "completed": 44,
-      "remaining": 1,
-      "avg_duration_s": null
-    },
-    "MOGB": {
-      "completed": 37,
-      "remaining": 8,
-      "avg_duration_s": null
-    },
-    "NDOS": {
-      "completed": 6,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "NDOS-random": {
-      "completed": 5,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "reference": {
-      "completed": 1,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "NDOS-farthest": {
-      "completed": 45,
-      "remaining": 0,
-      "avg_duration_s": null
-    },
-    "SLMM+nearest": {
-      "completed": 45,
-      "remaining": 0,
-      "avg_duration_s": null
-    }
-  },
+  "by_method": {},
   "by_shard": {
     "A": {
       "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
@@ -3546,8 +3806,8 @@
         "reference"
       ],
       "total": 199,
-      "completed": 190,
-      "remaining": 9,
+      "completed": 0,
+      "remaining": 199,
       "launcher_configured": true
     },
     "B": {
@@ -3556,12 +3816,12 @@
         "ADB"
       ],
       "total": 45,
-      "completed": 45,
-      "remaining": 0,
+      "completed": 0,
+      "remaining": 45,
       "launcher_configured": true
     }
   },
-  "effective_concurrency_6h": 1.0,
+  "effective_concurrency_6h": 2.0,
   "eta_s": null,
   "swaps_1h": 0,
   "swaps_24h": 0,
