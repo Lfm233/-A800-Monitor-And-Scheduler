@@ -2,13 +2,13 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-02T23:35:51+00:00",
-  "receipt_read_at": "2026-12-02T23:35:51+00:00",
+  "updated_at": "2026-12-03T00:05:53+00:00",
+  "receipt_read_at": "2026-12-03T00:05:53+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
     "dispatch_halted": false,
-    "phase": "配额不足，保持现有 A/B 不中断并等待：个人CPU配额已满（2/2），等待配额变化或手动处理",
+    "phase": "非低峰时段（低峰窗 00:00–08:00），暂不申请大设置整卡（剩余 15 场）",
     "new_apply_restricted": true,
     "new_apply_status": "新申请受限（个人CPU配额已满（2/2），等待配额变化或手动处理）",
     "new_apply_reason": "个人CPU配额已满（2/2），等待配额变化或手动处理",
@@ -22,10 +22,10 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 5749,
-      "free_mib": 5749,
+      "raw_free_mib": 10435,
+      "free_mib": 10435,
       "shield_mib": 0,
-      "projected_free_mib": 5749,
+      "projected_free_mib": 10435,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 7197,
@@ -74,10 +74,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T23:35:51+00:00",
-      "vram_sampled_at": "2026-12-02T23:35:51+00:00",
-      "proc_sampled_at": "2026-12-02T23:35:51+00:00",
-      "receipt_read_at": "2026-12-02T23:35:51+00:00",
+      "sampled_at": "2026-12-03T00:05:51+00:00",
+      "vram_sampled_at": "2026-12-03T00:05:51+00:00",
+      "proc_sampled_at": "2026-12-03T00:05:51+00:00",
+      "receipt_read_at": "2026-12-03T00:05:53+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -88,7 +88,7 @@
         "worker_host": "7joik9d6d7b2d-0",
         "worker_updated_at": "2026-12-02T22:47:10.580621+00:00",
         "worker_stale": true,
-        "worker_stale_age_s": 2920.8,
+        "worker_stale_age_s": 4722.5,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -359,10 +359,10 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 12215,
-      "free_mib": 12215,
+      "raw_free_mib": 17838,
+      "free_mib": 17838,
       "shield_mib": 0,
-      "projected_free_mib": 12215,
+      "projected_free_mib": 17838,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 31802,
@@ -416,10 +416,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-02T23:35:51+00:00",
-      "vram_sampled_at": "2026-12-02T23:35:51+00:00",
-      "proc_sampled_at": "2026-12-02T23:35:51+00:00",
-      "receipt_read_at": "2026-12-02T23:35:51+00:00",
+      "sampled_at": "2026-12-03T00:05:51+00:00",
+      "vram_sampled_at": "2026-12-03T00:05:51+00:00",
+      "proc_sampled_at": "2026-12-03T00:05:51+00:00",
+      "receipt_read_at": "2026-12-03T00:05:53+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -430,7 +430,7 @@
         "worker_host": "2ltd2kq5slvji-0",
         "worker_updated_at": "2026-12-02T22:47:09.922552+00:00",
         "worker_stale": true,
-        "worker_stale_age_s": 2921.5,
+        "worker_stale_age_s": 4723.2,
         "worker_estimate_bytes": 25595635303,
         "worker_estimate_mib": 24410,
         "worker_need_mib": 28506,
@@ -719,8 +719,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T23:35:51+00:00",
-      "proc_sampled_at": "2026-12-02T23:35:51+00:00"
+      "vram_sampled_at": "2026-12-03T00:05:51+00:00",
+      "proc_sampled_at": "2026-12-03T00:05:51+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -742,8 +742,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-02T23:35:51+00:00",
-      "proc_sampled_at": "2026-12-02T23:35:51+00:00"
+      "vram_sampled_at": "2026-12-03T00:05:51+00:00",
+      "proc_sampled_at": "2026-12-03T00:05:51+00:00"
     }
   },
   "resume": {
@@ -759,7 +759,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-02T23:35:50+00:00",
+    "read_at": "2026-12-03T00:05:43+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -1699,7 +1699,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796254547.8702319,
+      "at": 1796256314.8908463,
       "preview": false
     }
   },
@@ -1707,7 +1707,7 @@
     "hunt": {
       "enabled": true,
       "low_peak_window": "00:00-08:00",
-      "in_low_peak": true,
+      "in_low_peak": false,
       "planning_range_gib": [
         47,
         67
@@ -1715,8 +1715,8 @@
       "margin_gib": 4,
       "large_remaining_total": 15,
       "active_candidates": [],
-      "status": "quota_blocked",
-      "reason": "配额不足，保持现有 A/B 不中断并等待：个人CPU配额已满（2/2），等待配额变化或手动处理"
+      "status": "outside_low_peak",
+      "reason": "非低峰时段（低峰窗 00:00–08:00），暂不申请大设置整卡（剩余 15 场）"
     },
     "candidate_report": null
   },
