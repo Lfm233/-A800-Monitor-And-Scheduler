@@ -2192,282 +2192,282 @@
       "oom_detected": false,
       "vram_samples": [
         {
-          "ts": 1796332712.3702257,
-          "free_mib": 28112,
-          "budget_mib": 28112,
+          "ts": 1796337598.215109,
+          "free_mib": 32284,
+          "budget_mib": 32284,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796332738.5764797,
-          "free_mib": 27928,
-          "budget_mib": 27928,
+          "ts": 1796337632.7328804,
+          "free_mib": 32938,
+          "budget_mib": 32938,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796332958.3930612,
-          "free_mib": 27924,
-          "budget_mib": 27924,
+          "ts": 1796337636.0006673,
+          "free_mib": 33591,
+          "budget_mib": 33591,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333029.8454823,
-          "free_mib": 29336,
-          "budget_mib": 29336,
+          "ts": 1796337651.5909524,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333093.1379158,
-          "free_mib": 28818,
-          "budget_mib": 28818,
+          "ts": 1796337657.988427,
+          "free_mib": 33170,
+          "budget_mib": 33170,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333095.2293167,
-          "free_mib": 27924,
-          "budget_mib": 27924,
+          "ts": 1796337661.0657694,
+          "free_mib": 32280,
+          "budget_mib": 32280,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333795.5016894,
-          "free_mib": 29998,
-          "budget_mib": 29998,
+          "ts": 1796337716.5658312,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333841.2247734,
-          "free_mib": 28586,
-          "budget_mib": 28586,
+          "ts": 1796337755.0441866,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333921.504423,
-          "free_mib": 29998,
-          "budget_mib": 29998,
+          "ts": 1796337784.0438716,
+          "free_mib": 32650,
+          "budget_mib": 32650,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796333957.5862715,
-          "free_mib": 28586,
-          "budget_mib": 28586,
+          "ts": 1796337787.0349164,
+          "free_mib": 32280,
+          "budget_mib": 32280,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796334523.446172,
-          "free_mib": 28384,
-          "budget_mib": 28384,
+          "ts": 1796337797.1754682,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796334607.7526524,
-          "free_mib": 28068,
-          "budget_mib": 28068,
+          "ts": 1796337836.9399383,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796334704.2688873,
-          "free_mib": 30142,
-          "budget_mib": 30142,
+          "ts": 1796337847.0030835,
+          "free_mib": 33068,
+          "budget_mib": 33068,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796334757.5355668,
-          "free_mib": 28164,
-          "budget_mib": 28164,
+          "ts": 1796337849.9581418,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796334782.6662047,
-          "free_mib": 28068,
-          "budget_mib": 28068,
+          "ts": 1796337907.0207412,
+          "free_mib": 32514,
+          "budget_mib": 32514,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335038.1500418,
-          "free_mib": 27718,
-          "budget_mib": 27718,
+          "ts": 1796337910.1149516,
+          "free_mib": 32280,
+          "budget_mib": 32280,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335238.3059182,
-          "free_mib": 27346,
-          "budget_mib": 27346,
+          "ts": 1796337979.5954633,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335345.1101177,
-          "free_mib": 26934,
-          "budget_mib": 26934,
+          "ts": 1796338005.2352622,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335348.1739283,
-          "free_mib": 26932,
-          "budget_mib": 26932,
+          "ts": 1796338011.049265,
+          "free_mib": 34240,
+          "budget_mib": 34240,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335703.9202678,
-          "free_mib": 28344,
-          "budget_mib": 28344,
+          "ts": 1796338031.8430607,
+          "free_mib": 34181,
+          "budget_mib": 34181,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796335730.6450229,
-          "free_mib": 26932,
-          "budget_mib": 26932,
+          "ts": 1796338035.1556556,
+          "free_mib": 32280,
+          "budget_mib": 32280,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336223.7367752,
-          "free_mib": 28344,
-          "budget_mib": 28344,
+          "ts": 1796338072.0350957,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336289.7520278,
-          "free_mib": 28326,
-          "budget_mib": 28326,
+          "ts": 1796338094.9231439,
+          "free_mib": 32514,
+          "budget_mib": 32514,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336292.8998067,
-          "free_mib": 27690,
-          "budget_mib": 27690,
+          "ts": 1796338098.422602,
+          "free_mib": 32280,
+          "budget_mib": 32280,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336401.6877875,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338117.7541811,
+          "free_mib": 32934,
+          "budget_mib": 32934,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336474.2338479,
-          "free_mib": 28682,
-          "budget_mib": 28682,
+          "ts": 1796338132.0300236,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336477.5751455,
-          "free_mib": 28448,
-          "budget_mib": 28448,
+          "ts": 1796338135.1137905,
+          "free_mib": 34240,
+          "budget_mib": 34240,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336583.5894325,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338156.5181446,
+          "free_mib": 33587,
+          "budget_mib": 33587,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336652.8981993,
-          "free_mib": 29755,
-          "budget_mib": 29755,
+          "ts": 1796338175.8234904,
+          "free_mib": 34240,
+          "budget_mib": 34240,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336659.4593244,
-          "free_mib": 29336,
-          "budget_mib": 29336,
+          "ts": 1796338215.8291686,
+          "free_mib": 26602,
+          "budget_mib": 26602,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336662.229043,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338228.5580015,
+          "free_mib": 26150,
+          "budget_mib": 26150,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336722.6992128,
-          "free_mib": 28448,
-          "budget_mib": 28448,
+          "ts": 1796338230.5630684,
+          "free_mib": 22782,
+          "budget_mib": 22782,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336810.6773288,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338236.552057,
+          "free_mib": 23436,
+          "budget_mib": 23436,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336846.964767,
-          "free_mib": 28586,
-          "budget_mib": 28586,
+          "ts": 1796338291.5592296,
+          "free_mib": 23016,
+          "budget_mib": 23016,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336850.2551908,
-          "free_mib": 28448,
-          "budget_mib": 28448,
+          "ts": 1796338294.6651087,
+          "free_mib": 19616,
+          "budget_mib": 19616,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336905.4830303,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338690.6444652,
+          "free_mib": 19600,
+          "budget_mib": 19600,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336971.0771496,
-          "free_mib": 29336,
-          "budget_mib": 29336,
+          "ts": 1796338696.2046351,
+          "free_mib": 19566,
+          "budget_mib": 19566,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796336973.180806,
-          "free_mib": 29102,
-          "budget_mib": 29102,
+          "ts": 1796338701.9527793,
+          "free_mib": 23436,
+          "budget_mib": 23436,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796337032.1475136,
-          "free_mib": 28682,
-          "budget_mib": 28682,
+          "ts": 1796338732.8608105,
+          "free_mib": 23421,
+          "budget_mib": 23421,
           "need_mib": null,
           "stage": "complete"
         },
         {
-          "ts": 1796337035.6128366,
-          "free_mib": 28448,
-          "budget_mib": 28448,
+          "ts": 1796338735.8436375,
+          "free_mib": 19616,
+          "budget_mib": 19616,
           "need_mib": null,
           "stage": "complete"
         }
@@ -2607,160 +2607,6 @@
       "oom_detected": false,
       "vram_samples": [
         {
-          "ts": 1796331883.9360855,
-          "free_mib": 2483,
-          "budget_mib": 2483,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333255.153443,
-          "free_mib": 37134,
-          "budget_mib": 37134,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333266.161721,
-          "free_mib": 54471,
-          "budget_mib": 54471,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333579.9740217,
-          "free_mib": 74224,
-          "budget_mib": 74224,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333586.507394,
-          "free_mib": 73807,
-          "budget_mib": 73807,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333614.6412163,
-          "free_mib": 56767,
-          "budget_mib": 56767,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333617.6720052,
-          "free_mib": 56765,
-          "budget_mib": 56765,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333624.031474,
-          "free_mib": 56651,
-          "budget_mib": 56651,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333653.435635,
-          "free_mib": 56237,
-          "budget_mib": 56237,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333655.7586184,
-          "free_mib": 57648,
-          "budget_mib": 57648,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333668.763229,
-          "free_mib": 57646,
-          "budget_mib": 57646,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333693.9622622,
-          "free_mib": 57462,
-          "budget_mib": 57462,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333715.9937294,
-          "free_mib": 57043,
-          "budget_mib": 57043,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333719.3989139,
-          "free_mib": 56751,
-          "budget_mib": 56751,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333824.0701578,
-          "free_mib": 57462,
-          "budget_mib": 57462,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333830.9351592,
-          "free_mib": 57021,
-          "budget_mib": 57021,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333833.5980186,
-          "free_mib": 55485,
-          "budget_mib": 55485,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333862.6042025,
-          "free_mib": 55389,
-          "budget_mib": 55389,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333916.9242947,
-          "free_mib": 55385,
-          "budget_mib": 55385,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333920.0015507,
-          "free_mib": 37936,
-          "budget_mib": 37936,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333923.7799108,
-          "free_mib": 26492,
-          "budget_mib": 26492,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796333943.1891305,
-          "free_mib": 6548,
-          "budget_mib": 6548,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
           "ts": 1796333959.1937146,
           "free_mib": 6546,
           "budget_mib": 6546,
@@ -2883,6 +2729,160 @@
           "ts": 1796337033.8626165,
           "free_mib": 9047,
           "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337096.380533,
+          "free_mib": 8628,
+          "budget_mib": 8628,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337111.3861766,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337126.8643072,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337174.547192,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337268.7130463,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337284.7199886,
+          "free_mib": 8398,
+          "budget_mib": 8398,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337300.1721613,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337602.8373199,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337666.1534164,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337714.5640783,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796337795.4724233,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338063.0276544,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338094.9231439,
+          "free_mib": 8628,
+          "budget_mib": 8628,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338111.265722,
+          "free_mib": 8394,
+          "budget_mib": 8394,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338190.2235148,
+          "free_mib": 9047,
+          "budget_mib": 9047,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338238.1504173,
+          "free_mib": 5228,
+          "budget_mib": 5228,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338253.7439811,
+          "free_mib": 5881,
+          "budget_mib": 5881,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338302.2637668,
+          "free_mib": 2062,
+          "budget_mib": 2062,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338704.838304,
+          "free_mib": 5881,
+          "budget_mib": 5881,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338735.8436375,
+          "free_mib": 2062,
+          "budget_mib": 2062,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338751.7879674,
+          "free_mib": 5881,
+          "budget_mib": 5881,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796338801.0447516,
+          "free_mib": 2062,
+          "budget_mib": 2062,
           "need_mib": null,
           "stage": "complete"
         }
