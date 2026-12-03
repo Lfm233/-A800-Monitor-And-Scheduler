@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-03T01:06:01+00:00",
-  "receipt_read_at": "2026-12-03T01:06:01+00:00",
+  "updated_at": "2026-12-03T01:38:13+00:00",
+  "receipt_read_at": "2026-12-03T01:38:13+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,10 +22,10 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 11148,
-      "free_mib": 11148,
+      "raw_free_mib": 11693,
+      "free_mib": 11693,
       "shield_mib": 0,
-      "projected_free_mib": 11148,
+      "projected_free_mib": 11693,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 7197,
@@ -74,10 +74,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T01:06:00+00:00",
-      "vram_sampled_at": "2026-12-03T01:06:00+00:00",
-      "proc_sampled_at": "2026-12-03T01:06:00+00:00",
-      "receipt_read_at": "2026-12-03T01:06:01+00:00",
+      "sampled_at": "2026-12-03T01:38:08+00:00",
+      "vram_sampled_at": "2026-12-03T01:38:08+00:00",
+      "proc_sampled_at": "2026-12-03T01:38:08+00:00",
+      "receipt_read_at": "2026-12-03T01:38:13+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -88,7 +88,7 @@
         "worker_host": "7joik9d6d7b2d-0",
         "worker_updated_at": "2026-12-02T22:47:10.580621+00:00",
         "worker_stale": true,
-        "worker_stale_age_s": 8330.8,
+        "worker_stale_age_s": 10262.5,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -359,10 +359,10 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 4724,
-      "free_mib": 4724,
+      "raw_free_mib": 3488,
+      "free_mib": 3488,
       "shield_mib": 0,
-      "projected_free_mib": 4724,
+      "projected_free_mib": 3488,
       "total_mib": 81920,
       "ours_used_mib": 0,
       "budget_mib": 31802,
@@ -416,10 +416,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-03T01:05:59+00:00",
-      "vram_sampled_at": "2026-12-03T01:05:59+00:00",
-      "proc_sampled_at": "2026-12-03T01:05:59+00:00",
-      "receipt_read_at": "2026-12-03T01:06:01+00:00",
+      "sampled_at": "2026-12-03T01:38:08+00:00",
+      "vram_sampled_at": "2026-12-03T01:38:08+00:00",
+      "proc_sampled_at": "2026-12-03T01:38:08+00:00",
+      "receipt_read_at": "2026-12-03T01:38:13+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -430,7 +430,7 @@
         "worker_host": "2ltd2kq5slvji-0",
         "worker_updated_at": "2026-12-02T22:47:09.922552+00:00",
         "worker_stale": true,
-        "worker_stale_age_s": 8331.5,
+        "worker_stale_age_s": 10263.1,
         "worker_estimate_bytes": 25595635303,
         "worker_estimate_mib": 24410,
         "worker_need_mib": 28506,
@@ -719,8 +719,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T01:06:00+00:00",
-      "proc_sampled_at": "2026-12-03T01:06:00+00:00"
+      "vram_sampled_at": "2026-12-03T01:38:08+00:00",
+      "proc_sampled_at": "2026-12-03T01:38:08+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -742,8 +742,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-03T01:05:59+00:00",
-      "proc_sampled_at": "2026-12-03T01:05:59+00:00"
+      "vram_sampled_at": "2026-12-03T01:38:08+00:00",
+      "proc_sampled_at": "2026-12-03T01:38:08+00:00"
     }
   },
   "resume": {
@@ -759,7 +759,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-03T01:05:53+00:00",
+    "read_at": "2026-12-03T01:38:09+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -1699,7 +1699,7 @@
     "last_receive": {
       "status": "pending",
       "via": "20261130193419",
-      "at": 1796259952.600038,
+      "at": 1796261868.8400748,
       "preview": false
     }
   },
