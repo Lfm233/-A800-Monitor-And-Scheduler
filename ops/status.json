@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-04T17:44:54+00:00",
-  "receipt_read_at": "2026-12-04T17:42:44+00:00",
+  "updated_at": "2026-12-04T18:15:13+00:00",
+  "receipt_read_at": "2026-12-04T18:10:48+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -22,13 +22,13 @@
       "instances": [
         "20261130002351"
       ],
-      "raw_free_mib": 31106,
-      "free_mib": 31106,
+      "raw_free_mib": 32977,
+      "free_mib": 32977,
       "shield_mib": 0,
-      "projected_free_mib": 31106,
+      "projected_free_mib": 32977,
       "total_mib": 81920,
-      "ours_used_mib": 2024,
-      "budget_mib": 33130,
+      "ours_used_mib": 0,
+      "budget_mib": 32977,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": null,
@@ -37,111 +37,66 @@
       "launchable": false,
       "shield_pending_release": false,
       "review_required": false,
-      "stage": "training",
-      "stage_zh": "实际训练",
+      "stage": "complete",
+      "stage_zh": "已归档",
       "gap_mib": 0,
       "effective_threshold_mib": 26624,
       "within_4gib": true,
-      "display_status": "实际训练",
-      "verdict_reason": "训练运行中（实际训练）：角色 A · P3w1-oos-50-43-DA-ADB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=42544；子进程+心跳已确认；实测空闲 31,106 MiB，worker 预算 B = 33,130 MiB）",
-      "wait_reason": "训练运行中（实际训练）：角色 A · P3w1-oos-50-43-DA-ADB（实际卡 GPU-3259566f-b826-3027-b886-c37ffc6f6702，PID=42544；子进程+心跳已确认；实测空闲 31,106 MiB，worker 预算 B = 33,130 MiB）",
+      "display_status": "已归档",
+      "verdict_reason": "本批 MOGB 已全部完成（45/45）",
+      "wait_reason": "本批 MOGB 已全部完成（45/45）",
       "last_completed_run": {
-        "id": "P3w1-oos-75-44-MOGB",
-        "method": "MOGB",
-        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "completed_at": "2026-12-03T20:27:24+00:00"
-      },
-      "last_completed_run_id": "P3w1-oos-75-44-MOGB",
-      "next_candidate_run": {
         "id": "P3w1-oos-50-43-DA-ADB",
-        "method": "MOGB",
-        "estimate_mib": null,
-        "job_need_mib": null,
-        "need_mib": null,
-        "gate": "MOGB 双卡竞跑"
+        "method": "DA-ADB",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+        "completed_at": "2026-12-04T18:07:15+00:00"
       },
-      "next_candidate_run_id": "P3w1-oos-50-43-DA-ADB",
-      "suggested_job_id": "P3w1-oos-50-43-DA-ADB",
+      "last_completed_run_id": "P3w1-oos-50-43-DA-ADB",
+      "next_candidate_run": null,
+      "next_candidate_run_id": null,
+      "suggested_job_id": null,
       "suggested_method": "MOGB",
       "suggested_estimate_mib": null,
-      "suggested_gate": "MOGB 双卡竞跑",
-      "running_methods": [
-        "DA-ADB"
-      ],
-      "in_flight_jobs": [
-        {
-          "id": "P3w1-oos-50-43-DA-ADB",
-          "method": "DA-ADB",
-          "pid": 42544,
-          "pilot": false,
-          "estimate_bytes": 2062024704,
-          "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "shard": "A",
-          "in_shard": true,
-          "case": [
-            "oos",
-            50,
-            43,
-            "DA-ADB"
-          ]
-        }
-      ],
-      "current_training_runs": [
-        {
-          "id": "P3w1-oos-50-43-DA-ADB",
-          "method": "DA-ADB",
-          "pid": 42544,
-          "pilot": false,
-          "estimate_bytes": 2062024704,
-          "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "shard": "A",
-          "in_shard": true,
-          "case": [
-            "oos",
-            50,
-            43,
-            "DA-ADB"
-          ]
-        }
-      ],
+      "suggested_gate": "MOGB 已全部完成",
+      "running_methods": [],
+      "in_flight_jobs": [],
+      "current_training_runs": [],
       "held_run_ids": [
         "P3w1-oos-50-43-DA-ADB"
       ],
       "worker_kind": "",
       "worker_id": null,
-      "worker_alive": true,
-      "train_active": true,
-      "train_pids": [
-        42544
-      ],
-      "dispatch_paused": false,
+      "worker_alive": false,
+      "train_active": false,
+      "train_pids": [],
+      "dispatch_paused": true,
       "dispatch_pause_reason": null,
       "new_worker_alive": false,
       "handoff_waiting": false,
       "expected_worker_script": "wave1_shard_a.py",
-      "worker_log": "/tmp/ndos-da-adb-resume.log",
-      "container_state": "训练运行中（实际训练 · 角色 A · P3w1-oos-50-43-DA-ADB）",
-      "queue_dispatching": true,
+      "worker_log": null,
+      "container_state": "本批 MOGB 已完成",
+      "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-04T17:44:52+00:00",
-      "vram_sampled_at": "2026-12-04T17:44:52+00:00",
-      "proc_sampled_at": "2026-12-04T17:44:52+00:00",
-      "receipt_read_at": "2026-12-04T17:42:44+00:00",
+      "sampled_at": "2026-12-04T18:15:08+00:00",
+      "vram_sampled_at": "2026-12-04T18:15:08+00:00",
+      "proc_sampled_at": "2026-12-04T18:15:08+00:00",
+      "receipt_read_at": "2026-12-04T18:10:48+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
-        "stage": "training",
-        "stage_zh": "实际训练",
+        "stage": "complete",
+        "stage_zh": "已归档",
         "worker_state": "complete",
-        "worker_state_zh": "实际训练",
-        "worker_run_id": "P3w1-oos-50-43-DA-ADB",
+        "worker_state_zh": "本批 MOGB 已完成",
+        "worker_run_id": null,
         "worker_pid": 84466,
         "worker_host": "7joik9d6d7b2d-0",
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:24.453681+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 76650.0,
+        "worker_stale_age_s": 78468.9,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -151,10 +106,10 @@
         "threshold_met": true,
         "worker_free_mib": null,
         "worker_budget_mib": null,
-        "live_train_subprocess": true,
+        "live_train_subprocess": false,
         "handoff_confirmed": {
           "claim_ok": false,
-          "train_pid_ok": true,
+          "train_pid_ok": false,
           "heartbeat_fresh": true,
           "all_confirmed": false
         },
@@ -527,13 +482,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 10654,
-      "free_mib": 10654,
+      "raw_free_mib": 59643,
+      "free_mib": 59643,
       "shield_mib": 0,
-      "projected_free_mib": 10654,
+      "projected_free_mib": 59643,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 10654,
+      "budget_mib": 59643,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": null,
@@ -544,9 +499,9 @@
       "review_required": false,
       "stage": "complete",
       "stage_zh": "已归档",
-      "gap_mib": 15970,
+      "gap_mib": 0,
       "effective_threshold_mib": 26624,
-      "within_4gib": false,
+      "within_4gib": true,
       "display_status": "已归档",
       "verdict_reason": "本批 MOGB 已全部完成（45/45）",
       "wait_reason": "本批 MOGB 已全部完成（45/45）",
@@ -582,10 +537,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-04T17:44:49+00:00",
-      "vram_sampled_at": "2026-12-04T17:44:49+00:00",
-      "proc_sampled_at": "2026-12-04T17:44:49+00:00",
-      "receipt_read_at": "2026-12-04T17:42:44+00:00",
+      "sampled_at": "2026-12-04T18:15:13+00:00",
+      "vram_sampled_at": "2026-12-04T18:15:13+00:00",
+      "proc_sampled_at": "2026-12-04T18:15:13+00:00",
+      "receipt_read_at": "2026-12-04T18:10:48+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -599,14 +554,14 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:26.279902+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 76648.2,
+        "worker_stale_age_s": 78467.1,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
         "effective_threshold_mib": 26624,
-        "gap_mib": 15970,
-        "within_4gib": false,
-        "threshold_met": false,
+        "gap_mib": 0,
+        "within_4gib": true,
+        "threshold_met": true,
         "worker_free_mib": null,
         "worker_budget_mib": null,
         "live_train_subprocess": false,
@@ -985,44 +940,23 @@
       "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
       "worker_kind": "",
       "worker_id": null,
-      "worker_alive": true,
-      "train_active": true,
-      "dispatch_paused": false,
+      "worker_alive": false,
+      "train_active": false,
+      "dispatch_paused": true,
       "dispatch_pause_reason": null,
       "new_worker_alive": false,
       "handoff_waiting": false,
-      "worker_log": "/tmp/ndos-da-adb-resume.log",
-      "train_pids": [
-        42544
-      ],
-      "running_methods": [
-        "DA-ADB"
-      ],
-      "in_flight_jobs": [
-        {
-          "id": "P3w1-oos-50-43-DA-ADB",
-          "method": "DA-ADB",
-          "pid": 42544,
-          "pilot": false,
-          "estimate_bytes": 2062024704,
-          "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "shard": "A",
-          "in_shard": true,
-          "case": [
-            "oos",
-            50,
-            43,
-            "DA-ADB"
-          ]
-        }
-      ],
-      "container_state": "训练运行中",
-      "queue_dispatching": true,
+      "worker_log": null,
+      "train_pids": [],
+      "running_methods": [],
+      "in_flight_jobs": [],
+      "container_state": "无队列",
+      "queue_dispatching": false,
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-04T17:44:52+00:00",
-      "proc_sampled_at": "2026-12-04T17:44:52+00:00"
+      "vram_sampled_at": "2026-12-04T18:15:08+00:00",
+      "proc_sampled_at": "2026-12-04T18:15:08+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -1044,13 +978,13 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-04T17:44:49+00:00",
-      "proc_sampled_at": "2026-12-04T17:44:49+00:00"
+      "vram_sampled_at": "2026-12-04T18:15:13+00:00",
+      "proc_sampled_at": "2026-12-04T18:15:13+00:00"
     }
   },
   "resume": {
-    "phase": "训练已开始",
-    "detail": "检测到容器内训练子进程正在运行",
+    "phase": "队列已退出",
+    "detail": "入口脚本与队列进程均已不在运行，请查看日志：容器内日志",
     "instance": "20261130002351",
     "completed_runs": []
   },
@@ -1063,7 +997,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-04T17:44:48+00:00",
+    "read_at": "2026-12-04T18:15:11+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -2400,21 +2334,21 @@
     "focus_role": "B",
     "focus_instance": "20261130193419",
     "focus_gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-    "focus_free_mib": 10654,
-    "focus_budget_mib": 10654,
+    "focus_free_mib": 59643,
+    "focus_budget_mib": 59643,
     "candidate_run_id": null,
     "candidate_estimate_mib": null,
     "candidate_need_mib": null,
     "effective_threshold_mib": 26624,
-    "gap_mib": 15970,
-    "within_4gib": false,
-    "threshold_met": false,
-    "sampling_mode": "observe",
-    "sample_interval_s": 5.0,
+    "gap_mib": 0,
+    "within_4gib": true,
+    "threshold_met": true,
+    "sampling_mode": "handoff_verify",
+    "sample_interval_s": 2.0,
     "non_focus_sample_interval_s": 15.0,
     "hysteresis_mib": 512,
     "near_threshold_mib": 4096,
-    "reason": "焦点卡 B 离门槛较远保持观察（空闲 10,654 MiB / 预算 10,654 MiB，候选 ?，差 15,970 MiB（门槛 26,624 MiB））"
+    "reason": "焦点卡 B 已达启动门槛（空闲 59,643 MiB / 预算 59,643 MiB ≥ 门槛 26,624 MiB，候选 ?），交由现有 worker 派发并加密验证接续"
   },
   "mogb_publication": {
     "inbox_dir": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox",
@@ -2486,7 +2420,7 @@
     "last_receive": {
       "status": "received",
       "via": "20261130193419",
-      "at": 1796406294.4490402,
+      "at": 1796408113.3784842,
       "preview": false,
       "path": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox\\mogb-45-receipts.zip",
       "sha256": "dd3afbc172d7f9a81f94b4bf2df8e12b5aebf1982bfe97c5281b1997bc007dc8",
@@ -2559,13 +2493,13 @@
   },
   "handoff_timeline": {
     "summary": {
-      "total_episodes": 15,
+      "total_episodes": 16,
       "counts": {
         "insufficient_after_exit": 9,
         "sufficient_then_missed_dispatch": 1,
         "crowded_after_spawn": 0,
         "smooth_handoff": 0,
-        "observing": 5
+        "observing": 6
       },
       "flag_counts": {
         "insufficient_after_exit": 10,
@@ -2575,260 +2509,71 @@
       },
       "avg_exit_to_spawn_s": 11016.09,
       "avg_cold_start_s": 13.53,
-      "conclusion": "已捕获 15 次交接：出现 1 次「曾经够但派发慢了」，说明释放后曾达标但 worker 派发窗口被抢占，建议优先缩短派发延迟或由训练端持棒衔接。",
+      "conclusion": "已捕获 16 次交接：出现 1 次「曾经够但派发慢了」，说明释放后曾达标但 worker 派发窗口被抢占，建议优先缩短派发延迟或由训练端持棒衔接。",
       "latest_episode": {
-        "episode_id": "ep-1796329643791-P3w1-oos-75-44-MOGB",
-        "shard": "A",
-        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "prev_run_id": "P3w1-oos-75-44-MOGB",
-        "prev_pid": 55103,
-        "prev_exit_at": 1796329643.792,
-        "free_before_exit_mib": 7908,
-        "free_after_exit_mib": 7908,
-        "need_mib": 40121,
-        "next_candidate_run_id": "P3w1-oos-75-44-MOGB",
-        "shield_peak_mib": 37278,
-        "shield_released_mib": 37278,
-        "post_release_free_mib": 57693,
-        "shield_cycles": [
-          {
-            "peak_mib": 37278,
-            "released_mib": 37278,
-            "post_release_free_mib": 39772,
-            "reason": "reached_need",
-            "at": 1796329648.728
-          },
-          {
-            "peak_mib": 18846,
-            "released_mib": 17822,
-            "post_release_free_mib": 37134,
-            "reason": "reached_need",
-            "at": 1796333946.45
-          },
-          {
-            "peak_mib": 27038,
-            "released_mib": 27038,
-            "post_release_free_mib": 29532,
-            "reason": "reached_need",
-            "at": 1796340224.97
-          },
-          {
-            "peak_mib": 0,
-            "released_mib": 0,
-            "post_release_free_mib": 57693,
-            "reason": "reached_need",
-            "at": 1796385419.584
-          }
-        ],
-        "first_reached_need_at": 1796329648.728,
-        "dropped_below_need_before_spawn_at": 1796331265.756,
-        "min_free_before_spawn_mib": 2012,
-        "next_run_id": "P3w1-oos-50-43-DA-ADB",
-        "next_pid": 42544,
-        "next_spawn_at": 1796394652.907,
-        "free_at_next_spawn_mib": 27426,
-        "next_first_gpu_at": 1796394684.315,
-        "next_first_gpu_mib": 12,
-        "free_at_first_gpu_mib": 27411,
-        "min_free_during_cold_start_mib": 27411,
-        "cold_start_ext_jump_mib": 0,
-        "oom_detected": false,
-        "oom_at": null,
-        "oom_detail": null,
-        "next_failed_early": false,
-        "closed": false,
-        "events": [
-          {
-            "ts": 1796329643.836,
-            "type": "prev_exit",
-            "run_id": "P3w1-oos-75-44-MOGB",
-            "free_before_mib": 7908,
-            "free_after_mib": 7908,
-            "need_mib": 40121
-          },
-          {
-            "ts": 1796329644.382,
-            "type": "shield_start",
-            "free_mib": 39772,
-            "need_mib": 40121
-          },
-          {
-            "ts": 1796329649.634,
-            "type": "shield_release",
-            "released_mib": 37278,
-            "post_release_free_mib": 39772,
-            "reason": "reached_need"
-          },
-          {
-            "ts": 1796329649.634,
-            "type": "reached_need",
-            "free_mib": 39772,
-            "need_mib": 26624,
-            "source": "post_release"
-          },
-          {
-            "ts": 1796331265.793,
-            "type": "dropped_below_need",
-            "free_mib": 26209,
-            "need_mib": 26624
-          },
-          {
-            "ts": 1796332466.81,
-            "type": "shield_start",
-            "free_mib": 20373,
-            "need_mib": 26624
-          },
-          {
-            "ts": 1796333946.7,
-            "type": "shield_release",
-            "released_mib": 17822,
-            "post_release_free_mib": 37134,
-            "reason": "reached_need"
-          },
-          {
-            "ts": 1796339760.681,
-            "type": "shield_start",
-            "free_mib": 21893,
-            "need_mib": 26624
-          },
-          {
-            "ts": 1796340225.62,
-            "type": "shield_release",
-            "released_mib": 27038,
-            "post_release_free_mib": 29532,
-            "reason": "reached_need"
-          },
-          {
-            "ts": 1796385419.082,
-            "type": "shield_start",
-            "free_mib": 21234,
-            "need_mib": 26624
-          },
-          {
-            "ts": 1796385421.599,
-            "type": "shield_release",
-            "released_mib": 0,
-            "post_release_free_mib": 57693,
-            "reason": "reached_need"
-          },
-          {
-            "ts": 1796394652.951,
-            "type": "next_spawn",
-            "run_id": "P3w1-oos-50-43-DA-ADB",
-            "pid": 42544,
-            "free_mib": 27426,
-            "ext_used_mib": 53750
-          },
-          {
-            "ts": 1796394684.376,
-            "type": "next_first_gpu",
-            "run_id": "P3w1-oos-50-43-DA-ADB",
-            "gpu_mib": 12,
-            "free_mib": 27411
-          }
-        ],
-        "flags": {
-          "insufficient_after_exit": true,
-          "sufficient_then_missed_dispatch": true,
-          "crowded_after_spawn": false
-        },
-        "diagnosis": "sufficient_then_missed_dispatch",
-        "diagnosis_zh": "曾经够但派发慢了",
-        "uncontinued_reason": "归档/退出后容量不足（空闲 7908 MiB < 门槛 40121 MiB，差 32213 MiB）",
-        "prev_exit_iso": "2026-12-03T20:27:23.792+00:00",
-        "exit_to_need_s": 4.94,
-        "first_reached_need_iso": "2026-12-03T20:27:28.728+00:00",
-        "exit_to_spawn_s": 65009.12,
-        "need_to_spawn_s": 65004.18,
-        "next_spawn_iso": "2026-12-04T14:30:52.907+00:00",
-        "cold_start_s": 31.41,
-        "next_first_gpu_iso": "2026-12-04T14:31:24.315+00:00"
-      }
-    },
-    "episodes": [
-      {
-        "episode_id": "mogb-A-P3w1-banking-75-41-MOGB-1796289214",
+        "episode_id": "mogb-A-P3w1-oos-50-43-DA-ADB-1796406939",
         "source": "mogb_race_monitor",
         "role": "A",
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "prev_run_id": "P3w1-banking-75-41-MOGB",
-        "prev_exit_at": 1796289214.2269566,
-        "prev_archived_at": 1796289216.1826777,
-        "free_before_exit_mib": 14448,
-        "free_after_exit_mib": 14448,
-        "budget_after_exit_mib": 49498,
-        "need_mib": 44342,
-        "next_candidate_run_id": "P3w1-banking-75-42-MOGB",
+        "prev_run_id": "P3w1-oos-50-43-DA-ADB",
+        "prev_exit_at": 1796406939.717024,
+        "prev_archived_at": 1796406941.6510313,
+        "free_before_exit_mib": 30948,
+        "free_after_exit_mib": 30948,
+        "budget_after_exit_mib": 30948,
+        "need_mib": null,
+        "next_candidate_run_id": null,
         "first_reached_need_at": null,
         "dropped_below_need_before_spawn_at": null,
-        "next_claim_at": 1796289214.2269566,
-        "next_spawn_at": 1796289229.9223754,
-        "next_run_id": "P3w1-banking-75-42-MOGB",
-        "next_pid": 24557,
-        "next_first_gpu_at": 1796289229.9223754,
-        "next_first_gpu_mib": 2714,
+        "next_claim_at": null,
+        "next_spawn_at": null,
+        "next_run_id": null,
+        "next_pid": null,
+        "next_first_gpu_at": null,
+        "next_first_gpu_mib": null,
         "oom_detected": false,
         "vram_samples": [
           {
-            "ts": 1796289214.2269566,
-            "free_mib": 14448,
-            "budget_mib": 49498,
-            "need_mib": 44342,
-            "stage": "claimed_rechecking"
+            "ts": 1796406939.717024,
+            "free_mib": 30948,
+            "budget_mib": 30948,
+            "need_mib": 26624,
+            "stage": "complete"
           },
           {
-            "ts": 1796289219.8795063,
-            "free_mib": 14448,
-            "budget_mib": 49502,
-            "need_mib": 44342,
-            "stage": "archived"
+            "ts": 1796406945.2005575,
+            "free_mib": 32977,
+            "budget_mib": 32977,
+            "need_mib": null,
+            "stage": "complete"
           }
         ],
         "events": [
           {
-            "ts": 1796289214.2269566,
+            "ts": 1796406939.717024,
             "type": "prev_exit",
-            "run_id": "P3w1-banking-75-41-MOGB",
-            "free_mib": 14448,
-            "budget_mib": 49498
+            "run_id": "P3w1-oos-50-43-DA-ADB",
+            "free_mib": 30948,
+            "budget_mib": 30948
           },
           {
-            "ts": 1796289214.2269566,
-            "type": "claimed_rechecking",
-            "run_id": "P3w1-banking-75-41-MOGB",
-            "free_mib": 14448
-          },
-          {
-            "ts": 1796289216.1826777,
+            "ts": 1796406941.6510313,
             "type": "archived",
-            "run_id": "P3w1-banking-75-41-MOGB",
-            "free_mib": 14448
-          },
-          {
-            "ts": 1796289229.9223754,
-            "type": "next_spawn",
-            "run_id": "P3w1-banking-75-42-MOGB",
-            "pid": 24557,
-            "free_mib": 45668,
-            "budget_mib": 48383
+            "run_id": "P3w1-oos-50-43-DA-ADB",
+            "free_mib": 30948
           }
         ],
         "flags": {
-          "insufficient_after_exit": true,
+          "insufficient_after_exit": false,
           "sufficient_then_missed_dispatch": false,
           "crowded_after_spawn": false
         },
-        "diagnosis": "insufficient_after_exit",
-        "diagnosis_zh": "释放后本来就不够",
-        "prev_exit_iso": "2026-12-03T09:13:34.226+00:00",
-        "deficit_after_exit_mib": 29894,
-        "uncontinued_reason": "归档/退出后容量不足（空闲 14448 MiB < 门槛 44342 MiB，差 29894 MiB）",
-        "free_at_next_spawn_mib": 45668,
-        "exit_to_spawn_s": 15.7,
-        "cold_start_s": 0.0,
-        "next_spawn_iso": "2026-12-03T09:13:49.922+00:00",
-        "next_first_gpu_iso": "2026-12-03T09:13:49.922+00:00"
-      },
+        "diagnosis": "observing",
+        "diagnosis_zh": "观测中",
+        "prev_exit_iso": "2026-12-04T17:55:39.717+00:00"
+      }
+    },
+    "episodes": [
       {
         "episode_id": "mogb-B-P3w1-banking-75-44-MOGB-1796298962",
         "source": "mogb_race_monitor",
@@ -4810,27 +4555,6 @@
         "oom_detected": false,
         "vram_samples": [
           {
-            "ts": 1796402770.5955174,
-            "free_mib": 58382,
-            "budget_mib": 58382,
-            "need_mib": null,
-            "stage": "complete"
-          },
-          {
-            "ts": 1796402774.0495262,
-            "free_mib": 57388,
-            "budget_mib": 57388,
-            "need_mib": null,
-            "stage": "complete"
-          },
-          {
-            "ts": 1796402777.7256045,
-            "free_mib": 57376,
-            "budget_mib": 57376,
-            "need_mib": null,
-            "stage": "complete"
-          },
-          {
             "ts": 1796402780.7595892,
             "free_mib": 56250,
             "budget_mib": 56250,
@@ -5086,6 +4810,27 @@
             "ts": 1796406232.2351196,
             "free_mib": 10654,
             "budget_mib": 10654,
+            "need_mib": null,
+            "stage": "complete"
+          },
+          {
+            "ts": 1796406977.238867,
+            "free_mib": 9744,
+            "budget_mib": 9744,
+            "need_mib": null,
+            "stage": "complete"
+          },
+          {
+            "ts": 1796406992.5649269,
+            "free_mib": 10654,
+            "budget_mib": 10654,
+            "need_mib": null,
+            "stage": "complete"
+          },
+          {
+            "ts": 1796407378.2767675,
+            "free_mib": 59643,
+            "budget_mib": 59643,
             "need_mib": null,
             "stage": "complete"
           }
@@ -5713,14 +5458,76 @@
         "next_spawn_iso": "2026-12-04T14:30:52.907+00:00",
         "cold_start_s": 31.41,
         "next_first_gpu_iso": "2026-12-04T14:31:24.315+00:00"
+      },
+      {
+        "episode_id": "mogb-A-P3w1-oos-50-43-DA-ADB-1796406939",
+        "source": "mogb_race_monitor",
+        "role": "A",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+        "prev_run_id": "P3w1-oos-50-43-DA-ADB",
+        "prev_exit_at": 1796406939.717024,
+        "prev_archived_at": 1796406941.6510313,
+        "free_before_exit_mib": 30948,
+        "free_after_exit_mib": 30948,
+        "budget_after_exit_mib": 30948,
+        "need_mib": null,
+        "next_candidate_run_id": null,
+        "first_reached_need_at": null,
+        "dropped_below_need_before_spawn_at": null,
+        "next_claim_at": null,
+        "next_spawn_at": null,
+        "next_run_id": null,
+        "next_pid": null,
+        "next_first_gpu_at": null,
+        "next_first_gpu_mib": null,
+        "oom_detected": false,
+        "vram_samples": [
+          {
+            "ts": 1796406939.717024,
+            "free_mib": 30948,
+            "budget_mib": 30948,
+            "need_mib": 26624,
+            "stage": "complete"
+          },
+          {
+            "ts": 1796406945.2005575,
+            "free_mib": 32977,
+            "budget_mib": 32977,
+            "need_mib": null,
+            "stage": "complete"
+          }
+        ],
+        "events": [
+          {
+            "ts": 1796406939.717024,
+            "type": "prev_exit",
+            "run_id": "P3w1-oos-50-43-DA-ADB",
+            "free_mib": 30948,
+            "budget_mib": 30948
+          },
+          {
+            "ts": 1796406941.6510313,
+            "type": "archived",
+            "run_id": "P3w1-oos-50-43-DA-ADB",
+            "free_mib": 30948
+          }
+        ],
+        "flags": {
+          "insufficient_after_exit": false,
+          "sufficient_then_missed_dispatch": false,
+          "crowded_after_spawn": false
+        },
+        "diagnosis": "observing",
+        "diagnosis_zh": "观测中",
+        "prev_exit_iso": "2026-12-04T17:55:39.717+00:00"
       }
     ]
   },
   "wave_total": 244,
-  "wave_completed": 243,
-  "wave_remaining": 1,
-  "wave_progress": "243/244",
-  "completed_total": 243,
+  "wave_completed": 244,
+  "wave_remaining": 0,
+  "wave_progress": "244/244",
+  "completed_total": 244,
   "completed_run_keys": [
     "P2-fix-banking-25-41-SLMM",
     "P2-fix-banking-25-44-SLMM",
@@ -5857,6 +5664,7 @@
     "P3w1-oos-50-42-NDOS-farthest",
     "P3w1-oos-50-42-SLMM-plus-nearest",
     "P3w1-oos-50-43-ADB",
+    "P3w1-oos-50-43-DA-ADB",
     "P3w1-oos-50-43-MOGB",
     "P3w1-oos-50-43-NDOS-farthest",
     "P3w1-oos-50-43-SLMM-plus-nearest",
@@ -5966,13 +5774,13 @@
     "P3w1-stackoverflow-75-44-NDOS-farthest",
     "P3w1-stackoverflow-75-44-SLMM-plus-nearest"
   ],
-  "remaining_total": 1,
-  "scanned_receipts_total": 439,
-  "duplicate_receipt_count": 521,
+  "remaining_total": 0,
+  "scanned_receipts_total": 440,
+  "duplicate_receipt_count": 519,
   "receipt_conflicts": [],
   "e5_summary": {
     "ADB": 45,
-    "DA-ADB": 44,
+    "DA-ADB": 45,
     "MOGB": 45
   },
   "by_method": {
@@ -5987,8 +5795,8 @@
       "avg_duration_s": null
     },
     "DA-ADB": {
-      "completed": 44,
-      "remaining": 1,
+      "completed": 45,
+      "remaining": 0,
       "avg_duration_s": null
     },
     "MOGB": {
@@ -6036,8 +5844,8 @@
         "reference"
       ],
       "total": 199,
-      "completed": 198,
-      "remaining": 1,
+      "completed": 199,
+      "remaining": 0,
       "launcher_configured": true
     },
     "B": {
@@ -6051,7 +5859,7 @@
       "launcher_configured": true
     }
   },
-  "effective_concurrency_6h": 1.0,
+  "effective_concurrency_6h": 0.0,
   "eta_s": null,
   "swaps_1h": 0,
   "swaps_24h": 0,
