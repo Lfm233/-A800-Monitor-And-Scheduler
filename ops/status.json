@@ -2,7 +2,7 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-04T03:11:59+00:00",
+  "updated_at": "2026-12-04T10:45:14+00:00",
   "receipt_read_at": "2026-12-04T00:41:35+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
@@ -43,8 +43,8 @@
       "effective_threshold_mib": 26624,
       "within_4gib": true,
       "display_status": "待复核",
-      "verdict_reason": "待复核：Jupyter 终端采样失败：Page.evaluate: Error: Jupyter 终端 WebSocket 连接断开\n    at ws.onerror (eval at evaluate (:370:30), <anonymous>:135:18)（显示的是旧快照）",
-      "wait_reason": "待复核：Jupyter 终端采样失败：Page.evaluate: Error: Jupyter 终端 WebSocket 连接断开\n    at ws.onerror (eval at evaluate (:370:30), <anonymous>:135:18)（显示的是旧快照）",
+      "verdict_reason": "待复核：Jupyter 终端采样失败：Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\", waiting until \"domcontentloaded\"\n（显示的是旧快照）",
+      "wait_reason": "待复核：Jupyter 终端采样失败：Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\", waiting until \"domcontentloaded\"\n（显示的是旧快照）",
       "last_completed_run": {
         "id": "P3w1-oos-75-44-MOGB",
         "method": "MOGB",
@@ -96,7 +96,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:24.453681+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 24275.4,
+        "worker_stale_age_s": 51470.2,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -503,8 +503,8 @@
       "effective_threshold_mib": 26624,
       "within_4gib": false,
       "display_status": "待复核",
-      "verdict_reason": "待复核：Jupyter 终端采样失败：Page.evaluate: Error: Jupyter 终端命令响应超时\n    at eval (eval at evaluate (:370:30), <anonymous>:62:18)（显示的是旧快照）",
-      "wait_reason": "待复核：Jupyter 终端采样失败：Page.evaluate: Error: Jupyter 终端命令响应超时\n    at eval (eval at evaluate (:370:30), <anonymous>:62:18)（显示的是旧快照）",
+      "verdict_reason": "待复核：Jupyter 终端采样失败：Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\", waiting until \"domcontentloaded\"\n（显示的是旧快照）",
+      "wait_reason": "待复核：Jupyter 终端采样失败：Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\", waiting until \"domcontentloaded\"\n（显示的是旧快照）",
       "last_completed_run": {
         "id": "P3w1-oos-75-43-MOGB",
         "method": "MOGB",
@@ -554,7 +554,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:26.279902+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 24273.6,
+        "worker_stale_age_s": 51468.4,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -2419,11 +2419,11 @@
     "remote_status": "远端已确认 (d696d603025a)",
     "last_receive": {
       "status": "error",
-      "at": 1796353919.900843,
+      "at": 1796381114.6806731,
       "preview": false,
       "errors": [
         "20261130193419: Error: Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49360\", waiting until \"domcontentloaded\"\n",
-        "20261130002351: TimeoutError: Page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\", waiting until \"domcontentloaded\"\n"
+        "20261130002351: Error: Page.goto: net::ERR_CONNECTION_CLOSED at https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\nCall log:\n  - navigating to \"https://10.130.71.2:32206/jupyter/https%3A%2F%2F10.130.71.2%3A49954\", waiting until \"domcontentloaded\"\n"
       ]
     }
   },
