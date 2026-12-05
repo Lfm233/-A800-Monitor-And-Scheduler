@@ -2,8 +2,8 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-05T23:01:14+00:00",
-  "receipt_read_at": "2026-12-05T22:59:19+00:00",
+  "updated_at": "2026-12-05T23:30:38+00:00",
+  "receipt_read_at": "2026-12-05T23:29:25+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
     "enabled": true,
@@ -79,10 +79,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-05T23:01:11+00:00",
-      "vram_sampled_at": "2026-12-05T23:01:11+00:00",
-      "proc_sampled_at": "2026-12-05T23:01:11+00:00",
-      "receipt_read_at": "2026-12-05T22:59:19+00:00",
+      "sampled_at": "2026-12-05T23:30:35+00:00",
+      "vram_sampled_at": "2026-12-05T23:30:35+00:00",
+      "proc_sampled_at": "2026-12-05T23:30:35+00:00",
+      "receipt_read_at": "2026-12-05T23:29:25+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "A",
@@ -96,7 +96,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:24.453681+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 182029.9,
+        "worker_stale_age_s": 183794.5,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -537,10 +537,10 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-05T23:01:00+00:00",
-      "vram_sampled_at": "2026-12-05T23:01:00+00:00",
-      "proc_sampled_at": "2026-12-05T23:01:00+00:00",
-      "receipt_read_at": "2026-12-05T22:59:19+00:00",
+      "sampled_at": "2026-12-05T23:30:31+00:00",
+      "vram_sampled_at": "2026-12-05T23:30:31+00:00",
+      "proc_sampled_at": "2026-12-05T23:30:31+00:00",
+      "receipt_read_at": "2026-12-05T23:29:25+00:00",
       "mogb_race": {
         "mode": "mogb_race",
         "role": "B",
@@ -554,7 +554,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:26.279902+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 182028.1,
+        "worker_stale_age_s": 183792.7,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -955,8 +955,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-05T23:01:11+00:00",
-      "proc_sampled_at": "2026-12-05T23:01:11+00:00"
+      "vram_sampled_at": "2026-12-05T23:30:35+00:00",
+      "proc_sampled_at": "2026-12-05T23:30:35+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -978,8 +978,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-05T23:01:00+00:00",
-      "proc_sampled_at": "2026-12-05T23:01:00+00:00"
+      "vram_sampled_at": "2026-12-05T23:30:31+00:00",
+      "proc_sampled_at": "2026-12-05T23:30:31+00:00"
     }
   },
   "resume": {
@@ -995,7 +995,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-05T23:01:04+00:00",
+    "read_at": "2026-12-05T23:30:31+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -2438,123 +2438,105 @@
     "shared_dir": "/stu26-1085/agw-monitor/T02",
     "da_adb_receipt": {
       "run_id": "P3w1-oos-50-43-DA-ADB",
-      "role": "A",
-      "instance": "20261130002351",
-      "host": "7joik9d6d7b2d-0",
+      "role": "B",
+      "instance": "20261130193419",
+      "host": "2ltd2kq5slvji-0",
       "csv_path": "/stu26-1085/agw-monitor/T02/da_adb_oos50_43_gpu_monitor.csv",
-      "started_observing_at_utc": "2026-12-05T03:05:41+00:00",
-      "started_observing_at_taipei": "2026-12-05T11:05:41+08:00",
+      "started_observing_at_utc": "2026-12-05T18:06:55+00:00",
+      "started_observing_at_taipei": "2026-12-06T02:06:55+08:00",
       "ever_seen_alive": true,
-      "ended_at_utc": "2026-12-05T17:24:29+00:00",
-      "ended_at_taipei": "2026-12-06T01:24:29+08:00",
-      "samples_count": 822,
-      "baseline_ext_used_mib": 77884,
+      "ended_at_utc": "2026-12-05T18:07:56+00:00",
+      "ended_at_taipei": "2026-12-06T02:07:56+08:00",
+      "samples_count": 124,
+      "baseline_ext_used_mib": 73288,
       "baseline_ext_pids": [
         {
-          "pid": 40129,
-          "used_mib": 17802,
+          "pid": 7402,
+          "used_mib": 16764,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 78163,
-          "used_mib": 4802,
+          "pid": 43909,
+          "used_mib": 4792,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 79785,
-          "used_mib": 4802,
-          "ours": false,
-          "cmd": ""
-        },
-        {
-          "pid": 9908,
+          "pid": 19385,
           "used_mib": 708,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 19362,
+          "pid": 102422,
           "used_mib": 708,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 19389,
+          "pid": 110256,
           "used_mib": 708,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 30607,
-          "used_mib": 708,
+          "pid": 6636,
+          "used_mib": 48980,
           "ours": false,
           "cmd": ""
         },
         {
-          "pid": 6651,
-          "used_mib": 47646,
+          "pid": 98124,
+          "used_mib": 628,
           "ours": false,
           "cmd": ""
         }
       ],
-      "min_free_mib": 3285,
-      "max_free_mib": 63391,
+      "min_free_mib": 11338,
+      "max_free_mib": 26386,
       "max_ours_used_mib": 0,
-      "max_ext_used_mib": 77884,
+      "max_ext_used_mib": 69844,
       "max_ext_growth_mib": 0,
       "peak_ext_sample": null,
       "final_sample": {
-        "at_utc": "2026-12-05T17:24:29+00:00",
-        "at_taipei": "2026-12-06T01:24:29+08:00",
-        "free_mib": 23216,
+        "at_utc": "2026-12-05T20:11:25+00:00",
+        "at_taipei": "2026-12-06T04:11:25+08:00",
+        "free_mib": 23898,
         "ours_used_mib": 0,
-        "ext_used_mib": 57960,
-        "ext_growth_mib": -19924,
+        "ext_used_mib": 57294,
+        "ext_growth_mib": -15994,
         "pids": [
           {
-            "pid": 40129,
-            "used_mib": 17802,
+            "pid": 7402,
+            "used_mib": 16764,
             "ours": false,
             "cmd": ""
           },
           {
-            "pid": 54135,
-            "used_mib": 19286,
+            "pid": 55241,
+            "used_mib": 31566,
             "ours": false,
             "cmd": ""
           },
           {
-            "pid": 81360,
-            "used_mib": 4792,
+            "pid": 101791,
+            "used_mib": 6482,
             "ours": false,
             "cmd": ""
           },
           {
-            "pid": 83911,
-            "used_mib": 4798,
-            "ours": false,
-            "cmd": ""
-          },
-          {
-            "pid": 88397,
-            "used_mib": 4798,
-            "ours": false,
-            "cmd": ""
-          },
-          {
-            "pid": 51721,
-            "used_mib": 6484,
+            "pid": 77712,
+            "used_mib": 2482,
             "ours": false,
             "cmd": ""
           }
         ]
       },
-      "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-      "status": "completed_on_shared",
-      "updated_at_utc": "2026-12-05T23:12:14+00:00",
-      "updated_at_taipei": "2026-12-06T07:12:14+08:00",
+      "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+      "status": "running",
+      "updated_at_utc": "2026-12-05T23:42:12+00:00",
+      "updated_at_taipei": "2026-12-06T07:42:12+08:00",
       "oom_log_hits": [],
       "da_adb_result_json_on_shared": true,
       "shared_da_adb_paths": [
@@ -2567,21 +2549,20 @@
         "/stu26-1085/ndos-t03/wave-79b0d55/results/P3w1-oos-50-43-DA-ADB"
       ],
       "local_tmp_da_adb_paths": [
-        "/tmp/ndos-p2-newcard/p3-wave/results/P3w1-oos-50-43-DA-ADB",
         "/tmp/ndos-p2-newcard/p3-wave/runs/failed/P3w1-oos-50-43-DA-ADB-try0"
       ],
       "external_oom_evidence": {
         "oom_log_detected": false,
-        "baseline_ext_used_mib": 77884,
-        "max_ext_used_mib": 77884,
+        "baseline_ext_used_mib": 73288,
+        "max_ext_used_mib": 60868,
         "max_ext_growth_mib": 0,
         "peak_ext_sample": null,
         "supports_external_oom_restart_clause": false
       }
     },
     "persistence_audit": {
-      "checked_at_utc": "2026-12-05T23:12:20+00:00",
-      "checked_at_taipei": "2026-12-06T07:12:20+08:00",
+      "checked_at_utc": "2026-12-05T23:40:36+00:00",
+      "checked_at_taipei": "2026-12-06T07:40:36+08:00",
       "checked_via": {
         "role": "A",
         "instance": "20261130002351",
@@ -2640,7 +2621,7 @@
       "remaining_budget_s": 12240,
       "shared_dir": "/stu26-1085/agw-monitor/T02",
       "receipt_path": "/stu26-1085/agw-monitor/T02/d2_schedule_receipt.json",
-      "evaluated_at_epoch": 1796511674.4,
+      "evaluated_at_epoch": 1796513438.9,
       "status": "waiting_vram",
       "ready_to_notify_codex": false,
       "ready_card": null,
@@ -2657,10 +2638,10 @@
           "lock_held": false,
           "ext_pid_count": 5,
           "ext_used_mib": 64682,
-          "ext_swing_recent_mib": 428,
+          "ext_swing_recent_mib": 0,
           "stable_observed": false,
           "ready": false,
-          "updated_at_taipei": "2026-12-06T07:12:14+08:00",
+          "updated_at_taipei": "2026-12-06T07:41:36+08:00",
           "csv_path": "/stu26-1085/agw-monitor/T02/d2_watch_A_gpu_monitor.csv"
         },
         "B": {
@@ -2678,7 +2659,7 @@
           "ext_swing_recent_mib": 0,
           "stable_observed": true,
           "ready": false,
-          "updated_at_taipei": "2026-12-06T07:12:05+08:00",
+          "updated_at_taipei": "2026-12-06T07:42:12+08:00",
           "csv_path": "/stu26-1085/agw-monitor/T02/d2_watch_B_gpu_monitor.csv"
         }
       },
@@ -2697,26 +2678,26 @@
         "role": "A",
         "instance": "20261130002351",
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+        "checked_at_taipei": "2026-12-06T07:30:38+08:00",
         "created_at_taipei": "2026-11-30T00:23:51+08:00",
         "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-        "nine_day_remaining_hours": 65.38,
-        "platform_remain_seconds": 321781,
-        "platform_expires_at_taipei": "2026-12-10T00:24:15+08:00",
-        "platform_remaining_hours": 89.38,
+        "nine_day_remaining_hours": 64.89,
+        "platform_remain_seconds": 320026,
+        "platform_expires_at_taipei": "2026-12-10T00:24:24+08:00",
+        "platform_remaining_hours": 88.9,
         "platform_total_lease_days": 10.0
       },
       "B": {
         "role": "B",
         "instance": "20261130193419",
         "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-        "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+        "checked_at_taipei": "2026-12-06T07:30:38+08:00",
         "created_at_taipei": "2026-11-30T19:34:19+08:00",
         "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-        "nine_day_remaining_hours": 84.55,
-        "platform_remain_seconds": 390805,
-        "platform_expires_at_taipei": "2026-12-10T19:34:39+08:00",
-        "platform_remaining_hours": 108.56,
+        "nine_day_remaining_hours": 84.06,
+        "platform_remain_seconds": 389050,
+        "platform_expires_at_taipei": "2026-12-10T19:34:48+08:00",
+        "platform_remaining_hours": 108.07,
         "platform_total_lease_days": 10.0
       }
     },
@@ -2734,7 +2715,7 @@
       "single_run_cap_hours": 6,
       "shared_dir": "/stu26-1085/agw-monitor/T04",
       "receipt_path": "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
-      "evaluated_at_taipei": "2026-12-06T07:01:14+08:00",
+      "evaluated_at_taipei": "2026-12-06T07:30:38+08:00",
       "status": "ready_for_codex",
       "ready_to_notify_codex": true,
       "primary_card_for_d3_d4_d5": {
@@ -2749,22 +2730,22 @@
         "lock_held": false,
         "ext_pid_count": 5,
         "ext_used_mib": 64682,
-        "ext_swing_recent_mib": 428,
+        "ext_swing_recent_mib": 0,
         "stable_observed": true,
         "ready": true,
-        "updated_at_taipei": "2026-12-06T07:12:49+08:00",
+        "updated_at_taipei": "2026-12-06T07:42:02+08:00",
         "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
         "lease": {
           "role": "A",
           "instance": "20261130002351",
           "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+          "checked_at_taipei": "2026-12-06T07:30:38+08:00",
           "created_at_taipei": "2026-11-30T00:23:51+08:00",
           "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-          "nine_day_remaining_hours": 65.38,
-          "platform_remain_seconds": 321781,
-          "platform_expires_at_taipei": "2026-12-10T00:24:15+08:00",
-          "platform_remaining_hours": 89.38,
+          "nine_day_remaining_hours": 64.89,
+          "platform_remain_seconds": 320026,
+          "platform_expires_at_taipei": "2026-12-10T00:24:24+08:00",
+          "platform_remaining_hours": 88.9,
           "platform_total_lease_days": 10.0
         }
       },
@@ -2780,22 +2761,22 @@
         "lock_held": false,
         "ext_pid_count": 3,
         "ext_used_mib": 66516,
-        "ext_swing_recent_mib": 2,
+        "ext_swing_recent_mib": 0,
         "stable_observed": true,
         "ready": true,
-        "updated_at_taipei": "2026-12-06T07:11:49+08:00",
+        "updated_at_taipei": "2026-12-06T07:42:04+08:00",
         "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
         "lease": {
           "role": "B",
           "instance": "20261130193419",
           "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+          "checked_at_taipei": "2026-12-06T07:30:38+08:00",
           "created_at_taipei": "2026-11-30T19:34:19+08:00",
           "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-          "nine_day_remaining_hours": 84.55,
-          "platform_remain_seconds": 390805,
-          "platform_expires_at_taipei": "2026-12-10T19:34:39+08:00",
-          "platform_remaining_hours": 108.56,
+          "nine_day_remaining_hours": 84.06,
+          "platform_remain_seconds": 389050,
+          "platform_expires_at_taipei": "2026-12-10T19:34:48+08:00",
+          "platform_remaining_hours": 108.07,
           "platform_total_lease_days": 10.0
         }
       },
@@ -2812,22 +2793,22 @@
           "lock_held": false,
           "ext_pid_count": 5,
           "ext_used_mib": 64682,
-          "ext_swing_recent_mib": 428,
+          "ext_swing_recent_mib": 0,
           "stable_observed": true,
           "ready": true,
-          "updated_at_taipei": "2026-12-06T07:12:49+08:00",
+          "updated_at_taipei": "2026-12-06T07:42:02+08:00",
           "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
           "lease": {
             "role": "A",
             "instance": "20261130002351",
             "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-            "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+            "checked_at_taipei": "2026-12-06T07:30:38+08:00",
             "created_at_taipei": "2026-11-30T00:23:51+08:00",
             "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-            "nine_day_remaining_hours": 65.38,
-            "platform_remain_seconds": 321781,
-            "platform_expires_at_taipei": "2026-12-10T00:24:15+08:00",
-            "platform_remaining_hours": 89.38,
+            "nine_day_remaining_hours": 64.89,
+            "platform_remain_seconds": 320026,
+            "platform_expires_at_taipei": "2026-12-10T00:24:24+08:00",
+            "platform_remaining_hours": 88.9,
             "platform_total_lease_days": 10.0
           }
         },
@@ -2843,22 +2824,22 @@
           "lock_held": false,
           "ext_pid_count": 3,
           "ext_used_mib": 66516,
-          "ext_swing_recent_mib": 2,
+          "ext_swing_recent_mib": 0,
           "stable_observed": true,
           "ready": true,
-          "updated_at_taipei": "2026-12-06T07:11:49+08:00",
+          "updated_at_taipei": "2026-12-06T07:42:04+08:00",
           "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
           "lease": {
             "role": "B",
             "instance": "20261130193419",
             "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-            "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+            "checked_at_taipei": "2026-12-06T07:30:38+08:00",
             "created_at_taipei": "2026-11-30T19:34:19+08:00",
             "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-            "nine_day_remaining_hours": 84.55,
-            "platform_remain_seconds": 390805,
-            "platform_expires_at_taipei": "2026-12-10T19:34:39+08:00",
-            "platform_remaining_hours": 108.56,
+            "nine_day_remaining_hours": 84.06,
+            "platform_remain_seconds": 389050,
+            "platform_expires_at_taipei": "2026-12-10T19:34:48+08:00",
+            "platform_remaining_hours": 108.07,
             "platform_total_lease_days": 10.0
           }
         }
@@ -2868,7 +2849,7 @@
     },
     "persistence_audit": {
       "task": "T04-PERSISTENCE-AND-LEASE-AUDIT",
-      "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+      "checked_at_taipei": "2026-12-06T07:30:38+08:00",
       "shared_dir": "/stu26-1085/agw-monitor/T04",
       "receipt_path": "/stu26-1085/agw-monitor/T04/shared_persistence_audit.json",
       "leases": {
@@ -2876,33 +2857,33 @@
           "role": "A",
           "instance": "20261130002351",
           "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+          "checked_at_taipei": "2026-12-06T07:30:38+08:00",
           "created_at_taipei": "2026-11-30T00:23:51+08:00",
           "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-          "nine_day_remaining_hours": 65.38,
-          "platform_remain_seconds": 321781,
-          "platform_expires_at_taipei": "2026-12-10T00:24:15+08:00",
-          "platform_remaining_hours": 89.38,
+          "nine_day_remaining_hours": 64.89,
+          "platform_remain_seconds": 320026,
+          "platform_expires_at_taipei": "2026-12-10T00:24:24+08:00",
+          "platform_remaining_hours": 88.9,
           "platform_total_lease_days": 10.0
         },
         "B": {
           "role": "B",
           "instance": "20261130193419",
           "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "checked_at_taipei": "2026-12-06T07:01:14+08:00",
+          "checked_at_taipei": "2026-12-06T07:30:38+08:00",
           "created_at_taipei": "2026-11-30T19:34:19+08:00",
           "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-          "nine_day_remaining_hours": 84.55,
-          "platform_remain_seconds": 390805,
-          "platform_expires_at_taipei": "2026-12-10T19:34:39+08:00",
-          "platform_remaining_hours": 108.56,
+          "nine_day_remaining_hours": 84.06,
+          "platform_remain_seconds": 389050,
+          "platform_expires_at_taipei": "2026-12-10T19:34:48+08:00",
+          "platform_remaining_hours": 108.07,
           "platform_total_lease_days": 10.0
         }
       },
       "tmp_audit_by_card": {
         "A": {
-          "checked_at_utc": "2026-12-05T23:07:48+00:00",
-          "checked_at_taipei": "2026-12-06T07:07:48+08:00",
+          "checked_at_utc": "2026-12-05T23:40:02+00:00",
+          "checked_at_taipei": "2026-12-06T07:40:02+08:00",
           "role": "A",
           "instance": "20261130002351",
           "host": "7joik9d6d7b2d-0",
@@ -3403,8 +3384,8 @@
           ]
         },
         "B": {
-          "checked_at_utc": "2026-12-05T23:12:11+00:00",
-          "checked_at_taipei": "2026-12-06T07:12:11+08:00",
+          "checked_at_utc": "2026-12-05T23:39:04+00:00",
+          "checked_at_taipei": "2026-12-06T07:39:04+08:00",
           "role": "B",
           "instance": "20261130193419",
           "host": "2ltd2kq5slvji-0",
