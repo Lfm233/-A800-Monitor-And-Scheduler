@@ -2412,20 +2412,6 @@
       "oom_detected": false,
       "vram_samples": [
         {
-          "ts": 1796434231.5459988,
-          "free_mib": 56798,
-          "budget_mib": 56798,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
-          "ts": 1796434431.9915676,
-          "free_mib": 27904,
-          "budget_mib": 27904,
-          "need_mib": null,
-          "stage": "complete"
-        },
-        {
           "ts": 1796434444.8606634,
           "free_mib": 25092,
           "budget_mib": 25092,
@@ -2686,6 +2672,20 @@
         },
         {
           "ts": 1796438517.9916291,
+          "free_mib": 7894,
+          "budget_mib": 7894,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796438871.938586,
+          "free_mib": 8526,
+          "budget_mib": 8526,
+          "need_mib": null,
+          "stage": "complete"
+        },
+        {
+          "ts": 1796438877.5960157,
           "free_mib": 7894,
           "budget_mib": 7894,
           "need_mib": null,
