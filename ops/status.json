@@ -2,7 +2,7 @@
   "status_schema_version": 2,
   "schema_version": 2,
   "mode": "mogb_race",
-  "updated_at": "2026-12-05T11:01:22+00:00",
+  "updated_at": "2026-12-05T11:02:22+00:00",
   "receipt_read_at": "2026-12-05T11:01:22+00:00",
   "dispatch_halted": false,
   "monitor_apply": {
@@ -79,9 +79,9 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-05T11:01:26+00:00",
-      "vram_sampled_at": "2026-12-05T11:01:26+00:00",
-      "proc_sampled_at": "2026-12-05T11:01:26+00:00",
+      "sampled_at": "2026-12-05T11:02:13+00:00",
+      "vram_sampled_at": "2026-12-05T11:02:13+00:00",
+      "proc_sampled_at": "2026-12-05T11:02:13+00:00",
       "receipt_read_at": "2026-12-05T11:01:22+00:00",
       "mogb_race": {
         "mode": "mogb_race",
@@ -96,7 +96,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:24.453681+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 138837.7,
+        "worker_stale_age_s": 138898.5,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -482,13 +482,13 @@
       "instances": [
         "20261130193419"
       ],
-      "raw_free_mib": 57720,
-      "free_mib": 57720,
+      "raw_free_mib": 57610,
+      "free_mib": 57610,
       "shield_mib": 0,
-      "projected_free_mib": 57720,
+      "projected_free_mib": 57610,
       "total_mib": 81920,
       "ours_used_mib": 0,
-      "budget_mib": 57720,
+      "budget_mib": 57610,
       "budget_floor_mib": 26624,
       "budget_limit_gib": null,
       "job_need_mib": null,
@@ -537,9 +537,9 @@
       "queue_dispatching": false,
       "queue_halt_reason": null,
       "launcher_configured": true,
-      "sampled_at": "2026-12-05T11:01:22+00:00",
-      "vram_sampled_at": "2026-12-05T11:01:22+00:00",
-      "proc_sampled_at": "2026-12-05T11:01:22+00:00",
+      "sampled_at": "2026-12-05T11:02:23+00:00",
+      "vram_sampled_at": "2026-12-05T11:02:23+00:00",
+      "proc_sampled_at": "2026-12-05T11:02:23+00:00",
       "receipt_read_at": "2026-12-05T11:01:22+00:00",
       "mogb_race": {
         "mode": "mogb_race",
@@ -554,7 +554,7 @@
         "worker_deployment_commit": "ab8ede36c66e837f9fd5493d93fb89b08c506675",
         "worker_updated_at": "2026-12-03T20:27:26.279902+00:00",
         "worker_stale": false,
-        "worker_stale_age_s": 138835.9,
+        "worker_stale_age_s": 138896.7,
         "worker_estimate_bytes": null,
         "worker_estimate_mib": null,
         "worker_need_mib": null,
@@ -955,8 +955,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-05T11:01:26+00:00",
-      "proc_sampled_at": "2026-12-05T11:01:26+00:00"
+      "vram_sampled_at": "2026-12-05T11:02:13+00:00",
+      "proc_sampled_at": "2026-12-05T11:02:13+00:00"
     },
     "20261130193419": {
       "shard": "B",
@@ -978,8 +978,8 @@
       "queue_halt_reason": null,
       "resume_action": null,
       "resume_detail": null,
-      "vram_sampled_at": "2026-12-05T11:01:22+00:00",
-      "proc_sampled_at": "2026-12-05T11:01:22+00:00"
+      "vram_sampled_at": "2026-12-05T11:02:23+00:00",
+      "proc_sampled_at": "2026-12-05T11:02:23+00:00"
     }
   },
   "resume": {
@@ -995,7 +995,7 @@
     "legacy_launchers_enabled": false,
     "unique_runs": 45,
     "readable": true,
-    "read_at": "2026-12-05T11:01:22+00:00",
+    "read_at": "2026-12-05T11:02:21+00:00",
     "enabled_file": true,
     "statuses": {
       "A": {
@@ -2332,8 +2332,8 @@
     "focus_role": "B",
     "focus_instance": "20261130193419",
     "focus_gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-    "focus_free_mib": 57720,
-    "focus_budget_mib": 57720,
+    "focus_free_mib": 57610,
+    "focus_budget_mib": 57610,
     "candidate_run_id": null,
     "candidate_estimate_mib": null,
     "candidate_need_mib": null,
@@ -2346,7 +2346,7 @@
     "non_focus_sample_interval_s": 15.0,
     "hysteresis_mib": 512,
     "near_threshold_mib": 4096,
-    "reason": "焦点卡 B 已达启动门槛（空闲 57,720 MiB / 预算 57,720 MiB ≥ 门槛 26,624 MiB，候选 ?），交由现有 worker 派发并加密验证接续"
+    "reason": "焦点卡 B 已达启动门槛（空闲 57,610 MiB / 预算 57,610 MiB ≥ 门槛 26,624 MiB，候选 ?），交由现有 worker 派发并加密验证接续"
   },
   "mogb_publication": {
     "inbox_dir": "D:\\ai-oov实验\\ndos-revision\\artifacts\\mogb-publication\\inbox",
@@ -2551,8 +2551,8 @@
       "updated_at_taipei": "2026-12-05T19:13:09+08:00"
     },
     "persistence_audit": {
-      "checked_at_utc": "2026-12-05T11:10:07+00:00",
-      "checked_at_taipei": "2026-12-05T19:10:07+08:00",
+      "checked_at_utc": "2026-12-05T11:13:15+00:00",
+      "checked_at_taipei": "2026-12-05T19:13:15+08:00",
       "checked_via": {
         "role": "A",
         "instance": "20261130002351",
@@ -2611,25 +2611,25 @@
       "remaining_budget_s": 12240,
       "shared_dir": "/stu26-1085/agw-monitor/T02",
       "receipt_path": "/stu26-1085/agw-monitor/T02/d2_schedule_receipt.json",
-      "evaluated_at_epoch": 1796468482.1,
+      "evaluated_at_epoch": 1796468543.0,
       "status": "ready_for_codex",
       "ready_to_notify_codex": true,
       "ready_card": {
         "role": "B",
         "instance": "20261130193419",
         "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-        "free_mib": 58666,
+        "free_mib": 57720,
         "deficit_mib": 0,
         "meets_vram": true,
         "no_concurrent": true,
         "lock_path": "/tmp/ndos-wave1-GPU-548931f5-05d0-d7c8-b652-0f1823907758.lock",
         "lock_held": false,
         "ext_pid_count": 6,
-        "ext_used_mib": 22520,
-        "ext_swing_recent_mib": 50386,
+        "ext_used_mib": 23466,
+        "ext_swing_recent_mib": 32948,
         "stable_observed": false,
         "ready": true,
-        "updated_at_taipei": "2026-12-05T19:12:24+08:00",
+        "updated_at_taipei": "2026-12-05T19:13:24+08:00",
         "csv_path": "/stu26-1085/agw-monitor/T02/d2_watch_B_gpu_monitor.csv"
       },
       "cards": {
@@ -2655,22 +2655,22 @@
           "role": "B",
           "instance": "20261130193419",
           "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "free_mib": 58666,
+          "free_mib": 57720,
           "deficit_mib": 0,
           "meets_vram": true,
           "no_concurrent": true,
           "lock_path": "/tmp/ndos-wave1-GPU-548931f5-05d0-d7c8-b652-0f1823907758.lock",
           "lock_held": false,
           "ext_pid_count": 6,
-          "ext_used_mib": 22520,
-          "ext_swing_recent_mib": 50386,
+          "ext_used_mib": 23466,
+          "ext_swing_recent_mib": 32948,
           "stable_observed": false,
           "ready": true,
-          "updated_at_taipei": "2026-12-05T19:12:24+08:00",
+          "updated_at_taipei": "2026-12-05T19:13:24+08:00",
           "csv_path": "/stu26-1085/agw-monitor/T02/d2_watch_B_gpu_monitor.csv"
         }
       },
-      "note": "卡 B (20261130193419 / GPU-548931f5-05d0-d7c8-b652-0f1823907758) 实际空闲 58,666 MiB ≥ 44,342 MiB 且无并发作业/未持锁，可通知 Codex 启动 D2（--resume-d2，剩余预算 12240s）"
+      "note": "卡 B (20261130193419 / GPU-548931f5-05d0-d7c8-b652-0f1823907758) 实际空闲 57,720 MiB ≥ 44,342 MiB 且无并发作业/未持锁，可通知 Codex 启动 D2（--resume-d2，剩余预算 12240s）"
     },
     "local_mirror": {
       "da_adb_oos50_43_monitor_receipt.json": "D:\\ai-oov-support\\aistation-gpu-watch\\ops\\t02_receipts\\da_adb_oos50_43_monitor_receipt.json",
@@ -2685,26 +2685,26 @@
         "role": "A",
         "instance": "20261130002351",
         "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-        "checked_at_taipei": "2026-12-05T19:01:22+08:00",
+        "checked_at_taipei": "2026-12-05T19:02:22+08:00",
         "created_at_taipei": "2026-11-30T00:23:51+08:00",
         "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-        "nine_day_remaining_hours": 77.37,
-        "platform_remain_seconds": 364958,
-        "platform_expires_at_taipei": "2026-12-10T00:24:00+08:00",
-        "platform_remaining_hours": 101.38,
+        "nine_day_remaining_hours": 77.36,
+        "platform_remain_seconds": 364897,
+        "platform_expires_at_taipei": "2026-12-10T00:23:59+08:00",
+        "platform_remaining_hours": 101.36,
         "platform_total_lease_days": 10.0
       },
       "B": {
         "role": "B",
         "instance": "20261130193419",
         "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-        "checked_at_taipei": "2026-12-05T19:01:22+08:00",
+        "checked_at_taipei": "2026-12-05T19:02:22+08:00",
         "created_at_taipei": "2026-11-30T19:34:19+08:00",
         "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-        "nine_day_remaining_hours": 96.55,
-        "platform_remain_seconds": 433982,
-        "platform_expires_at_taipei": "2026-12-10T19:34:24+08:00",
-        "platform_remaining_hours": 120.55,
+        "nine_day_remaining_hours": 96.53,
+        "platform_remain_seconds": 433921,
+        "platform_expires_at_taipei": "2026-12-10T19:34:23+08:00",
+        "platform_remaining_hours": 120.53,
         "platform_total_lease_days": 10.0
       }
     },
@@ -2722,18 +2722,141 @@
       "single_run_cap_hours": 6,
       "shared_dir": "/stu26-1085/agw-monitor/T04",
       "receipt_path": "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
-      "evaluated_at_taipei": "2026-12-05T19:01:22+08:00",
-      "status": "waiting_vram",
-      "ready_to_notify_codex": false,
-      "primary_card_for_d3_d4_d5": null,
-      "secondary_card_for_e2_e4": null,
-      "cards": {},
+      "evaluated_at_taipei": "2026-12-05T19:02:22+08:00",
+      "status": "ready_for_codex",
+      "ready_to_notify_codex": true,
+      "primary_card_for_d3_d4_d5": {
+        "role": "B",
+        "instance": "20261130193419",
+        "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+        "free_mib": 57720,
+        "deficit_mib": 0,
+        "meets_vram": true,
+        "no_concurrent": true,
+        "lock_path": "/tmp/ndos-wave1-GPU-548931f5-05d0-d7c8-b652-0f1823907758.lock",
+        "lock_held": false,
+        "ext_pid_count": 6,
+        "ext_used_mib": 23466,
+        "ext_swing_recent_mib": 0,
+        "stable_observed": false,
+        "ready": true,
+        "updated_at_taipei": "2026-12-05T19:13:15+08:00",
+        "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
+        "lease": {
+          "role": "B",
+          "instance": "20261130193419",
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "checked_at_taipei": "2026-12-05T19:02:22+08:00",
+          "created_at_taipei": "2026-11-30T19:34:19+08:00",
+          "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
+          "nine_day_remaining_hours": 96.53,
+          "platform_remain_seconds": 433921,
+          "platform_expires_at_taipei": "2026-12-10T19:34:23+08:00",
+          "platform_remaining_hours": 120.53,
+          "platform_total_lease_days": 10.0
+        }
+      },
+      "secondary_card_for_e2_e4": {
+        "role": "A",
+        "instance": "20261130002351",
+        "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+        "free_mib": 42257,
+        "deficit_mib": 0,
+        "meets_vram": true,
+        "no_concurrent": true,
+        "lock_path": "/tmp/ndos-wave1-GPU-3259566f-b826-3027-b886-c37ffc6f6702.lock",
+        "lock_held": false,
+        "ext_pid_count": 5,
+        "ext_used_mib": 38922,
+        "ext_swing_recent_mib": 0,
+        "stable_observed": false,
+        "ready": true,
+        "updated_at_taipei": "2026-12-05T19:13:13+08:00",
+        "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
+        "lease": {
+          "role": "A",
+          "instance": "20261130002351",
+          "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+          "checked_at_taipei": "2026-12-05T19:02:22+08:00",
+          "created_at_taipei": "2026-11-30T00:23:51+08:00",
+          "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
+          "nine_day_remaining_hours": 77.36,
+          "platform_remain_seconds": 364897,
+          "platform_expires_at_taipei": "2026-12-10T00:23:59+08:00",
+          "platform_remaining_hours": 101.36,
+          "platform_total_lease_days": 10.0
+        }
+      },
+      "cards": {
+        "A": {
+          "role": "A",
+          "instance": "20261130002351",
+          "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+          "free_mib": 42257,
+          "deficit_mib": 0,
+          "meets_vram": true,
+          "no_concurrent": true,
+          "lock_path": "/tmp/ndos-wave1-GPU-3259566f-b826-3027-b886-c37ffc6f6702.lock",
+          "lock_held": false,
+          "ext_pid_count": 5,
+          "ext_used_mib": 38922,
+          "ext_swing_recent_mib": 0,
+          "stable_observed": false,
+          "ready": true,
+          "updated_at_taipei": "2026-12-05T19:13:13+08:00",
+          "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
+          "lease": {
+            "role": "A",
+            "instance": "20261130002351",
+            "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
+            "checked_at_taipei": "2026-12-05T19:02:22+08:00",
+            "created_at_taipei": "2026-11-30T00:23:51+08:00",
+            "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
+            "nine_day_remaining_hours": 77.36,
+            "platform_remain_seconds": 364897,
+            "platform_expires_at_taipei": "2026-12-10T00:23:59+08:00",
+            "platform_remaining_hours": 101.36,
+            "platform_total_lease_days": 10.0
+          }
+        },
+        "B": {
+          "role": "B",
+          "instance": "20261130193419",
+          "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+          "free_mib": 57720,
+          "deficit_mib": 0,
+          "meets_vram": true,
+          "no_concurrent": true,
+          "lock_path": "/tmp/ndos-wave1-GPU-548931f5-05d0-d7c8-b652-0f1823907758.lock",
+          "lock_held": false,
+          "ext_pid_count": 6,
+          "ext_used_mib": 23466,
+          "ext_swing_recent_mib": 0,
+          "stable_observed": false,
+          "ready": true,
+          "updated_at_taipei": "2026-12-05T19:13:15+08:00",
+          "watch_csv_path": "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
+          "lease": {
+            "role": "B",
+            "instance": "20261130193419",
+            "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
+            "checked_at_taipei": "2026-12-05T19:02:22+08:00",
+            "created_at_taipei": "2026-11-30T19:34:19+08:00",
+            "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
+            "nine_day_remaining_hours": 96.53,
+            "platform_remain_seconds": 433921,
+            "platform_expires_at_taipei": "2026-12-10T19:34:23+08:00",
+            "platform_remaining_hours": 120.53,
+            "platform_total_lease_days": 10.0
+          }
+        }
+      },
       "window_isolation_note": "aistation-gpu-watch 使用独立 .profile-msedge 通道，不抢占用户新开给 Codex 的正常 Edge 窗口",
-      "note": "当前无卡满足 D3/D4/D5 门槛（≥ 6,144 MiB 且无并发）：等待采样"
+      "note": "推荐卡 B (20261130193419 / GPU-548931f5-05d0-d7c8-b652-0f1823907758) 顺序执行 D3 → D4 → D5：实测空闲 57,720 MiB ≥ 6,144 MiB，外部进程 6 个且波动平稳，同卡锁未持有（总预算 ≤ 14h，单场上限 6h）；备选/E2-E4 分流卡为卡 A (20261130002351 / 空闲 42,257 MiB，未持锁)"
     },
     "persistence_audit": {
       "task": "T04-PERSISTENCE-AND-LEASE-AUDIT",
-      "checked_at_taipei": "2026-12-05T19:01:22+08:00",
+      "checked_at_taipei": "2026-12-05T19:02:22+08:00",
       "shared_dir": "/stu26-1085/agw-monitor/T04",
       "receipt_path": "/stu26-1085/agw-monitor/T04/shared_persistence_audit.json",
       "leases": {
@@ -2741,38 +2864,1013 @@
           "role": "A",
           "instance": "20261130002351",
           "gpu_uuid": "GPU-3259566f-b826-3027-b886-c37ffc6f6702",
-          "checked_at_taipei": "2026-12-05T19:01:22+08:00",
+          "checked_at_taipei": "2026-12-05T19:02:22+08:00",
           "created_at_taipei": "2026-11-30T00:23:51+08:00",
           "nine_day_deadline_taipei": "2026-12-09T00:23:51+08:00",
-          "nine_day_remaining_hours": 77.37,
-          "platform_remain_seconds": 364958,
-          "platform_expires_at_taipei": "2026-12-10T00:24:00+08:00",
-          "platform_remaining_hours": 101.38,
+          "nine_day_remaining_hours": 77.36,
+          "platform_remain_seconds": 364897,
+          "platform_expires_at_taipei": "2026-12-10T00:23:59+08:00",
+          "platform_remaining_hours": 101.36,
           "platform_total_lease_days": 10.0
         },
         "B": {
           "role": "B",
           "instance": "20261130193419",
           "gpu_uuid": "GPU-548931f5-05d0-d7c8-b652-0f1823907758",
-          "checked_at_taipei": "2026-12-05T19:01:22+08:00",
+          "checked_at_taipei": "2026-12-05T19:02:22+08:00",
           "created_at_taipei": "2026-11-30T19:34:19+08:00",
           "nine_day_deadline_taipei": "2026-12-09T19:34:19+08:00",
-          "nine_day_remaining_hours": 96.55,
-          "platform_remain_seconds": 433982,
-          "platform_expires_at_taipei": "2026-12-10T19:34:24+08:00",
-          "platform_remaining_hours": 120.55,
+          "nine_day_remaining_hours": 96.53,
+          "platform_remain_seconds": 433921,
+          "platform_expires_at_taipei": "2026-12-10T19:34:23+08:00",
+          "platform_remaining_hours": 120.53,
           "platform_total_lease_days": 10.0
         }
       },
       "tmp_audit_by_card": {
-        "A": null,
-        "B": null
+        "A": {
+          "checked_at_utc": "2026-12-05T11:13:40+00:00",
+          "checked_at_taipei": "2026-12-05T19:13:40+08:00",
+          "role": "A",
+          "instance": "20261130002351",
+          "host": "7joik9d6d7b2d-0",
+          "tmp_roots_scanned": [
+            "/tmp/ndos-p2-newcard",
+            "/tmp/pip-unpack-yp2fopcg"
+          ],
+          "tmp_critical_counts": {
+            "checkpoint": 12,
+            "score_or_array": 1394,
+            "result_json": 840
+          },
+          "unbacked_critical_counts": {
+            "checkpoint": 12,
+            "score_or_array": 223,
+            "result_json": 743
+          },
+          "unbacked_total_count": 978,
+          "unbacked_total_bytes": 5377414084,
+          "unbacked_samples": [
+            {
+              "path": "/tmp/ndos-p2-newcard/p3-legacy/urllib3/http2/probe.py",
+              "category": "score_or_array",
+              "size_bytes": 3014
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-dense_mu07_per_batch-39c2c4b79e/result.json",
+              "category": "result_json",
+              "size_bytes": 9896
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-42-NDOS-random-7d2dc2a0ca/result.json",
+              "category": "result_json",
+              "size_bytes": 77150
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-41-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 76829
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-43-NDOS-random/result.json",
+              "category": "result_json",
+              "size_bytes": 30981
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu03_once_per_run-df40017fb4/result.json",
+              "category": "result_json",
+              "size_bytes": 12075
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-42-SLMM-675bc8710f/result.json",
+              "category": "result_json",
+              "size_bytes": 82250
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-42-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 23415
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-43-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 17661
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu03_per_batch-5f00285f6e/result.json",
+              "category": "result_json",
+              "size_bytes": 9643
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-NDOS-d77ad71667/result.json",
+              "category": "result_json",
+              "size_bytes": 76664
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu07_once_per_run-c07251673b/result.json",
+              "category": "result_json",
+              "size_bytes": 7188
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-NDOS-random-1c5e28aa19/result.json",
+              "category": "result_json",
+              "size_bytes": 76601
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu07_per_batch-bd1c60c3d0/result.json",
+              "category": "result_json",
+              "size_bytes": 12061
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-SLMM-93bf9a3818/result.json",
+              "category": "result_json",
+              "size_bytes": 77912
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 25569
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 77582
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-75-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 18845
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-NDOS-61b0628f4a/result.json",
+              "category": "result_json",
+              "size_bytes": 29860
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-NDOS-30c3422008/result.json",
+              "category": "result_json",
+              "size_bytes": 79089
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-NDOS-random-d2db9de824/result.json",
+              "category": "result_json",
+              "size_bytes": 29623
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-NDOS-random-90f326bea6/result.json",
+              "category": "result_json",
+              "size_bytes": 78291
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-SLMM-0f3a4db14c/result.json",
+              "category": "result_json",
+              "size_bytes": 33453
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-SLMM-0f05d27c2e/result.json",
+              "category": "result_json",
+              "size_bytes": 80655
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 25640
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-reference-29f0d9c77c/result.json",
+              "category": "result_json",
+              "size_bytes": 28269
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-NDOS-956ae2cd8f/result.json",
+              "category": "result_json",
+              "size_bytes": 156619
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 14307
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-NDOS-48854e51f3/result.json",
+              "category": "result_json",
+              "size_bytes": 17431
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-NDOS-random-3bde243d1b/result.json",
+              "category": "result_json",
+              "size_bytes": 157594
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-25-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 28512
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-NDOS-random-0d3a87e6a7/result.json",
+              "category": "result_json",
+              "size_bytes": 17693
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-SLMM-c971a06d7f/result.json",
+              "category": "result_json",
+              "size_bytes": 157738
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 29677
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 20427
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-44-NDOS/result.json",
+              "category": "result_json",
+              "size_bytes": 29900
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-SLMM-799682daa4/result.json",
+              "category": "result_json",
+              "size_bytes": 25814
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-reference-d7244533f4/result.json",
+              "category": "result_json",
+              "size_bytes": 156182
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-reference-611bd59bd3/result.json",
+              "category": "result_json",
+              "size_bytes": 14511
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-NDOS-635d0f0338/result.json",
+              "category": "result_json",
+              "size_bytes": 157506
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-42-NDOS-random/result.json",
+              "category": "result_json",
+              "size_bytes": 27965
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-NDOS-a9222c67bc/result.json",
+              "category": "result_json",
+              "size_bytes": 17671
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-NDOS-random-ceca0fa1c1/result.json",
+              "category": "result_json",
+              "size_bytes": 157537
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 39778
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 56344
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-41-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 158504
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-NDOS-random-e4d504d1f3/result.json",
+              "category": "result_json",
+              "size_bytes": 15722
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-SLMM-d538523882/result.json",
+              "category": "result_json",
+              "size_bytes": 158670
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 158740
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-SLMM-cc4c47ccdf/result.json",
+              "category": "result_json",
+              "size_bytes": 11501
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-NDOS-a7ea08d034/result.json",
+              "category": "result_json",
+              "size_bytes": 156748
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-41-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 41051
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 40449
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-NDOS-885d5b20f4/result.json",
+              "category": "result_json",
+              "size_bytes": 17691
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-NDOS-random-3ceef72c8d/result.json",
+              "category": "result_json",
+              "size_bytes": 154299
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-25-41-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 30697
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 59959
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 157467
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-25-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 12383
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-NDOS-random-207c30f022/result.json",
+              "category": "result_json",
+              "size_bytes": 17742
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-SLMM-feb7f1bab8/result.json",
+              "category": "result_json",
+              "size_bytes": 159715
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 77051
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 30712
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-SLMM-89d749ce27/result.json",
+              "category": "result_json",
+              "size_bytes": 21503
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-NDOS-c8a94c8f27/result.json",
+              "category": "result_json",
+              "size_bytes": 155782
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 33709
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-43-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 76531
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-NDOS-119820f524/result.json",
+              "category": "result_json",
+              "size_bytes": 17714
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-NDOS-random-f243e1311f/result.json",
+              "category": "result_json",
+              "size_bytes": 157597
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-44-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 79023
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-44-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 157158
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-NDOS-random-85c7b3fdf4/result.json",
+              "category": "result_json",
+              "size_bytes": 17709
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-SLMM-ebdfad9680/result.json",
+              "category": "result_json",
+              "size_bytes": 160991
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-25-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 16179
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 65820
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-SLMM-0f43e5b9a8/result.json",
+              "category": "result_json",
+              "size_bytes": 29787
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-44-NDOS-e684eff480/result.json",
+              "category": "result_json",
+              "size_bytes": 157315
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 21198
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 78521
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-44-NDOS-f1b408c8cd/result.json",
+              "category": "result_json",
+              "size_bytes": 17659
+            }
+          ],
+          "backed_up_sample_count": 40,
+          "shared_d345_paths": [
+            "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+            "/stu26-1085/ndos-t03/diagnostic-3ed0dda/prereg/p3_wave1_da_adb_repro_diag.md",
+            "/stu26-1085/ndos-t03/textoir-606dd65"
+          ],
+          "shared_e2e4_paths": [
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-t03/e2e4/E2_E4_inputs.csv",
+            "/stu26-1085/ndos-t03/e2e4/E2_strategy_order.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_distances.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_per_class.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_reference_inside.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E2_boundary.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E2_criterion.json",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_SO25_scores.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_geometry.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_per_class.csv",
+            "/stu26-1085/ndos-t03/wave-79b0d55/reports/E0_E1修订与E2_E4分析.md",
+            "/stu26-1085/ndos-t03/wave-79b0d55/results/t03-e0-e1/E4_SO25_per_class.csv"
+          ],
+          "shared_t04_monitor_files": [
+            "/stu26-1085/agw-monitor/T04/card_A_live.json",
+            "/stu26-1085/agw-monitor/T04/card_B_live.json",
+            "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+            "/stu26-1085/agw-monitor/T04/shared_persistence_audit.json",
+            "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
+            "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
+            "/stu26-1085/agw-monitor/T04/tmp_audit_B.json"
+          ]
+        },
+        "B": {
+          "checked_at_utc": "2026-12-05T11:13:38+00:00",
+          "checked_at_taipei": "2026-12-05T19:13:38+08:00",
+          "role": "B",
+          "instance": "20261130193419",
+          "host": "2ltd2kq5slvji-0",
+          "tmp_roots_scanned": [
+            "/tmp/ndos-p2-newcard",
+            "/tmp/pip-unpack-yp2fopcg"
+          ],
+          "tmp_critical_counts": {
+            "checkpoint": 12,
+            "score_or_array": 1350,
+            "result_json": 834
+          },
+          "unbacked_critical_counts": {
+            "checkpoint": 12,
+            "score_or_array": 223,
+            "result_json": 739
+          },
+          "unbacked_total_count": 974,
+          "unbacked_total_bytes": 5377172987,
+          "unbacked_samples": [
+            {
+              "path": "/tmp/ndos-p2-newcard/p3-legacy/urllib3/http2/probe.py",
+              "category": "score_or_array",
+              "size_bytes": 3014
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-dense_mu07_per_batch-39c2c4b79e/result.json",
+              "category": "result_json",
+              "size_bytes": 9896
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-42-NDOS-random-7d2dc2a0ca/result.json",
+              "category": "result_json",
+              "size_bytes": 77150
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-41-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 76829
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-43-NDOS-random/result.json",
+              "category": "result_json",
+              "size_bytes": 30981
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu03_once_per_run-df40017fb4/result.json",
+              "category": "result_json",
+              "size_bytes": 12075
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-42-SLMM-675bc8710f/result.json",
+              "category": "result_json",
+              "size_bytes": 82250
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-42-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 23415
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-43-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 17661
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu03_per_batch-5f00285f6e/result.json",
+              "category": "result_json",
+              "size_bytes": 9643
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-NDOS-d77ad71667/result.json",
+              "category": "result_json",
+              "size_bytes": 76664
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu07_once_per_run-c07251673b/result.json",
+              "category": "result_json",
+              "size_bytes": 7188
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-NDOS-random-1c5e28aa19/result.json",
+              "category": "result_json",
+              "size_bytes": 76601
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/D-stackoverflow-41-no_dense_mu07_per_batch-bd1c60c3d0/result.json",
+              "category": "result_json",
+              "size_bytes": 12061
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-43-SLMM-93bf9a3818/result.json",
+              "category": "result_json",
+              "size_bytes": 77912
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 25569
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 77582
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-75-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 18845
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-NDOS-61b0628f4a/result.json",
+              "category": "result_json",
+              "size_bytes": 29860
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-NDOS-30c3422008/result.json",
+              "category": "result_json",
+              "size_bytes": 79089
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-NDOS-random-d2db9de824/result.json",
+              "category": "result_json",
+              "size_bytes": 29623
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-NDOS-random-90f326bea6/result.json",
+              "category": "result_json",
+              "size_bytes": 78291
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-SLMM-0f3a4db14c/result.json",
+              "category": "result_json",
+              "size_bytes": 33453
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-50-44-SLMM-0f05d27c2e/result.json",
+              "category": "result_json",
+              "size_bytes": 80655
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 25640
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P1-oos-25-40-reference-29f0d9c77c/result.json",
+              "category": "result_json",
+              "size_bytes": 28269
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-NDOS-956ae2cd8f/result.json",
+              "category": "result_json",
+              "size_bytes": 156619
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 14307
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-NDOS-48854e51f3/result.json",
+              "category": "result_json",
+              "size_bytes": 17431
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-NDOS-random-3bde243d1b/result.json",
+              "category": "result_json",
+              "size_bytes": 157594
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-25-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 28512
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-NDOS-random-0d3a87e6a7/result.json",
+              "category": "result_json",
+              "size_bytes": 17693
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-SLMM-c971a06d7f/result.json",
+              "category": "result_json",
+              "size_bytes": 157738
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-25-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 29677
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 20427
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-44-NDOS/result.json",
+              "category": "result_json",
+              "size_bytes": 29900
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-SLMM-799682daa4/result.json",
+              "category": "result_json",
+              "size_bytes": 25814
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-40-reference-d7244533f4/result.json",
+              "category": "result_json",
+              "size_bytes": 156182
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-40-reference-611bd59bd3/result.json",
+              "category": "result_json",
+              "size_bytes": 14511
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-NDOS-635d0f0338/result.json",
+              "category": "result_json",
+              "size_bytes": 157506
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-regen-oos-25-42-NDOS-random/result.json",
+              "category": "result_json",
+              "size_bytes": 27965
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-NDOS-a9222c67bc/result.json",
+              "category": "result_json",
+              "size_bytes": 17671
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-NDOS-random-ceca0fa1c1/result.json",
+              "category": "result_json",
+              "size_bytes": 157537
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 39778
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 56344
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-41-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 158504
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-NDOS-random-e4d504d1f3/result.json",
+              "category": "result_json",
+              "size_bytes": 15722
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-41-SLMM-d538523882/result.json",
+              "category": "result_json",
+              "size_bytes": 158670
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 158740
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-41-SLMM-cc4c47ccdf/result.json",
+              "category": "result_json",
+              "size_bytes": 11501
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-NDOS-a7ea08d034/result.json",
+              "category": "result_json",
+              "size_bytes": 156748
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-41-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 41051
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 40449
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-NDOS-885d5b20f4/result.json",
+              "category": "result_json",
+              "size_bytes": 17691
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-NDOS-random-3ceef72c8d/result.json",
+              "category": "result_json",
+              "size_bytes": 154299
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-25-41-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 30697
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-40-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 59959
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 157467
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-25-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 12383
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-NDOS-random-207c30f022/result.json",
+              "category": "result_json",
+              "size_bytes": 17742
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-42-SLMM-feb7f1bab8/result.json",
+              "category": "result_json",
+              "size_bytes": 159715
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-42-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 77051
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-40-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 30712
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-42-SLMM-89d749ce27/result.json",
+              "category": "result_json",
+              "size_bytes": 21503
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-NDOS-c8a94c8f27/result.json",
+              "category": "result_json",
+              "size_bytes": 155782
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-50-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 33709
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-43-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 76531
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-NDOS-119820f524/result.json",
+              "category": "result_json",
+              "size_bytes": 17714
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-NDOS-random-f243e1311f/result.json",
+              "category": "result_json",
+              "size_bytes": 157597
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-44-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 79023
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-75-44-NDOS-farthest/result.json",
+              "category": "result_json",
+              "size_bytes": 157158
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-NDOS-random-85c7b3fdf4/result.json",
+              "category": "result_json",
+              "size_bytes": 17709
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-43-SLMM-ebdfad9680/result.json",
+              "category": "result_json",
+              "size_bytes": 160991
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-25-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 16179
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-banking-75-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 65820
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-43-SLMM-0f43e5b9a8/result.json",
+              "category": "result_json",
+              "size_bytes": 29787
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-oos-75-44-NDOS-e684eff480/result.json",
+              "category": "result_json",
+              "size_bytes": 157315
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-stackoverflow-50-44-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 21198
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P3w1-oos-50-43-SLMM-plus-nearest/result.json",
+              "category": "result_json",
+              "size_bytes": 78521
+            },
+            {
+              "path": "/tmp/ndos-p2-newcard/.wave-state/results/P2-banking-25-44-NDOS-f1b408c8cd/result.json",
+              "category": "result_json",
+              "size_bytes": 17659
+            }
+          ],
+          "backed_up_sample_count": 40,
+          "shared_d345_paths": [
+            "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+            "/stu26-1085/ndos-t03/diagnostic-3ed0dda/prereg/p3_wave1_da_adb_repro_diag.md",
+            "/stu26-1085/ndos-t03/textoir-606dd65"
+          ],
+          "shared_e2e4_paths": [
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+            "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+            "/stu26-1085/ndos-t03/e2e4/E2_E4_inputs.csv",
+            "/stu26-1085/ndos-t03/e2e4/E2_strategy_order.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_distances.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_per_class.csv",
+            "/stu26-1085/ndos-t03/e2e4/E4_reference_inside.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E2_boundary.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E2_criterion.json",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_SO25_scores.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_geometry.csv",
+            "/stu26-1085/ndos-t03/e2e4/boundary/E4_per_class.csv",
+            "/stu26-1085/ndos-t03/wave-79b0d55/reports/E0_E1修订与E2_E4分析.md",
+            "/stu26-1085/ndos-t03/wave-79b0d55/results/t03-e0-e1/E4_SO25_per_class.csv"
+          ],
+          "shared_t04_monitor_files": [
+            "/stu26-1085/agw-monitor/T04/card_A_live.json",
+            "/stu26-1085/agw-monitor/T04/card_B_live.json",
+            "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+            "/stu26-1085/agw-monitor/T04/shared_persistence_audit.json",
+            "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
+            "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv"
+          ]
+        }
       },
-      "tmp_unbacked_critical_total": 0,
-      "tmp_audit_complete_both_cards": false,
-      "shared_d345_paths": [],
-      "shared_e2e4_paths": [],
-      "shared_t04_monitor_files": []
+      "tmp_unbacked_critical_total": 1952,
+      "tmp_audit_complete_both_cards": true,
+      "shared_d345_paths": [
+        "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+        "/stu26-1085/ndos-t03/diagnostic-3ed0dda/prereg/p3_wave1_da_adb_repro_diag.md",
+        "/stu26-1085/ndos-t03/textoir-606dd65"
+      ],
+      "shared_e2e4_paths": [
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-9ywn0FH3/runs/P3w1-banking-75-40-DA-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-SPGqgAJh/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/__pycache__/boundary.cpython-311.pyc",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/ADB_llama/boundary.py",
+        "/stu26-1085/ndos-p3-fast-resume/wave1-109/managed-jobs/e5-xGCyVOVa/runs/P3w1-banking-75-40-ADB/upstream/open_intent_detection/methods/EliDecide/boundary.py",
+        "/stu26-1085/ndos-t03/e2e4/E2_E4_inputs.csv",
+        "/stu26-1085/ndos-t03/e2e4/E2_strategy_order.csv",
+        "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_distances.csv",
+        "/stu26-1085/ndos-t03/e2e4/E4_NDOS_MOGB_per_class.csv",
+        "/stu26-1085/ndos-t03/e2e4/E4_reference_inside.csv",
+        "/stu26-1085/ndos-t03/e2e4/boundary/E2_boundary.csv",
+        "/stu26-1085/ndos-t03/e2e4/boundary/E2_criterion.json",
+        "/stu26-1085/ndos-t03/e2e4/boundary/E4_SO25_scores.csv",
+        "/stu26-1085/ndos-t03/e2e4/boundary/E4_geometry.csv",
+        "/stu26-1085/ndos-t03/e2e4/boundary/E4_per_class.csv",
+        "/stu26-1085/ndos-t03/wave-79b0d55/reports/E0_E1修订与E2_E4分析.md",
+        "/stu26-1085/ndos-t03/wave-79b0d55/results/t03-e0-e1/E4_SO25_per_class.csv"
+      ],
+      "shared_t04_monitor_files": [
+        "/stu26-1085/agw-monitor/T04/card_A_live.json",
+        "/stu26-1085/agw-monitor/T04/card_B_live.json",
+        "/stu26-1085/agw-monitor/T04/da_adb_diag_schedule_receipt.json",
+        "/stu26-1085/agw-monitor/T04/shared_persistence_audit.json",
+        "/stu26-1085/agw-monitor/T04/t04_watch_A_gpu_monitor.csv",
+        "/stu26-1085/agw-monitor/T04/t04_watch_B_gpu_monitor.csv",
+        "/stu26-1085/agw-monitor/T04/tmp_audit_B.json"
+      ]
     },
     "d3_receipt": null,
     "d4_receipt": null,
